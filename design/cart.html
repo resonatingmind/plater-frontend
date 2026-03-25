@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Plater - Cart</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#0F172A", // Deep brand color from Plater Nouveau
+                        "on-primary": "#ffffff",
+                        surface: "#f8f9fa",
+                        "on-surface": "#191c1d",
+                        "on-surface-variant": "#45464d",
+                        outline: "#e2e8f0",
+                        "outline-variant": "#cbd5e1",
+                        secondary: "#475569",
+                        error: "#ba1a1a",
+                        "surface-container-low": "#f1f5f9",
+                        "surface-container-highest": "#e2e8f0"
+                    },
+                    fontFamily: {
+                        headline: ["Manrope", "sans-serif"],
+                        body: ["Inter", "sans-serif"],
+                        label: ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {
+                        DEFAULT: "0.5rem",
+                        lg: "0.75rem",
+                        xl: "1rem",
+                        "2xl": "1.5rem",
+                        full: "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            min-height: 100dvh;
+        }
+    </style>
+</head>
+<body class="bg-surface font-body text-on-surface antialiased pb-32">
+<!-- Header -->
+<header class="bg-white/80 backdrop-blur-md border-b border-outline sticky top-0 z-50 px-4 py-4">
+<div class="max-w-2xl mx-auto flex items-center justify-between">
+<div class="flex items-center gap-3">
+<button class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-slate-100 transition-colors">
+<span class="material-symbols-outlined text-primary" data-icon="arrow_back">arrow_back</span>
+</button>
+<h1 class="font-headline font-bold text-xl text-primary">Cart</h1>
+</div>
+<div class="px-3 py-1 bg-primary/5 border border-primary/10 rounded-full">
+<span class="text-sm font-semibold text-primary">Table 7</span>
+</div>
+</div>
+</header>
+<main class="max-w-2xl mx-auto px-4 pt-6">
+<!-- Cart Content (Visible when items exist) -->
+<div id="cart-content">
+<!-- Item List -->
+<div class="space-y-6">
+<!-- Item 1 -->
+<div class="flex gap-4 items-start pb-6 border-b border-outline last:border-0">
+<div class="w-20 h-20 rounded-lg overflow-hidden flex-shrink-0 bg-slate-200">
+<img class="w-full h-full object-cover" data-alt="gourmet salmon salad" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAsPrlrYlRtNCVKhhqc452ucr4VUUs5JZ8oRs_Oj0hVa4SgmZBUrN5CMdXoDHtKzUinl3m6lQk7cEIcdWFb862mQos-8D0mI5kjQK9iaGHT-csmb0LA3OxNQMRd_qEkXgAiBowASyJaM_XL-lPucmg_RtiZI98GSzhdTVj7On4jypr9uZilCKIg5N7iRnGfEYp2UqUuwHBd53suLgZB-ABnI5WafvpGRkqxBFYuzA58N69CAF1XEA3axnPShss66xiOYHuykv6DyNLo"/>
+</div>
+<div class="flex-grow">
+<div class="flex justify-between items-start mb-1">
+<h3 class="font-headline font-bold text-md text-primary leading-tight">Wild Atlantic Salmon Bowl</h3>
+<span class="font-semibold text-primary">$24.00</span>
+</div>
+<!-- Customizations/Existing Note -->
+<p class="text-xs text-on-surface-variant mb-2">Extra Avocado, Quinoa Base</p>
+<div class="flex items-center justify-between mt-4">
+<!-- +/- Quantity -->
+<div class="flex items-center bg-surface-container-highest rounded-full p-0.5">
+<button class="w-7 h-7 flex items-center justify-center rounded-full hover:bg-white transition-colors">
+<span class="material-symbols-outlined text-sm" data-icon="remove">remove</span>
+</button>
+<span class="w-8 text-center font-bold text-sm">1</span>
+<button class="w-7 h-7 flex items-center justify-center rounded-full bg-primary text-on-primary">
+<span class="material-symbols-outlined text-sm" data-icon="add">add</span>
+</button>
+</div>
+<!-- Edit Note Trigger -->
+<button class="text-xs font-semibold text-secondary flex items-center gap-1 hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-base" data-icon="edit_note">edit_note</span>
+                                Edit Note
+                            </button>
+</div>
+</div>
+</div>
+<!-- Item 2 -->
+<div class="flex gap-4 items-start pb-6 border-b border-outline last:border-0">
+<div class="w-20 h-20 rounded-lg overflow-hidden flex-shrink-0 bg-slate-200">
+<img class="w-full h-full object-cover" data-alt="margherita pizza" src="https://lh3.googleusercontent.com/aida-public/AB6AXuASLudj5GmxRA1WG8zsHAy5dOoBn7XOr82_uczpzG0pRLNcPpMSNOIspvN4OZxa3VcLBZuzkqDYa2rkRpIZL33MhbJI9JaeDEjO-my_ZQod-q-DucPy6gYreY4i7Odb0ETuw412bBdFDU6iMBCn3q6kn1btsznXrJSYkAbcH4aa5RxxiK7xi4s90r5pitcvUoi0I8pIQBxOCHK5REXPtDvCBYbMcyWUCZ4QQ4z34x2mJLvaRtAjHaW_WprqMS7rYHoZ4u1oolQEEsXG"/>
+</div>
+<div class="flex-grow">
+<div class="flex justify-between items-start mb-1">
+<h3 class="font-headline font-bold text-md text-primary leading-tight">Sourdough Margherita</h3>
+<span class="font-semibold text-primary">$18.50</span>
+</div>
+<div class="flex items-center justify-between mt-4">
+<div class="flex items-center bg-surface-container-highest rounded-full p-0.5">
+<button class="w-7 h-7 flex items-center justify-center rounded-full hover:bg-white transition-colors">
+<span class="material-symbols-outlined text-sm" data-icon="remove">remove</span>
+</button>
+<span class="w-8 text-center font-bold text-sm">1</span>
+<button class="w-7 h-7 flex items-center justify-center rounded-full bg-primary text-on-primary">
+<span class="material-symbols-outlined text-sm" data-icon="add">add</span>
+</button>
+</div>
+<button class="text-xs font-semibold text-secondary flex items-center gap-1 hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-base" data-icon="add_comment">add_comment</span>
+                                Add Note
+                            </button>
+</div>
+</div>
+</div>
+</div>
+<!-- Add More CTA -->
+<button class="w-full mt-6 py-4 border border-dashed border-outline-variant rounded-xl flex items-center justify-center gap-2 text-secondary font-semibold hover:bg-slate-50 transition-colors">
+<span class="material-symbols-outlined text-xl" data-icon="add_circle">add_circle</span>
+                Add more items to your feast
+            </button>
+<!-- Special Request Section -->
+<div class="mt-10">
+<h4 class="font-headline font-bold text-sm text-primary mb-3 flex items-center gap-2">
+<span class="material-symbols-outlined text-lg" data-icon="sticky_note_2">sticky_note_2</span>
+                    Special Requests
+                </h4>
+<textarea class="w-full bg-white border border-outline rounded-xl p-4 text-sm focus:ring-1 focus:ring-primary focus:border-primary placeholder:text-slate-400 min-h-[100px]" placeholder="Allergies, seating preferences, or delivery notes..."></textarea>
+</div>
+<!-- Bill Summary -->
+<div class="mt-10 bg-surface-container-low rounded-2xl p-6 space-y-4">
+<div class="flex justify-between items-center text-sm">
+<span class="text-on-surface-variant">Subtotal</span>
+<span class="font-semibold text-primary">$42.50</span>
+</div>
+<div class="flex justify-between items-center text-sm pb-4 border-b border-outline-variant/50">
+<span class="text-on-surface-variant">GST (5%)</span>
+<span class="font-semibold text-primary">$2.12</span>
+</div>
+<div class="pt-2 flex justify-between items-center">
+<span class="font-headline font-extrabold text-xl text-primary">Total</span>
+<span class="font-headline font-extrabold text-xl text-primary">$44.62</span>
+</div>
+</div>
+</div>
+<!-- Empty State (Hidden by default, toggle visibility to show) -->
+<div class="hidden py-20 text-center flex flex-col items-center" id="empty-state">
+<div class="w-24 h-24 bg-surface-container-highest rounded-full flex items-center justify-center mb-6">
+<span class="material-symbols-outlined text-4xl text-secondary" data-icon="shopping_basket">shopping_basket</span>
+</div>
+<h2 class="font-headline font-bold text-2xl text-primary mb-2">Your cart is empty</h2>
+<p class="text-on-surface-variant mb-8 max-w-[240px] mx-auto">Looks like you haven't added any delicacies to your cart yet.</p>
+<button class="bg-primary text-on-primary px-8 py-4 rounded-xl font-bold hover:opacity-90 transition-opacity">
+                Browse Menu
+            </button>
+</div>
+</main>
+<!-- Sticky Bottom CTA -->
+<div class="fixed bottom-0 left-0 right-0 p-4 bg-white/90 backdrop-blur-xl border-t border-outline z-50">
+<div class="max-w-2xl mx-auto">
+<button class="w-full bg-primary text-on-primary py-4 rounded-xl font-headline font-bold text-lg flex items-center justify-center gap-2 shadow-lg active:scale-[0.98] transition-all">
+                Proceed to Checkout
+                <span class="material-symbols-outlined" data-icon="arrow_forward">arrow_forward</span>
+</button>
+</div>
+</div>
+</body></html>

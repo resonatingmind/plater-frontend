@@ -181,7 +181,7 @@ export const ItemDetailClient: React.FC<ItemDetailClientProps> = ({
           )}
 
           {/* Special notes */}
-          <div className="flex flex-col gap-2">
+          {/* <div className="flex flex-col gap-2">
             <label className="font-[family-name:var(--font-manrope)] font-bold text-[0.8125rem] text-[#191c1d]">
               Special requests? (optional)
             </label>
@@ -194,7 +194,7 @@ export const ItemDetailClient: React.FC<ItemDetailClientProps> = ({
             <div className="text-right text-[0.5625rem] text-[#76777d]">
               {note.length}/140
             </div>
-          </div>
+          </div> */}
         </div>
 
         {/* Sticky Bottom Bar */}
