@@ -5,6 +5,7 @@ import { useCartStore } from "@/store/cartStore";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
+import { BottomTabBar } from "@/components/menu/BottomTabBar";
 
 export default function CartPageClient() {
   const router = useRouter();
@@ -74,9 +75,15 @@ export default function CartPageClient() {
 
   return (
     <div className="min-h-[100dvh] bg-[#f8f9fa] flex flex-col font-[family-name:var(--font-inter)] selection:bg-[#fd8b00]/20">
+      <style>{`
+        html, body { 
+          -webkit-overflow-scrolling: touch !important; 
+          scroll-behavior: auto !important;
+        }
+      `}</style>
       {/* Header */}
       <header className="fixed top-0 left-0 right-0 h-16 bg-white/80 backdrop-blur-xl border-b border-[#f3f4f5] z-50 px-4">
-        <div className="max-w-2xl mx-auto h-full flex items-center justify-between">
+        <div className="max-w-[448px] md:max-w-[640px] lg:max-w-[720px] xl:max-w-[800px] mx-auto h-full flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button 
               onClick={handleBack}
@@ -99,7 +106,7 @@ export default function CartPageClient() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-grow max-w-2xl mx-auto w-full px-4 pt-24 pb-32">
+      <main className="flex-grow max-w-[448px] md:max-w-[640px] lg:max-w-[720px] xl:max-w-[800px] mx-auto w-full px-4 pt-24">
         <div className="space-y-6">
           <AnimatePresence mode="popLayout">
             {items.map((item) => (
@@ -234,7 +241,7 @@ export default function CartPageClient() {
           </button>
 
           {/* Special Requests Section */}
-          <div className="mt-8">
+          {/* <div className="mt-8">
             <div className="flex items-center gap-2 mb-3">
               <span className="material-symbols-outlined text-[1.25rem] text-[#191c1d]">
                 sticky_note_2
@@ -249,10 +256,10 @@ export default function CartPageClient() {
               placeholder="Allergies, delivery preferences, or seating notes..."
               className="w-full bg-white border border-transparent rounded-2xl p-4 text-[0.875rem] shadow-[0px_2px_8px_rgba(25,28,29,0.04)] focus:ring-1 focus:ring-black placeholder:text-[#a1a1a1] min-h-[120px] resize-none"
             />
-          </div>
+          </div> */}
 
           {/* Bill Summary Section */}
-          <div className="mt-8 bg-[#f3f4f5] rounded-3xl p-6 space-y-4">
+          {/* <div className="mt-8 bg-[#f3f4f5] rounded-3xl p-6 space-y-4">
             <div className="flex justify-between items-center text-[0.875rem]">
               <span className="text-[#76777d] font-medium">Subtotal</span>
               <span className="font-bold text-black">₹{subtotal.toFixed(2)}</span>
@@ -269,27 +276,52 @@ export default function CartPageClient() {
                 ₹{total.toFixed(2)}
               </span>
             </div>
-          </div>
+          </div> */}
+          
+          {/* Bottom Spacer */}
+          <div className="h-[140px]" />
         </div>
       </main>
 
       {/* Sticky Bottom Section */}
-      <footer className="fixed bottom-0 left-0 right-0 p-4 pb-safe bg-white/80 backdrop-blur-xl border-t border-[#f3f4f5] z-50">
-        <div className="max-w-2xl mx-auto">
+      <div className="fixed bottom-[68px] left-4 right-4 z-[45] flex justify-center animate-[slideUp_0.3s_cubic-bezier(0.34,1.56,0.64,1)]">
+        <style>{`
+          @keyframes slideUp {
+            from { transform: translateY(80px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+          }
+        `}</style>
+        <div className="w-full max-w-[416px] md:max-w-[608px] lg:max-w-[688px] xl:max-w-[768px]">
           <button 
             disabled={items.length === 0}
-            className="w-full h-14 bg-black disabled:bg-[#f3f4f5] disabled:text-[#76777d] text-white rounded-2xl font-[family-name:var(--font-manrope)] font-bold text-[1.0625rem] flex items-center justify-center gap-2 shadow-[0px_12px_32px_rgba(0,0,0,0.15)] active:scale-[0.98] transition-all"
+            onClick={() => {/* Checkout logic */}}
+            className="w-full h-14 bg-black disabled:bg-[#f3f4f5] disabled:text-[#76777d] text-white rounded-2xl font-[family-name:var(--font-manrope)] font-bold text-[1.0625rem] flex items-center justify-between px-6 shadow-[0px_12px_32px_rgba(19,27,46,0.25)] active:scale-[0.98] transition-all"
             style={{
               background: items.length > 0 ? "linear-gradient(135deg, #000000 0%, #131b2e 100%)" : ""
             }}
           >
-            <span>Proceed to Checkout</span>
-            <span className="material-symbols-outlined text-[1.125rem]">
-              arrow_forward
-            </span>
+            <div className="flex flex-col items-start translate-y-0.5">
+              <span className="font-[family-name:var(--font-inter)] text-[0.5625rem] font-semibold text-white/50 uppercase tracking-[0.1em] leading-none mb-1">
+                TOTAL TO PAY
+              </span>
+              <span className="font-[family-name:var(--font-manrope)] text-[1.125rem] font-bold text-white leading-none">
+                ₹{total.toFixed(2)}
+              </span>
+            </div>
+            
+            <div className="flex items-center gap-1.5">
+              <span className="font-[family-name:var(--font-inter)] text-[0.8125rem] font-semibold text-white">
+                Proceed to Checkout
+              </span>
+              <span className="material-symbols-outlined text-[1.125rem]">
+                arrow_forward
+              </span>
+            </div>
           </button>
         </div>
-      </footer>
+      </div>
+
+      {restaurantSlug && <BottomTabBar restaurantSlug={restaurantSlug} />}
     </div>
   );
 }

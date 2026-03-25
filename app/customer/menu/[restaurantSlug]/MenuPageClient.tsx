@@ -198,7 +198,7 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
         </div>
 
         {/* Bottom Spacer */}
-        <div className="h-[260px]" />
+        <div className="h-[140px]" />
       </main>
 
       <CheckoutBar restaurantSlug={restaurant.slug} />
