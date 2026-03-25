@@ -7,7 +7,7 @@ export default function HomePage() {
   return (
     <div className="home-wrapper">
       <Navbar />
-      <div style={{ paddingTop: "64px" }}>
+      <div>
         <Hero />
       </div>
       {/* <HeroVisual /> */}
@@ -28,7 +28,7 @@ function Navbar() {
   return (
     <nav>
       <Link href="/" className="nav-logo">
-        <img src="/Text-logo-cropped-transparent.png" alt="TableTab" width={80} height={30} />
+        <img src="/Text-logo-cropped-transparent.png" alt="Plater" width={80} height={30} />
       </Link>
       <ul className="nav-links">
         <li>
@@ -63,17 +63,17 @@ function Hero() {
 
       <div className="hero-badge fade-up">
         <div className="hero-badge-dot"></div>
-        Now live in India · UPI native
+        Now live in India
       </div>
 
       <h1 className="fade-up fade-up-1">
-        Your restaurant deserves
+        More orders.
         <br />
-        orders without the <em>chaos.</em>
+        <em> Zero confusion.</em>
       </h1>
 
       <p className="hero-sub fade-up fade-up-2">
-        TableTab puts a QR code on every table. Customers scan, order, and pay.
+        Plater puts a QR code on every table. Customers scan, order, and pay.
         You see it all live — no missed orders, no shouting across the floor.
       </p>
 
@@ -86,7 +86,7 @@ function Hero() {
         </Link>
       </div>
 
-      <div className="hero-social-proof fade-up fade-up-4">
+      {/* <div className="hero-social-proof fade-up fade-up-4">
         <div className="avatar-stack">
           <div className="avatar" style={{ background: "#C8533A" }}>
             RK
@@ -107,7 +107,7 @@ function Hero() {
         <span className="proof-text">
           <strong>340+ restaurants</strong> across India are live today
         </span>
-      </div>
+      </div> */}
     </div>
   );
 }
@@ -147,7 +147,7 @@ function HeroVisual() {
                   color: "var(--on-surface-muted)",
                 }}
               >
-                app.tabletab.in/dashboard
+                app.Plater.in/dashboard
               </span>
             </div>
           </div>
@@ -343,7 +343,7 @@ function PainSection() {
         </h2>
         <p className="section-sub">
           Every busy Saturday service, the same chaos repeats. Here&apos;s what
-          TableTab eliminates — permanently.
+          Plater eliminates — permanently.
         </p>
         <div className="pain-grid">
           {painPoints.map((point, idx) => (
@@ -803,14 +803,14 @@ function FAQSection() {
     },
     {
       q: "How does payment settlement work?",
-      a: "Payments are processed by Razorpay and settled directly to your linked bank account, typically within T+1 or T+2 working days. TableTab never holds your funds.",
+      a: "Payments are processed by Razorpay and settled directly to your linked bank account, typically within T+1 or T+2 working days. Plater never holds your funds.",
     },
     {
       q: "Is my data secure?",
       a: "Yes. We use Supabase (enterprise Postgres) with row-level security so your restaurant's data is completely isolated. All payments go through Razorpay's PCI-DSS certified infrastructure. We never store card details.",
     },
     {
-      q: "Can I use TableTab for takeaway orders too?",
+      q: "Can I use Plater for takeaway orders too?",
       a: "Yes. You can place a separate QR at your counter or entrance for takeaway orders. Customers specify their name instead of a table number, and you manage it from the same dashboard.",
     },
   ];
@@ -912,7 +912,7 @@ function Footer() {
       </div>
       <div className="footer-bottom">
         <div className="footer-copy">
-          © 2026 TableTab Technologies Pvt. Ltd. · CIN: U74999MH2026PTC000000
+          © 2026 Plater Technologies Pvt. Ltd. · CIN: U74999MH2026PTC000000
         </div>
         <div className="footer-flags">
           🇮🇳 Made in India · Payments by Razorpay · Hosted on Vercel
