@@ -554,11 +554,21 @@ function FeaturesSection() {
               </span>
             </div>
             <div className="showcase-body">
-              {activeFeature === 0 && <RealtimeDemo />}
-              {activeFeature === 1 && <AnalyticsDemo />}
-              {activeFeature === 2 && <PaymentDemo />}
-              {activeFeature === 3 && <TableMapDemo />}
-              {activeFeature === 4 && <CouponsDemo />}
+              <div className="showcase-card" data-active={activeFeature === 0} style={{ "--index": 0 } as any}>
+                <RealtimeDemo />
+              </div>
+              <div className="showcase-card" data-active={activeFeature === 1} style={{ "--index": 1 } as any}>
+                <AnalyticsDemo />
+              </div>
+              <div className="showcase-card" data-active={activeFeature === 2} style={{ "--index": 2 } as any}>
+                <PaymentDemo />
+              </div>
+              <div className="showcase-card" data-active={activeFeature === 3} style={{ "--index": 3 } as any}>
+                <TableMapDemo />
+              </div>
+              <div className="showcase-card" data-active={activeFeature === 4} style={{ "--index": 4 } as any}>
+                <CouponsDemo />
+              </div>
             </div>
           </div>
         </div>
@@ -716,9 +726,6 @@ function CouponsDemo() {
       <div className="coupon-input-group" style={{ animation: "fadeUp 0.5s ease 0.2s both" }}>
         <label>Discount Amount</label>
         <div className="coupon-mock-input">50% Off</div>
-      </div>
-      <div className="btn-nav-primary" style={{ textAlign: "center", fontSize: "0.75rem", padding: "0.6rem", marginTop: "0.25rem", cursor: "pointer" }}>
-        Create Coupon
       </div>
     </div>
   );

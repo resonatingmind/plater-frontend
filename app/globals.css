@@ -717,7 +717,42 @@ section {
   border-bottom: 1px solid var(--outline-ghost);
 }
 .showcase-dot { width: 8px; height: 8px; border-radius: 50%; }
-.showcase-body { padding: 1.5rem; }
+.showcase-body { 
+  padding: 1.5rem; 
+  position: relative;
+  height: 500px;
+  background: var(--surface-low);
+}
+
+.showcase-card {
+  position: absolute;
+  top: 1.5rem;
+  left: 1.5rem;
+  right: 1.5rem;
+  background: var(--surface-lowest);
+  border-radius: var(--radius-xl);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--outline-ghost);
+  transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform-origin: center top;
+  z-index: calc(10 - var(--index));
+  /* Stack position with depth-of-field blur */
+  transform: translateY(calc(var(--index) * 35px)) scale(calc(1 - var(--index) * 0.015));
+  opacity: 1;
+  filter: blur(2px) brightness(calc(1 - var(--index) * 0.02));
+  pointer-events: none;
+}
+
+.showcase-card[data-active="true"] {
+  z-index: 100 !important;
+  /* Active card stays in stack position but jumps to front, clears blur and scales */
+  transform: translateY(calc(var(--index) * 35px)) scale(1.04);
+  opacity: 1;
+  filter: blur(0) brightness(1);
+  box-shadow: 0 25px 50px rgba(25, 28, 29, 0.15);
+  pointer-events: auto;
+}
 
 /* Realtime widget */
 .realtime-demo {
