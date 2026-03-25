@@ -15,7 +15,7 @@ export const Navbar: React.FC<NavbarProps> = ({ restaurantName }) => {
         @media (min-width: 1024px) { .menu-navbar-inner { max-width: 720px; } }
         @media (min-width: 1280px) { .menu-navbar-inner { max-width: 800px; } }
       `}</style>
-      <nav
+      <div
         style={{
           position: "sticky",
           top: 0,
@@ -24,9 +24,7 @@ export const Navbar: React.FC<NavbarProps> = ({ restaurantName }) => {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "rgba(248,249,250,0.92)",
-          backdropFilter: "blur(20px)",
-          WebkitBackdropFilter: "blur(20px)",
+          background: "#f8f9fa",
           borderBottom: "1px solid rgba(0,0,0,0.06)",
         }}
       >
@@ -101,7 +99,7 @@ export const Navbar: React.FC<NavbarProps> = ({ restaurantName }) => {
             </span>
           </button>
         </div>
-      </nav>
+      </div>
     </>
   );
 };

@@ -14,7 +14,7 @@ export const CategorySection: React.FC<CategorySectionProps> = ({
   onItemClick,
 }) => {
   return (
-    <section id={category.id} style={{ paddingTop: "1rem", paddingBottom: "0.25rem" }}>
+    <div id={category.id} style={{ paddingTop: "1rem", paddingBottom: "0.25rem" }}>
       {/* Sticky header */}
       <div
         style={{
@@ -23,7 +23,7 @@ export const CategorySection: React.FC<CategorySectionProps> = ({
           justifyContent: "space-between",
           padding: "0.5rem 1rem",
           position: "sticky",
-          top: 107,
+          top: 115,
           background: "#f8f9fa",
           zIndex: 30,
         }}
@@ -73,6 +73,6 @@ export const CategorySection: React.FC<CategorySectionProps> = ({
           />
         ))}
       </div>
-    </section>
+    </div>
   );
 };

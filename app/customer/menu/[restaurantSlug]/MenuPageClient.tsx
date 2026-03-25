@@ -74,11 +74,14 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
       .filter((category) => category.items.length > 0);
   }, [categories, searchQuery, activeFilters]);
 
+  const isScrollingRef = React.useRef(false);
+
   const handleCategoryClick = (id: string) => {
     setActiveCategoryId(id);
     const element = document.getElementById(id);
     if (element) {
-      const offset = 160;
+      isScrollingRef.current = true;
+      const offset = 115;
       const bodyRect = document.body.getBoundingClientRect().top;
       const elementRect = element.getBoundingClientRect().top;
       const elementPosition = elementRect - bodyRect;
@@ -88,26 +91,34 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
         top: offsetPosition,
         behavior: "smooth",
       });
+
+      // Reset isScrolling after smooth scroll finishes (roughly 800ms)
+      setTimeout(() => {
+        isScrollingRef.current = false;
+      }, 800);
     }
   };
+
+  const activeCategoryIdRef = React.useRef(activeCategoryId);
+  activeCategoryIdRef.current = activeCategoryId;
 
   useEffect(() => {
     const observerOptions = {
       root: null,
-      rootMargin: "-160px 0px -40% 0px",
+      rootMargin: "-115px 0px -60% 0px",
       threshold: 0,
     };
 
     const observerCallback = (entries: IntersectionObserverEntry[]) => {
+      if (isScrollingRef.current) return;
       entries.forEach((entry) => {
-        if (entry.isIntersecting) {
+        if (entry.isIntersecting && activeCategoryIdRef.current !== entry.target.id) {
           setActiveCategoryId(entry.target.id);
         }
       });
     };
 
     const observer = new IntersectionObserver(observerCallback, observerOptions);
-
     categories.forEach((cat) => {
       const element = document.getElementById(cat.id);
       if (element) observer.observe(element);
@@ -126,7 +137,6 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
       style={{
         minHeight: "100vh",
         background: "#f8f9fa",
-        paddingBottom: 130,
         fontFamily: "var(--font-inter), Inter, system-ui, sans-serif",
       }}
     >
@@ -139,14 +149,12 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
           .menu-main { max-width: 640px; }
           .menu-carousel-wrap { border-radius: 1rem; margin: 0.5rem 1rem 0; overflow: hidden; box-shadow: 0px 8px 24px rgba(25,28,29,0.08); }
         }
+        @media (min-width: 1024px) { .menu-main { max-width: 720px; } }
+        @media (min-width: 1280px) { .menu-main { max-width: 800px; } }
 
-        @media (min-width: 1024px) {
-          .menu-main { max-width: 720px; }
-        }
-
-        @media (min-width: 1280px) {
-          .menu-main { max-width: 800px; }
-        }
+        /* Scroll performance */
+        html, body { -webkit-overflow-scrolling: touch; scroll-behavior: auto; }
+        .menu-main img { will-change: auto; }
       `}</style>
 
       <Navbar restaurantName={restaurant.name} />
@@ -226,6 +234,9 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
             </div>
           )}
         </div>
+        
+        {/* Bottom Spacer to ensure last items are scrollable above the bars */}
+        <div style={{ height: 260 }} />
       </main>
 
       <CheckoutBar restaurantSlug={restaurant.slug} />

@@ -18,13 +18,21 @@ export const CategoryTabs: React.FC<CategoryTabsProps> = ({
   useEffect(() => {
     const activeTab = scrollRef.current?.querySelector(
       `[data-id="${activeCategoryId}"]`
-    );
-    if (activeTab) {
-      activeTab.scrollIntoView({
-        behavior: "smooth",
-        block: "nearest",
-        inline: "center",
-      });
+    ) as HTMLElement;
+    
+    if (activeTab && scrollRef.current) {
+      const parent = scrollRef.current;
+      const parentRect = parent.getBoundingClientRect();
+      const tabRect = activeTab.getBoundingClientRect();
+      
+      // Only scroll if the tab is not fully visible within its horizontal container
+      if (tabRect.left < parentRect.left || tabRect.right > parentRect.right) {
+        activeTab.scrollIntoView({
+          behavior: "smooth",
+          block: "nearest",
+          inline: "center",
+        });
+      }
     }
   }, [activeCategoryId]);
 
@@ -34,9 +42,7 @@ export const CategoryTabs: React.FC<CategoryTabsProps> = ({
         position: "sticky",
         top: 60,
         zIndex: 40,
-        background: "rgba(248,249,250,0.95)",
-        backdropFilter: "blur(12px)",
-        WebkitBackdropFilter: "blur(12px)",
+        background: "#f8f9fa",
         borderBottom: "1px solid rgba(0,0,0,0.06)",
         padding: "0.625rem 1rem",
       }}

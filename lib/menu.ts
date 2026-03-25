@@ -88,6 +88,123 @@ export const MOCK_CATEGORIES: MenuCategory[] = [
         customizationGroups: []
       }
     ]
+  },
+  {
+    id: 'cat-003',
+    name: 'Breads',
+    sortOrder: 3,
+    items: [
+      {
+        id: 'item-005',
+        name: 'Butter Naan',
+        description: 'Traditional leavened clay oven bread brushed with fresh butter',
+        price: 45,
+        discountedPrice: null,
+        imageUrl: 'https://images.unsplash.com/photo-1601050690597-df056fb01793?w=400',
+        foodType: 'VEG',
+        status: 'AVAILABLE',
+        isPopular: true,
+        isSpicy: false,
+        allergens: ['gluten', 'dairy'],
+        calories: 180,
+        tags: [],
+        customizationGroups: []
+      },
+      {
+        id: 'item-006',
+        name: 'Garlic Naan',
+        description: 'Soft naan topped with minced garlic and fresh coriander',
+        price: 55,
+        discountedPrice: null,
+        imageUrl: 'https://images.unsplash.com/photo-1623114112815-37651a54655f?w=400',
+        foodType: 'VEG',
+        status: 'AVAILABLE',
+        isPopular: false,
+        isSpicy: false,
+        allergens: ['gluten', 'dairy'],
+        calories: 195,
+        tags: ['popular'],
+        customizationGroups: []
+      }
+    ]
+  },
+  {
+    id: 'cat-004',
+    name: 'Rice & Biryani',
+    sortOrder: 4,
+    items: [
+      {
+        id: 'item-007',
+        name: 'Hyderabadi Chicken Biryani',
+        description: 'Fragrant basmati rice layered with marinated chicken and aromatic spices',
+        price: 380,
+        discountedPrice: 350,
+        imageUrl: 'https://images.unsplash.com/photo-1563379091339-03b21bc4a4f8?w=400',
+        foodType: 'NON_VEG',
+        status: 'AVAILABLE',
+        isPopular: true,
+        isSpicy: true,
+        allergens: ['dairy'],
+        calories: 750,
+        tags: ['bestseller', 'spicy'],
+        customizationGroups: []
+      },
+      {
+        id: 'item-008',
+        name: 'Jeera Rice',
+        description: 'Steamed basmati rice tempered with cumin seeds and ghee',
+        price: 150,
+        discountedPrice: null,
+        imageUrl: 'https://images.unsplash.com/photo-1645177623570-ad4b5a07999b?w=400',
+        foodType: 'VEG',
+        status: 'AVAILABLE',
+        isPopular: false,
+        isSpicy: false,
+        allergens: ['dairy'],
+        calories: 320,
+        tags: [],
+        customizationGroups: []
+      }
+    ]
+  },
+  {
+    id: 'cat-005',
+    name: 'Beverages',
+    sortOrder: 5,
+    items: [
+      {
+        id: 'item-009',
+        name: 'Mango Lassi',
+        description: 'Classic creamy yogurt drink blended with sweet Alphonso mangoes',
+        price: 110,
+        discountedPrice: null,
+        imageUrl: 'https://images.unsplash.com/photo-1571006682858-39d77795004e?w=400',
+        foodType: 'VEG',
+        status: 'AVAILABLE',
+        isPopular: true,
+        isSpicy: false,
+        allergens: ['dairy'],
+        calories: 220,
+        tags: ['refreshing'],
+        customizationGroups: []
+      },
+      {
+        id: 'item-010',
+        name: 'Masala Chai',
+        description: 'Strong tea brewed with milk and a secret blend of spices',
+        price: 40,
+        discountedPrice: null,
+        imageUrl: 'https://images.unsplash.com/photo-1594631252845-29fc4586c557?w=400',
+        foodType: 'VEG',
+        status: 'AVAILABLE',
+        isPopular: false,
+        isSpicy: false,
+        allergens: ['dairy'],
+        calories: 85,
+        tags: [],
+        customizationGroups: []
+      }
+    ]
   }
 ];
 
