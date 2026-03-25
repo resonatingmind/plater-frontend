@@ -91,7 +91,6 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
     }
   };
 
-  // Intersection Observer for scroll tracking
   useEffect(() => {
     const observerOptions = {
       root: null,
@@ -131,17 +130,32 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
         fontFamily: "var(--font-inter), Inter, system-ui, sans-serif",
       }}
     >
-      {/* Material Symbols */}
-      <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap"
-      />
+      {/* Responsive Styles */}
+      <style>{`
+        .menu-main { max-width: 448px; margin: 0 auto; }
+        .menu-carousel-wrap { border-radius: 0; overflow: hidden; }
+
+        @media (min-width: 768px) {
+          .menu-main { max-width: 640px; }
+          .menu-carousel-wrap { border-radius: 1rem; margin: 0.5rem 1rem 0; overflow: hidden; box-shadow: 0px 8px 24px rgba(25,28,29,0.08); }
+        }
+
+        @media (min-width: 1024px) {
+          .menu-main { max-width: 720px; }
+        }
+
+        @media (min-width: 1280px) {
+          .menu-main { max-width: 800px; }
+        }
+      `}</style>
 
       <Navbar restaurantName={restaurant.name} />
       
-      <main style={{ maxWidth: 448, margin: "0 auto" }}>
+      <main className="menu-main">
         {!searchQuery && activeFilters.size === 0 && (
-          <HeroCarousel items={featuredItems} restaurantSlug={restaurant.slug} />
+          <div className="menu-carousel-wrap">
+            <HeroCarousel items={featuredItems} restaurantSlug={restaurant.slug} />
+          </div>
         )}
 
         <CategoryTabs

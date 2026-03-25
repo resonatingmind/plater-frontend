@@ -50,14 +50,35 @@ export const ItemDetailClient: React.FC<ItemDetailClientProps> = ({
         display: "flex",
         flexDirection: "column",
         justifyContent: "flex-end",
+        alignItems: "center",
         fontFamily: "var(--font-inter), Inter, system-ui, sans-serif",
       }}
     >
-      {/* Material Symbols */}
-      <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap"
-      />
+      {/* Responsive + Animation Styles */}
+      <style>{`
+        @keyframes sheetUp {
+          from { transform: translateY(100%); }
+          to { transform: translateY(0); }
+        }
+        @keyframes fadeScale {
+          from { transform: scale(0.95); opacity: 0; }
+          to { transform: scale(1); opacity: 1; }
+        }
+        .item-sheet { max-width: 448px; border-radius: 1.5rem 1.5rem 0 0; animation: sheetUp 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        @media (min-width: 768px) {
+          .item-sheet {
+            max-width: 520px;
+            border-radius: 1.5rem;
+            animation: fadeScale 0.3s ease;
+            max-height: 85vh;
+            margin-bottom: auto;
+            margin-top: auto;
+          }
+        }
+        @media (min-width: 1024px) {
+          .item-sheet { max-width: 560px; }
+        }
+      `}</style>
 
       {/* Background click to go back */}
       <div 
@@ -66,27 +87,18 @@ export const ItemDetailClient: React.FC<ItemDetailClientProps> = ({
       />
 
       <div
+        className="item-sheet"
         style={{
           position: "relative",
           zIndex: 10,
           width: "100%",
-          maxWidth: 448,
-          margin: "0 auto",
           background: "#ffffff",
-          borderRadius: "1.5rem 1.5rem 0 0",
           overflow: "hidden",
           maxHeight: "92vh",
           display: "flex",
           flexDirection: "column",
-          animation: "sheetUp 0.35s cubic-bezier(0.34, 1.56, 0.64, 1)",
         }}
       >
-        <style>{`
-          @keyframes sheetUp {
-            from { transform: translateY(100%); }
-            to { transform: translateY(0); }
-          }
-        `}</style>
 
         {/* Handle */}
         <div style={{ width: "100%", display: "flex", justifyContent: "center", padding: "0.625rem 0" }}>

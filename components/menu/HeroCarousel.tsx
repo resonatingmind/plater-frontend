@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import Image from "next/image";
 import { MenuItem } from "@/types/menu";
 import { useRouter } from "next/navigation";
@@ -12,38 +12,115 @@ interface HeroCarouselProps {
 
 export const HeroCarousel: React.FC<HeroCarouselProps> = ({ items, restaurantSlug }) => {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isTransitioning, setIsTransitioning] = useState(false);
   const router = useRouter();
+  const containerRef = useRef<HTMLDivElement>(null);
+  const touchStartX = useRef(0);
+  const touchDeltaX = useRef(0);
+  const isDragging = useRef(false);
+  const [dragOffset, setDragOffset] = useState(0);
 
   const goTo = useCallback((index: number) => {
-    setIsTransitioning(true);
-    setActiveIndex(index);
-    setTimeout(() => setIsTransitioning(false), 500);
-  }, []);
+    const clamped = Math.max(0, Math.min(index, items.length - 1));
+    setActiveIndex(clamped);
+    setDragOffset(0);
+  }, [items.length]);
 
   // Auto-rotate
   useEffect(() => {
     if (items.length <= 1) return;
     const timer = setInterval(() => {
-      goTo((activeIndex + 1) % items.length);
-    }, 4000);
+      setActiveIndex((prev) => (prev + 1) % items.length);
+    }, 5000);
     return () => clearInterval(timer);
-  }, [items.length, activeIndex, goTo]);
+  }, [items.length, activeIndex]);
+
+  // Touch handlers
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX;
+    isDragging.current = true;
+    touchDeltaX.current = 0;
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (!isDragging.current) return;
+    const delta = e.touches[0].clientX - touchStartX.current;
+    touchDeltaX.current = delta;
+    setDragOffset(delta);
+  };
+
+  const handleTouchEnd = () => {
+    isDragging.current = false;
+    const threshold = 50;
+    if (touchDeltaX.current < -threshold) {
+      goTo(activeIndex + 1);
+    } else if (touchDeltaX.current > threshold) {
+      goTo(activeIndex - 1);
+    } else {
+      setDragOffset(0);
+    }
+    touchDeltaX.current = 0;
+  };
+
+  // Mouse drag handlers (desktop)
+  const handleMouseDown = (e: React.MouseEvent) => {
+    touchStartX.current = e.clientX;
+    isDragging.current = true;
+    touchDeltaX.current = 0;
+  };
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (!isDragging.current) return;
+    e.preventDefault();
+    const delta = e.clientX - touchStartX.current;
+    touchDeltaX.current = delta;
+    setDragOffset(delta);
+  };
+
+  const handleMouseUp = () => {
+    if (!isDragging.current) return;
+    isDragging.current = false;
+    const threshold = 50;
+    if (touchDeltaX.current < -threshold) {
+      goTo(activeIndex + 1);
+    } else if (touchDeltaX.current > threshold) {
+      goTo(activeIndex - 1);
+    } else {
+      setDragOffset(0);
+    }
+    touchDeltaX.current = 0;
+  };
 
   if (!items || items.length === 0) return null;
 
   const handleItemClick = (itemId: string) => {
-    router.push(`/customer/menu/${restaurantSlug}/item/${itemId}`);
+    // Only navigate if the user didn't drag
+    if (Math.abs(touchDeltaX.current) < 5) {
+      router.push(`/customer/menu/${restaurantSlug}/item/${itemId}`);
+    }
   };
 
+  const containerWidth = containerRef.current?.offsetWidth || 0;
+  const translateX = -(activeIndex * 100) + (containerWidth > 0 ? (dragOffset / containerWidth) * 100 : 0);
+
   return (
-    <div style={{ position: "relative", width: "100%", overflow: "hidden" }}>
-      {/* Slides Container */}
+    <div
+      ref={containerRef}
+      style={{ position: "relative", width: "100%", overflow: "hidden", userSelect: "none" }}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+      onMouseDown={handleMouseDown}
+      onMouseMove={handleMouseMove}
+      onMouseUp={handleMouseUp}
+      onMouseLeave={handleMouseUp}
+    >
+      {/* Slides */}
       <div
         style={{
           display: "flex",
-          transition: "transform 0.5s cubic-bezier(0.4, 0, 0.2, 1)",
-          transform: `translateX(-${activeIndex * 100}%)`,
+          transition: isDragging.current ? "none" : "transform 0.5s cubic-bezier(0.4, 0, 0.2, 1)",
+          transform: `translateX(${translateX}%)`,
+          cursor: "grab",
         }}
       >
         {items.map((item) => (
@@ -62,10 +139,10 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ items, restaurantSlu
               src={item.imageUrl || ""}
               alt={item.name}
               fill
-              style={{ objectFit: "cover" }}
+              style={{ objectFit: "cover", pointerEvents: "none" }}
               priority
+              draggable={false}
             />
-            {/* Dark gradient overlay */}
             <div
               style={{
                 position: "absolute",
@@ -75,16 +152,7 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ items, restaurantSlu
               }}
             />
 
-            {/* Content */}
-            <div
-              style={{
-                position: "absolute",
-                bottom: 0,
-                left: 0,
-                right: 0,
-                padding: "1.25rem",
-              }}
-            >
+            <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, padding: "1.25rem" }}>
               <span
                 style={{
                   display: "inline-block",
@@ -185,9 +253,7 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ items, restaurantSlu
                 width: activeIndex === index ? 20 : 6,
                 height: 6,
                 borderRadius: 3,
-                background: activeIndex === index
-                  ? "#ffffff"
-                  : "rgba(255,255,255,0.4)",
+                background: activeIndex === index ? "#ffffff" : "rgba(255,255,255,0.4)",
                 border: "none",
                 cursor: "pointer",
                 transition: "all 0.3s ease",
