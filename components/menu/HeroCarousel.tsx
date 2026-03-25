@@ -34,7 +34,6 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ items, restaurantSlu
     return () => clearInterval(timer);
   }, [items.length, activeIndex]);
 
-  // Touch handlers
   const handleTouchStart = (e: React.TouchEvent) => {
     touchStartX.current = e.touches[0].clientX;
     isDragging.current = true;
@@ -61,7 +60,6 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ items, restaurantSlu
     touchDeltaX.current = 0;
   };
 
-  // Mouse drag handlers (desktop)
   const handleMouseDown = (e: React.MouseEvent) => {
     touchStartX.current = e.clientX;
     isDragging.current = true;
@@ -93,7 +91,6 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ items, restaurantSlu
   if (!items || items.length === 0) return null;
 
   const handleItemClick = (itemId: string) => {
-    // Only navigate if the user didn't drag
     if (Math.abs(touchDeltaX.current) < 5) {
       router.push(`/customer/menu/${restaurantSlug}/item/${itemId}`);
     }
@@ -105,7 +102,7 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ items, restaurantSlu
   return (
     <div
       ref={containerRef}
-      style={{ position: "relative", width: "100%", overflow: "hidden", userSelect: "none" }}
+      className="relative w-full overflow-hidden select-none"
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
@@ -116,115 +113,55 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ items, restaurantSlu
     >
       {/* Slides */}
       <div
+        className="flex cursor-grab"
         style={{
-          display: "flex",
           transition: isDragging.current ? "none" : "transform 0.5s cubic-bezier(0.4, 0, 0.2, 1)",
           transform: `translateX(${translateX}%)`,
-          cursor: "grab",
         }}
       >
         {items.map((item) => (
           <div
             key={item.id}
             onClick={() => handleItemClick(item.id)}
-            style={{
-              flexShrink: 0,
-              width: "100%",
-              height: 220,
-              position: "relative",
-              cursor: "pointer",
-            }}
+            className="flex-shrink-0 w-full h-[220px] relative cursor-pointer"
           >
             <Image
               src={item.imageUrl || ""}
               alt={item.name}
               fill
-              style={{ objectFit: "cover", pointerEvents: "none" }}
+              className="object-cover pointer-events-none"
               priority
               draggable={false}
             />
             <div
+              className="absolute inset-0"
               style={{
-                position: "absolute",
-                inset: 0,
-                background:
-                  "linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0.05) 100%)",
+                background: "linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0.05) 100%)",
               }}
             />
 
-            <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, padding: "1.25rem" }}>
+            <div className="absolute bottom-0 left-0 right-0 p-5">
               <span
-                style={{
-                  display: "inline-block",
-                  background: "linear-gradient(135deg, #904d00 0%, #D4590A 100%)",
-                  color: "#ffffff",
-                  fontSize: "0.5625rem",
-                  fontWeight: 700,
-                  fontFamily: "var(--font-inter), Inter, sans-serif",
-                  padding: "0.1875rem 0.625rem",
-                  borderRadius: "4px",
-                  letterSpacing: "0.08em",
-                  textTransform: "uppercase" as const,
-                  marginBottom: "0.375rem",
-                }}
+                className="inline-block text-white text-[0.5625rem] font-bold font-[family-name:var(--font-inter)] px-2.5 py-[0.1875rem] rounded-[4px] tracking-[0.08em] uppercase mb-1.5"
+                style={{ background: "linear-gradient(135deg, #904d00 0%, #D4590A 100%)" }}
               >
                 TODAY&apos;S SPECIAL
               </span>
-              <h3
-                style={{
-                  fontFamily: "var(--font-manrope), Manrope, sans-serif",
-                  fontWeight: 800,
-                  fontSize: "1.25rem",
-                  color: "#ffffff",
-                  lineHeight: 1.2,
-                  margin: "0.25rem 0 0.125rem",
-                  letterSpacing: "-0.01em",
-                }}
-              >
+              <h3 className="font-[family-name:var(--font-manrope)] font-extrabold text-[1.25rem] text-white leading-[1.2] my-1 tracking-[-0.01em]">
                 {item.name}
               </h3>
-              <p
-                style={{
-                  fontFamily: "var(--font-inter), Inter, sans-serif",
-                  fontSize: "0.75rem",
-                  color: "rgba(255,255,255,0.6)",
-                  lineHeight: 1.4,
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                  whiteSpace: "nowrap",
-                  margin: "0 0 0.375rem",
-                }}
-              >
+              <p className="font-[family-name:var(--font-inter)] text-[0.75rem] text-white/60 leading-[1.4] overflow-hidden text-ellipsis whitespace-nowrap mb-1.5">
                 {item.description}
               </p>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                <span
-                  style={{
-                    fontFamily: "var(--font-manrope), Manrope, sans-serif",
-                    fontWeight: 700,
-                    fontSize: "1.0625rem",
-                    color: "#ffdcc3",
-                  }}
-                >
+              <div className="flex items-center justify-between">
+                <span className="font-[family-name:var(--font-manrope)] font-bold text-[1.0625rem] text-[#ffdcc3]">
                   ₹{item.price}
                 </span>
                 <span
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 4,
-                    background: "rgba(255,255,255,0.15)",
-                    backdropFilter: "blur(8px)",
-                    padding: "0.375rem 0.75rem",
-                    borderRadius: "9999px",
-                    fontSize: "0.6875rem",
-                    fontWeight: 600,
-                    color: "#ffffff",
-                    fontFamily: "var(--font-inter), Inter, sans-serif",
-                  }}
+                  className="inline-flex items-center gap-1 bg-white/15 backdrop-blur-sm py-1.5 px-3 rounded-full text-[0.6875rem] font-semibold text-white font-[family-name:var(--font-inter)]"
                 >
                   View
-                  <span className="material-symbols-outlined" style={{ fontSize: "0.875rem" }}>arrow_forward</span>
+                  <span className="material-symbols-outlined text-[0.875rem]">arrow_forward</span>
                 </span>
               </div>
             </div>
@@ -234,30 +171,15 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ items, restaurantSlu
 
       {/* Indicators */}
       {items.length > 1 && (
-        <div
-          style={{
-            position: "absolute",
-            bottom: 12,
-            left: "50%",
-            transform: "translateX(-50%)",
-            display: "flex",
-            gap: 6,
-            zIndex: 10,
-          }}
-        >
+        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 z-10">
           {items.map((_, index) => (
             <button
               key={index}
               onClick={(e) => { e.stopPropagation(); goTo(index); }}
+              className="h-1.5 rounded-[3px] border-none cursor-pointer transition-all duration-300 ease-in-out p-0"
               style={{
                 width: activeIndex === index ? 20 : 6,
-                height: 6,
-                borderRadius: 3,
                 background: activeIndex === index ? "#ffffff" : "rgba(255,255,255,0.4)",
-                border: "none",
-                cursor: "pointer",
-                transition: "all 0.3s ease",
-                padding: 0,
               }}
             />
           ))}

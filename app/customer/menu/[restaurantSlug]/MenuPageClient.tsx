@@ -35,7 +35,7 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
 
   useEffect(() => {
     if (restaurant.id) {
-       setRestaurantAndTable(restaurant.id, tableToken || "anonymous");
+      setRestaurantAndTable(restaurant.id, tableToken || "anonymous");
     }
   }, [restaurant.id, tableToken, setRestaurantAndTable]);
 
@@ -92,7 +92,6 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
         behavior: "smooth",
       });
 
-      // Reset isScrolling after smooth scroll finishes (roughly 800ms)
       setTimeout(() => {
         isScrollingRef.current = false;
       }, 800);
@@ -133,35 +132,20 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
   );
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        background: "#f8f9fa",
-        fontFamily: "var(--font-inter), Inter, system-ui, sans-serif",
-      }}
-    >
-      {/* Responsive Styles */}
+    <div className="min-h-[100dvh] bg-[#f8f9fa] font-[family-name:var(--font-inter)] selection:bg-[#fd8b00]/20">
       <style>{`
-        .menu-main { max-width: 448px; margin: 0 auto; }
-        .menu-carousel-wrap { border-radius: 0; overflow: hidden; }
-
-        @media (min-width: 768px) {
-          .menu-main { max-width: 640px; }
-          .menu-carousel-wrap { border-radius: 1rem; margin: 0.5rem 1rem 0; overflow: hidden; box-shadow: 0px 8px 24px rgba(25,28,29,0.08); }
+        html, body { 
+          -webkit-overflow-scrolling: touch !important; 
+          scroll-behavior: auto !important;
         }
-        @media (min-width: 1024px) { .menu-main { max-width: 720px; } }
-        @media (min-width: 1280px) { .menu-main { max-width: 800px; } }
-
-        /* Scroll performance */
-        html, body { -webkit-overflow-scrolling: touch; scroll-behavior: auto; }
-        .menu-main img { will-change: auto; }
+        .menu-main img { will-change: transform, opacity; }
       `}</style>
 
       <Navbar restaurantName={restaurant.name} />
-      
-      <main className="menu-main">
+
+      <main className="max-w-[448px] md:max-w-[640px] lg:max-w-[720px] xl:max-w-[800px] mx-auto">
         {!searchQuery && activeFilters.size === 0 && (
-          <div className="menu-carousel-wrap">
+          <div className="md:rounded-2xl md:overflow-hidden md:mx-4 md:mt-2 md:shadow-[0px_8px_24px_rgba(25,28,29,0.08)]">
             <HeroCarousel items={featuredItems} restaurantSlug={restaurant.slug} />
           </div>
         )}
@@ -188,55 +172,28 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
               <CategorySection
                 key={category.id}
                 category={category}
-                onItemClick={(id) => router.push(`/customer/menu/${restaurant.slug}/item/${id}`)}
+                onItemClick={(id) =>
+                  router.push(`/customer/menu/${restaurant.slug}/item/${id}`)
+                }
               />
             ))
           ) : (
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                justifyContent: "center",
-                padding: "5rem 2rem",
-                textAlign: "center",
-              }}
-            >
-              <div
-                style={{
-                  width: 56,
-                  height: 56,
-                  background: "#f3f4f5",
-                  borderRadius: "50%",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  marginBottom: "1rem",
-                  fontSize: "1.5rem",
-                }}
-              >
+            <div className="flex flex-col items-center justify-center py-20 px-8 text-center">
+              <div className="w-14 h-14 bg-[#f3f4f5] rounded-full flex items-center justify-center mb-4 text-2xl">
                 🍽️
               </div>
-              <h3
-                style={{
-                  fontFamily: "var(--font-manrope), Manrope, sans-serif",
-                  fontWeight: 700,
-                  fontSize: "1rem",
-                  color: "#191c1d",
-                  margin: "0 0 0.25rem",
-                }}
-              >
+              <h3 className="font-[family-name:var(--font-manrope)] font-bold text-[1rem] text-[#191c1d] mb-1">
                 Nothing found
               </h3>
-              <p style={{ fontSize: "0.8125rem", color: "#76777d", margin: 0 }}>
+              <p className="text-[0.8125rem] text-[#76777d]">
                 Try clearing filters or search for something else.
               </p>
             </div>
           )}
         </div>
-        
-        {/* Bottom Spacer to ensure last items are scrollable above the bars */}
-        <div style={{ height: 260 }} />
+
+        {/* Bottom Spacer */}
+        <div className="h-[260px]" />
       </main>
 
       <CheckoutBar restaurantSlug={restaurant.slug} />

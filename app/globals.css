@@ -86,25 +86,24 @@
   --radius-2xl: 2rem;
 }
 
-*, *::before, *::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
 
+  body {
+    font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+    background: var(--surface);
+    color: var(--on-surface);
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
 
-
-
-body {
-  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
-  background: var(--surface);
-  color: var(--on-surface);
-  line-height: 1.5;
-  overflow-x: hidden;
-}
-
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-manrope), var(--font-inter), system-ui, sans-serif;
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-manrope), var(--font-inter), system-ui, sans-serif;
+  }
 }
 
 /* ─── SHARED COMPONENT STYLES ─── */

@@ -17,7 +17,7 @@ export const ItemDetailClient: React.FC<ItemDetailClientProps> = ({
 }) => {
   const router = useRouter();
   const { addItem, updateQuantity, items } = useCartStore();
-  
+
   const cartItem = items.find((i) => i.menuItemId === item.id);
   const [qty, setQty] = useState(cartItem?.quantity || 1);
   const [note, setNote] = useState("");
@@ -26,35 +26,25 @@ export const ItemDetailClient: React.FC<ItemDetailClientProps> = ({
 
   const handleAddToCart = () => {
     if (cartItem) {
-        updateQuantity(item.id, qty);
+      updateQuantity(item.id, qty);
     } else {
-        addItem({
-            menuItemId: item.id,
-            name: item.name,
-            price: item.discountedPrice || item.price,
-            imageUrl: item.imageUrl || undefined,
-            note: note || undefined
-        });
-        updateQuantity(item.id, qty);
+      addItem({
+        menuItemId: item.id,
+        name: item.name,
+        price: item.discountedPrice || item.price,
+        imageUrl: item.imageUrl || undefined,
+        note: note || undefined,
+      });
+      updateQuantity(item.id, qty);
     }
     router.back();
   };
 
+  const isNonVeg = item.foodType === "NON_VEG";
+
   return (
-    <div
-      style={{
-        position: "fixed",
-        inset: 0,
-        zIndex: 100,
-        background: "rgba(0,0,0,0.4)",
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "flex-end",
-        alignItems: "center",
-        fontFamily: "var(--font-inter), Inter, system-ui, sans-serif",
-      }}
-    >
-      {/* Responsive + Animation Styles */}
+    <div className="fixed inset-0 z-[100] bg-black/40 flex flex-col justify-end items-center font-[family-name:var(--font-inter)]">
+      {/* Animation Styles */}
       <style>{`
         @keyframes sheetUp {
           from { transform: translateY(100%); }
@@ -64,7 +54,11 @@ export const ItemDetailClient: React.FC<ItemDetailClientProps> = ({
           from { transform: scale(0.95); opacity: 0; }
           to { transform: scale(1); opacity: 1; }
         }
-        .item-sheet { max-width: 448px; border-radius: 1.5rem 1.5rem 0 0; animation: sheetUp 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .item-sheet {
+          max-width: 448px;
+          border-radius: 1.5rem 1.5rem 0 0;
+          animation: sheetUp 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
         @media (min-width: 768px) {
           .item-sheet {
             max-width: 520px;
@@ -81,178 +75,100 @@ export const ItemDetailClient: React.FC<ItemDetailClientProps> = ({
       `}</style>
 
       {/* Background click to go back */}
-      <div 
-        style={{ position: "absolute", inset: 0, zIndex: 0 }}
-        onClick={() => router.back()} 
+      <div
+        className="absolute inset-0 z-0"
+        onClick={() => router.back()}
       />
 
       <div
-        className="item-sheet"
-        style={{
-          position: "relative",
-          zIndex: 10,
-          width: "100%",
-          background: "#ffffff",
-          overflow: "hidden",
-          maxHeight: "92vh",
-          display: "flex",
-          flexDirection: "column",
-        }}
+        className="item-sheet relative z-10 w-full bg-white overflow-hidden max-h-[92vh] flex flex-col"
       >
-
         {/* Handle */}
-        <div style={{ width: "100%", display: "flex", justifyContent: "center", padding: "0.625rem 0" }}>
-          <div style={{ width: 40, height: 4, background: "rgba(0,0,0,0.1)", borderRadius: 2 }} />
+        <div className="w-full flex justify-center py-2.5">
+          <div className="w-10 h-1 bg-black/10 rounded-sm" />
         </div>
 
         {/* Hero Image */}
-        <div style={{ position: "relative", width: "100%", height: 240, flexShrink: 0 }}>
+        <div className="relative w-full h-[240px] flex-shrink-0">
           <Image
             src={item.imageUrl || ""}
             alt={item.name}
             fill
-            style={{ objectFit: "cover" }}
+            className="object-cover"
           />
           <button
             onClick={() => router.back()}
-            style={{
-              position: "absolute",
-              top: 16,
-              left: 16,
-              width: 40,
-              height: 40,
-              background: "rgba(255,255,255,0.9)",
-              backdropFilter: "blur(12px)",
-              borderRadius: "50%",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              border: "none",
-              cursor: "pointer",
-              boxShadow: "0px 4px 12px rgba(0,0,0,0.12)",
-            }}
+            className="absolute top-4 left-4 w-10 h-10 bg-white/90 backdrop-blur-[12px] rounded-full flex items-center justify-center border-none cursor-pointer shadow-[0px_4px_12px_rgba(0,0,0,0.12)]"
           >
-            <span className="material-symbols-outlined" style={{ fontSize: "1.25rem", color: "#191c1d" }}>chevron_left</span>
+            <span className="material-symbols-outlined text-[1.25rem] text-[#191c1d]">chevron_left</span>
           </button>
         </div>
 
         {/* Scrollable Content */}
         <div
-          style={{
-            flex: 1,
-            overflowY: "auto",
-            background: "#ffffff",
-            borderRadius: "1.5rem 1.5rem 0 0",
-            marginTop: -24,
-            position: "relative",
-            zIndex: 10,
-            padding: "1.5rem 1.25rem 100px",
-          }}
+          className="flex-1 overflow-y-auto bg-white rounded-[1.5rem_1.5rem_0_0] relative z-10 px-5 pb-[100px]"
+          style={{ marginTop: -24, paddingTop: "1.5rem" }}
         >
           {/* Food type + tags */}
-          <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.5rem" }}>
+          <div className="flex items-center gap-2 mb-2">
             <div
-              style={{
-                width: 12,
-                height: 12,
-                border: `1.5px solid ${item.foodType === "NON_VEG" ? "#C0392B" : "#2D6A4F"}`,
-                borderRadius: 2,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
+              className="w-3 h-3 rounded-[2px] flex items-center justify-center flex-shrink-0"
+              style={{ border: `1.5px solid ${isNonVeg ? "#C0392B" : "#2D6A4F"}` }}
             >
               <div
-                style={{
-                  width: 7,
-                  height: 7,
-                  borderRadius: "50%",
-                  background: item.foodType === "NON_VEG" ? "#C0392B" : "#2D6A4F",
-                }}
+                className="w-[7px] h-[7px] rounded-full"
+                style={{ background: isNonVeg ? "#C0392B" : "#2D6A4F" }}
               />
             </div>
             {item.isPopular && (
-              <span
-                style={{
-                  background: "#fff4ec",
-                  color: "#904d00",
-                  fontSize: "0.5625rem",
-                  fontWeight: 700,
-                  padding: "0.125rem 0.5rem",
-                  borderRadius: "9999px",
-                  textTransform: "uppercase" as const,
-                  letterSpacing: "0.06em",
-                }}
-              >
+              <span className="bg-[#fff4ec] text-[#904d00] text-[0.5625rem] font-bold px-2 py-0.5 rounded-full uppercase tracking-[0.06em]">
                 BESTSELLER
               </span>
             )}
           </div>
 
-          <h1
-            style={{
-              fontFamily: "var(--font-manrope), Manrope, sans-serif",
-              fontWeight: 800,
-              fontSize: "1.375rem",
-              color: "#191c1d",
-              lineHeight: 1.2,
-              letterSpacing: "-0.02em",
-              margin: "0 0 0.5rem",
-            }}
-          >
+          <h1 className="font-[family-name:var(--font-manrope)] font-extrabold text-[1.375rem] text-[#191c1d] leading-[1.2] tracking-[-0.02em] mb-2">
             {item.name}
           </h1>
 
-          <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "1rem" }}>
-            <span style={{ fontFamily: "var(--font-manrope), Manrope, sans-serif", fontWeight: 700, fontSize: "1.125rem", color: "#191c1d" }}>₹{item.price}</span>
+          <div className="flex items-center gap-2 mb-4">
+            <span className="font-[family-name:var(--font-manrope)] font-bold text-[1.125rem] text-[#191c1d]">₹{item.price}</span>
             {item.discountedPrice && (
-              <span style={{ fontSize: "0.875rem", color: "#76777d", textDecoration: "line-through" }}>₹{item.discountedPrice}</span>
+              <span className="text-[0.875rem] text-[#76777d] line-through">₹{item.discountedPrice}</span>
             )}
           </div>
 
           {item.calories && (
-            <div style={{ display: "flex", alignItems: "center", gap: "0.375rem", marginBottom: "1rem", color: "#76777d" }}>
-              <span style={{ fontSize: "0.8125rem" }}>🔥</span>
-              <span style={{ fontSize: "0.6875rem", fontWeight: 600, textTransform: "uppercase" as const, letterSpacing: "0.06em" }}>{item.calories} CALORIES</span>
+            <div className="flex items-center gap-1.5 mb-4 text-[#76777d]">
+              <span className="text-[0.8125rem]">🔥</span>
+              <span className="text-[0.6875rem] font-semibold uppercase tracking-[0.06em]">{item.calories} CALORIES</span>
             </div>
           )}
 
-          <p
-            style={{
-              fontSize: "0.8125rem",
-              color: "#45464d",
-              lineHeight: 1.7,
-              margin: "0 0 2rem",
-            }}
-          >
+          <p className="text-[0.8125rem] text-[#45464d] leading-[1.7] mb-8">
             {item.description}
           </p>
 
           {/* Customization Groups */}
           {item.customizationGroups?.length > 0 && (
-            <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem", marginBottom: "2rem" }}>
+            <div className="flex flex-col gap-6 mb-8">
               {item.customizationGroups.map((group) => (
-                <div key={group.id} style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                    <h3 style={{ fontFamily: "var(--font-manrope), Manrope, sans-serif", fontWeight: 700, fontSize: "0.8125rem", color: "#191c1d", margin: 0 }}>{group.name}</h3>
-                    <span style={{ fontSize: "0.5625rem", color: "#76777d", fontWeight: 700, textTransform: "uppercase" as const, letterSpacing: "0.08em" }}>
+                <div key={group.id} className="flex flex-col gap-3">
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-[family-name:var(--font-manrope)] font-bold text-[0.8125rem] text-[#191c1d] m-0">{group.name}</h3>
+                    <span className="text-[0.5625rem] text-[#76777d] font-bold uppercase tracking-[0.08em]">
                       {group.required ? "Required" : "Optional"}
                     </span>
                   </div>
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: "0.375rem" }}>
+                  <div className="flex flex-wrap gap-1.5">
                     {group.options.map((option) => (
                       <button
                         key={option.id}
+                        className="px-3.5 py-2 rounded-full text-[0.75rem] font-medium cursor-pointer transition-all duration-150"
                         style={{
-                          padding: "0.5rem 0.875rem",
-                          borderRadius: "9999px",
                           border: option.isDefault ? "1.5px solid #904d00" : "1px solid rgba(0,0,0,0.1)",
                           background: option.isDefault ? "#fff4ec" : "#ffffff",
                           color: option.isDefault ? "#904d00" : "#45464d",
-                          fontSize: "0.75rem",
-                          fontWeight: 500,
-                          cursor: "pointer",
-                          transition: "all 0.15s",
                         }}
                       >
                         {option.name} {option.price > 0 && `+ ₹${option.price}`}
@@ -265,77 +181,38 @@ export const ItemDetailClient: React.FC<ItemDetailClientProps> = ({
           )}
 
           {/* Special notes */}
-          <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-            <label style={{ fontFamily: "var(--font-manrope), Manrope, sans-serif", fontWeight: 700, fontSize: "0.8125rem", color: "#191c1d" }}>
+          <div className="flex flex-col gap-2">
+            <label className="font-[family-name:var(--font-manrope)] font-bold text-[0.8125rem] text-[#191c1d]">
               Special requests? (optional)
             </label>
             <textarea
               value={note}
               onChange={(e) => setNote(e.target.value.slice(0, 140))}
               placeholder="Ex. Make it extra spicy, no onions etc."
-              style={{
-                width: "100%",
-                height: 80,
-                background: "#f3f4f5",
-                borderRadius: "0.75rem",
-                padding: "0.875rem",
-                fontSize: "0.8125rem",
-                border: "2px solid transparent",
-                outline: "none",
-                resize: "none",
-                color: "#191c1d",
-                fontFamily: "var(--font-inter), Inter, sans-serif",
-                transition: "border-color 0.2s",
-                boxSizing: "border-box",
-              }}
-              onFocus={(e) => { e.currentTarget.style.borderColor = "rgba(19,27,46,0.15)"; }}
-              onBlur={(e) => { e.currentTarget.style.borderColor = "transparent"; }}
+              className="w-full h-20 bg-[#f3f4f5] rounded-xl p-3.5 text-[0.8125rem] border-2 border-transparent outline-none resize-none text-[#191c1d] font-[family-name:var(--font-inter)] transition-[border-color] duration-200 box-border focus:border-[rgba(19,27,46,0.15)]"
             />
-            <div style={{ textAlign: "right", fontSize: "0.5625rem", color: "#76777d" }}>
+            <div className="text-right text-[0.5625rem] text-[#76777d]">
               {note.length}/140
             </div>
           </div>
         </div>
 
         {/* Sticky Bottom Bar */}
-        <div
-          style={{
-            position: "absolute",
-            bottom: 0,
-            left: 0,
-            right: 0,
-            background: "#ffffff",
-            borderTop: "1px solid rgba(0,0,0,0.06)",
-            padding: "0.875rem 1.25rem",
-            display: "flex",
-            alignItems: "center",
-            gap: "0.75rem",
-            zIndex: 20,
-          }}
-        >
+        <div className="absolute bottom-0 left-0 right-0 bg-white border-t border-black/[0.06] px-5 py-3.5 flex items-center gap-3 z-20">
           {/* Quantity Stepper */}
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              background: "#f3f4f5",
-              borderRadius: "0.75rem",
-              padding: "0 0.5rem",
-              height: 48,
-            }}
-          >
+          <div className="flex items-center bg-[#f3f4f5] rounded-xl px-2 h-12">
             <button
               onClick={() => setQty(Math.max(1, qty - 1))}
-              style={{ width: 32, height: 32, background: "none", border: "none", fontSize: "1.125rem", color: "#191c1d", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}
+              className="w-8 h-8 bg-transparent border-none text-[1.125rem] text-[#191c1d] cursor-pointer flex items-center justify-center"
             >
               −
             </button>
-            <span style={{ width: 32, textAlign: "center", fontSize: "0.875rem", fontWeight: 700, color: "#191c1d" }}>
+            <span className="w-8 text-center text-[0.875rem] font-bold text-[#191c1d]">
               {qty}
             </span>
             <button
               onClick={() => setQty(qty + 1)}
-              style={{ width: 32, height: 32, background: "none", border: "none", fontSize: "1.125rem", color: "#191c1d", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}
+              className="w-8 h-8 bg-transparent border-none text-[1.125rem] text-[#191c1d] cursor-pointer flex items-center justify-center"
             >
               +
             </button>
@@ -344,27 +221,11 @@ export const ItemDetailClient: React.FC<ItemDetailClientProps> = ({
           {/* Add Button */}
           <button
             onClick={handleAddToCart}
-            style={{
-              flex: 1,
-              height: 48,
-              background: "linear-gradient(135deg, #000000 0%, #131b2e 100%)",
-              color: "#ffffff",
-              borderRadius: "0.875rem",
-              border: "none",
-              cursor: "pointer",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: "0.375rem",
-              boxShadow: "0px 12px 32px rgba(19,27,46,0.18)",
-              fontFamily: "var(--font-manrope), Manrope, sans-serif",
-              fontWeight: 700,
-              fontSize: "0.875rem",
-              transition: "opacity 0.15s, transform 0.15s",
-            }}
+            className="flex-1 h-12 text-white rounded-[0.875rem] border-none cursor-pointer flex items-center justify-center gap-1.5 shadow-[0px_12px_32px_rgba(19,27,46,0.18)] font-[family-name:var(--font-manrope)] font-bold text-[0.875rem] transition-[opacity,transform] duration-150"
+            style={{ background: "linear-gradient(135deg, #000000 0%, #131b2e 100%)" }}
           >
             Add to order · ₹{totalPrice}
-            <span className="material-symbols-outlined" style={{ fontSize: "1rem" }}>arrow_forward</span>
+            <span className="material-symbols-outlined text-[1rem]">arrow_forward</span>
           </button>
         </div>
       </div>

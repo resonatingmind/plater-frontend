@@ -19,13 +19,12 @@ export const CategoryTabs: React.FC<CategoryTabsProps> = ({
     const activeTab = scrollRef.current?.querySelector(
       `[data-id="${activeCategoryId}"]`
     ) as HTMLElement;
-    
+
     if (activeTab && scrollRef.current) {
       const parent = scrollRef.current;
       const parentRect = parent.getBoundingClientRect();
       const tabRect = activeTab.getBoundingClientRect();
-      
-      // Only scroll if the tab is not fully visible within its horizontal container
+
       if (tabRect.left < parentRect.left || tabRect.right > parentRect.right) {
         activeTab.scrollIntoView({
           behavior: "smooth",
@@ -37,28 +36,11 @@ export const CategoryTabs: React.FC<CategoryTabsProps> = ({
   }, [activeCategoryId]);
 
   return (
-    <div
-      style={{
-        position: "sticky",
-        top: 60,
-        zIndex: 40,
-        background: "#f8f9fa",
-        borderBottom: "1px solid rgba(0,0,0,0.06)",
-        padding: "0.625rem 1rem",
-      }}
-    >
+    <div className="sticky top-[60px] z-40 bg-[#f8f9fa] border-b border-black/[0.06] py-2.5 px-4">
       <div
         ref={scrollRef}
-        style={{
-          display: "flex",
-          gap: "0.5rem",
-          overflowX: "auto",
-          scrollBehavior: "smooth",
-          scrollbarWidth: "none",
-          msOverflowStyle: "none",
-        }}
+        className="flex gap-2 overflow-x-auto scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
       >
-        <style>{`.cat-tabs-scroll::-webkit-scrollbar { display: none; }`}</style>
         {categories.map((category) => {
           const isActive = activeCategoryId === category.id;
           return (
@@ -66,24 +48,16 @@ export const CategoryTabs: React.FC<CategoryTabsProps> = ({
               key={category.id}
               data-id={category.id}
               onClick={() => onCategoryClick(category.id)}
-              style={{
-                height: 34,
-                padding: "0 1rem",
-                borderRadius: "9999px",
-                fontSize: "0.75rem",
-                fontWeight: isActive ? 600 : 500,
-                fontFamily: "var(--font-inter), Inter, sans-serif",
-                letterSpacing: "0.01em",
-                whiteSpace: "nowrap",
-                border: isActive ? "none" : "1px solid rgba(0,0,0,0.1)",
-                background: isActive
-                  ? "linear-gradient(135deg, #000000 0%, #131b2e 100%)"
-                  : "transparent",
-                color: isActive ? "#ffffff" : "#45464d",
-                cursor: "pointer",
-                transition: "all 0.2s ease",
-                flexShrink: 0,
-              }}
+              className={`h-[34px] px-4 rounded-full text-xs tracking-[0.01em] whitespace-nowrap flex-shrink-0 cursor-pointer transition-all duration-200 font-[family-name:var(--font-inter)] ${
+                isActive
+                  ? "font-semibold text-white border-none"
+                  : "font-medium text-[#45464d] border border-black/10 bg-transparent"
+              }`}
+              style={
+                isActive
+                  ? { background: "linear-gradient(135deg, #000000 0%, #131b2e 100%)" }
+                  : undefined
+              }
             >
               {category.name}
             </button>

@@ -3,23 +3,6 @@
 import React, { useState } from "react";
 import { z } from "zod";
 
-const COLORS = {
-  surface: "#f8f9fa",
-  surfaceLow: "#f3f4f5",
-  surfaceLowest: "#ffffff",
-  onSurface: "#191c1d",
-  onSurfaceVariant: "#45464d",
-  onPrimaryContainer: "#7c839b",
-  outline: "#76777d",
-  outlineVariant: "#c6c6cd",
-  secondaryFixed: "#ffdcc3",
-  onSecondaryFixed: "#2f1500",
-  secondary: "#904d00",
-  primary: "#000000",
-  primaryContainer: "#131b2e",
-  error: "#ba1a1a",
-};
-
 const customerSchema = z.object({
   name: z.string().min(1, "Name is required"),
   phone: z
@@ -31,7 +14,6 @@ const customerSchema = z.object({
 });
 
 const restaurantName = "The Golden Spoon";
-const tableNumber = 10;
 
 export default function CustomerEntryPage() {
   const [name, setName] = useState("");
@@ -51,32 +33,11 @@ export default function CustomerEntryPage() {
     }
     setErrors({});
     console.log("Validation successful, starting order...");
-    // Proceed to next step
   };
 
   return (
-    <div
-      style={{
-        background: COLORS.surface,
-        fontFamily: "var(--font-inter), Inter, system-ui, sans-serif",
-        color: COLORS.onSurface,
-        minHeight: "100dvh",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        position: "relative",
-        overflow: "hidden",
-      }}
-    >
-      {/* Material Symbols */}
+    <div className="bg-[#f8f9fa] text-[#191c1d] min-h-[100dvh] flex flex-col items-center relative overflow-y-auto font-[family-name:var(--font-inter)]">
       <style>{`
-        .material-symbols-outlined {
-          font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-          font-size: 24px;
-          line-height: 1;
-          display: inline-block;
-          vertical-align: middle;
-        }
         @keyframes fadeUp {
           from { opacity: 0; transform: translateY(16px); }
           to   { opacity: 1; transform: translateY(0); }
@@ -86,40 +47,22 @@ export default function CustomerEntryPage() {
         .fade-up-2 { animation: fadeUp 0.55s 0.2s ease both; }
         .fade-up-3 { animation: fadeUp 0.55s 0.3s ease both; }
         .fade-up-4 { animation: fadeUp 0.55s 0.4s ease both; }
-        .cta-btn {
-          active-transform: scale(0.98);
-          transition: opacity 0.2s, transform 0.15s;
-        }
+        .cta-btn { transition: opacity 0.2s, transform 0.15s; }
         .cta-btn:active { transform: scale(0.98); }
         .cta-btn:hover { opacity: 0.92; }
       `}</style>
 
       {/* Atmospheric Background */}
-      <div
-        style={{
-          position: "fixed",
-          inset: 0,
-          zIndex: 0,
-          pointerEvents: "none",
-          overflow: "hidden",
-        }}
-      >
+      <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
         <img
           alt=""
           role="presentation"
-          style={{
-            width: "100%",
-            height: "100%",
-            objectFit: "cover",
-            opacity: 0.08,
-            filter: "saturate(0.4)",
-          }}
+          className="w-full h-full object-cover opacity-[0.08] saturate-[0.4]"
           src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1200&q=80"
         />
         <div
+          className="absolute inset-0"
           style={{
-            position: "absolute",
-            inset: 0,
             background:
               "linear-gradient(180deg, #f8f9fa 0%, rgba(248,249,250,0.5) 40%, rgba(248,249,250,0.6) 60%, #f8f9fa 100%)",
           }}
@@ -127,128 +70,45 @@ export default function CustomerEntryPage() {
       </div>
 
       {/* Main Content */}
-      <main
-        style={{
-          position: "relative",
-          zIndex: 1,
-          width: "100%",
-          maxWidth: "448px",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
-          minHeight: "100dvh",
-          padding: "2rem 1.5rem",
-          gap: "2.5rem",
-        }}
-      >
+      <main className="relative z-10 w-full max-w-[448px] flex flex-col items-center justify-center min-h-dvh py-8 px-6 gap-10">
         {/* Header */}
-        <header
-          className="fade-up-0"
-          style={{
-            width: "100%",
-            textAlign: "center",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            gap: "1.25rem",
-          }}
-        >
+        <header className="fade-up-0 w-full text-center flex flex-col items-center gap-5">
           {/* Icon Badge */}
-          <div
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              justifyContent: "center",
-              background: COLORS.surfaceLowest,
-              borderRadius: "9999px",
-              boxShadow: "0px 12px 32px rgba(25,28,29,0.06)",
-            }}
-          >
-            <img src='/Circular-favicon.png' alt="Plater" style={{ width: "48px", height: "48px" }} />
+          <div className="inline-flex items-center justify-center bg-white rounded-full shadow-[0px_12px_32px_rgba(25,28,29,0.06)]">
+            <img src="/Circular-favicon.png" alt="Plater" className="w-12 h-12" />
           </div>
 
-          {/* Brand + Table Badge */}
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.5rem" }}>
-            <h1
-              style={{
-                fontFamily: "var(--font-manrope), Manrope, sans-serif",
-                fontWeight: 800,
-                fontSize: "2.25rem",
-                letterSpacing: "-0.03em",
-                color: COLORS.primary,
-                lineHeight: 1.1,
-                margin: 0,
-              }}
-            >
+          {/* Brand */}
+          <div className="flex flex-col items-center gap-2">
+            <h1 className="font-[family-name:var(--font-manrope)] font-extrabold text-[2.25rem] tracking-[-0.03em] text-[#000000] leading-[1.1] m-0">
               {restaurantName}
             </h1>
           </div>
 
           {/* Subtitle */}
-          <p
-            style={{
-              fontFamily: "var(--font-manrope), Manrope, sans-serif",
-              fontWeight: 600,
-              fontSize: "1rem",
-              color: COLORS.onSurfaceVariant,
-              maxWidth: "280px",
-              lineHeight: 1.5,
-              margin: 0,
-            }}
-          >
+          <p className="font-[family-name:var(--font-manrope)] font-semibold text-[1rem] text-[#45464d] max-w-[280px] leading-[1.5] m-0">
             Welcome! Start your order and enjoy your meal.
           </p>
         </header>
 
         {/* Form Section */}
-        <div
-          className="fade-up-2"
-          style={{
-            width: "100%",
-            display: "flex",
-            flexDirection: "column",
-            gap: "1.75rem",
-          }}
-        >
+        <div className="fade-up-2 w-full flex flex-col gap-7">
           {/* Identity Bento Card */}
-          <div
-            style={{
-              background: COLORS.surfaceLow,
-              padding: "4px",
-              borderRadius: "1.5rem",
-            }}
-          >
-            <div
-              style={{
-                background: COLORS.surfaceLowest,
-                padding: "1.25rem",
-                borderRadius: "calc(1.5rem - 4px)",
-                boxShadow: "0px 4px 16px rgba(25,28,29,0.04)",
-                display: "flex",
-                flexDirection: "column",
-                gap: "1.25rem",
-              }}
-            >
+          <div className="bg-[#f3f4f5] p-1 rounded-3xl">
+            <div className="bg-white px-5 py-5 rounded-[calc(1.5rem_-_4px)] shadow-[0px_4px_16px_rgba(25,28,29,0.04)] flex flex-col gap-5">
               {/* Name Field */}
-              <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "0.625rem" }}>
+              <div className="flex flex-col gap-2">
+                <div className="flex items-center gap-2.5">
                   <span
-                    className="material-symbols-outlined"
-                    style={{ color: errors.name ? COLORS.error : COLORS.onPrimaryContainer, fontSize: "1.125rem" }}
+                    className="material-symbols-outlined text-[1.125rem]"
+                    style={{ color: errors.name ? "#ba1a1a" : "#7c839b" }}
                   >
                     person
                   </span>
                   <label
                     htmlFor="name"
-                    style={{
-                      fontFamily: "var(--font-inter), Inter, sans-serif",
-                      fontSize: "0.65rem",
-                      fontWeight: 700,
-                      letterSpacing: "0.1em",
-                      textTransform: "uppercase",
-                      color: errors.name ? COLORS.error : COLORS.onPrimaryContainer,
-                    }}
+                    className="font-[family-name:var(--font-inter)] text-[0.65rem] font-bold tracking-[0.1em] uppercase"
+                    style={{ color: errors.name ? "#ba1a1a" : "#7c839b" }}
                   >
                     Full Name
                   </label>
@@ -261,50 +121,38 @@ export default function CustomerEntryPage() {
                   onFocus={() => setFocusedField("name")}
                   onBlur={() => setFocusedField(null)}
                   placeholder="Enter your name"
+                  className="w-full bg-[#f3f4f5] rounded-xl px-4 py-3 text-[0.9375rem] text-[#191c1d] outline-none transition-[border-color] duration-200 font-[family-name:var(--font-inter)] box-border"
                   style={{
-                    width: "100%",
-                    background: COLORS.surfaceLow,
-                    border: errors.name 
-                      ? `2px solid ${COLORS.error}`
-                      : focusedField === "name" ? `2px solid ${COLORS.primaryContainer}` : "2px solid transparent",
-                    borderRadius: "0.75rem",
-                    padding: "0.75rem 1rem",
-                    fontSize: "0.9375rem",
-                    color: COLORS.onSurface,
-                    outline: "none",
-                    transition: "border-color 0.2s",
-                    fontFamily: "var(--font-inter), Inter, sans-serif",
-                    boxSizing: "border-box",
+                    border: errors.name
+                      ? "2px solid #ba1a1a"
+                      : focusedField === "name"
+                      ? "2px solid #131b2e"
+                      : "2px solid transparent",
                   }}
                 />
                 {errors.name && (
-                  <span style={{ color: COLORS.error, fontSize: "0.7rem", fontWeight: 500, marginLeft: "0.25rem" }}>
+                  <span className="text-[#ba1a1a] text-[0.7rem] font-medium ml-1">
                     {errors.name}
                   </span>
                 )}
               </div>
 
               {/* Phone Field */}
-              <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "0.625rem" }}>
+              <div className="flex flex-col gap-2">
+                <div className="flex items-center gap-2.5">
                   <span
-                    className="material-symbols-outlined"
-                    style={{ color: errors.phone ? COLORS.error : COLORS.onPrimaryContainer, fontSize: "1.125rem" }}
+                    className="material-symbols-outlined text-[1.125rem]"
+                    style={{ color: errors.phone ? "#ba1a1a" : "#7c839b" }}
                   >
                     call
                   </span>
                   <label
                     htmlFor="phone"
-                    style={{
-                      fontFamily: "var(--font-inter), Inter, sans-serif",
-                      fontSize: "0.65rem",
-                      fontWeight: 700,
-                      letterSpacing: "0.1em",
-                      textTransform: "uppercase",
-                      color: errors.phone ? COLORS.error : COLORS.onPrimaryContainer,
-                    }}
+                    className="font-[family-name:var(--font-inter)] text-[0.65rem] font-bold tracking-[0.1em] uppercase"
+                    style={{ color: errors.phone ? "#ba1a1a" : "#7c839b" }}
                   >
-                    Phone Number <span style={{ opacity: 0.5, fontWeight: 500, marginLeft: '0.25rem' }}>(Optional)</span>
+                    Phone Number{" "}
+                    <span className="opacity-50 font-medium ml-1">(Optional)</span>
                   </label>
                 </div>
                 <input
@@ -315,24 +163,17 @@ export default function CustomerEntryPage() {
                   onFocus={() => setFocusedField("phone")}
                   onBlur={() => setFocusedField(null)}
                   placeholder="e.g. +91 9876543210"
+                  className="w-full bg-[#f3f4f5] rounded-xl px-4 py-3 text-[0.9375rem] text-[#191c1d] outline-none transition-[border-color] duration-200 font-[family-name:var(--font-inter)] box-border"
                   style={{
-                    width: "100%",
-                    background: COLORS.surfaceLow,
-                    border: errors.phone 
-                      ? `2px solid ${COLORS.error}` 
-                      : focusedField === "phone" ? `2px solid ${COLORS.primaryContainer}` : "2px solid transparent",
-                    borderRadius: "0.75rem",
-                    padding: "0.75rem 1rem",
-                    fontSize: "0.9375rem",
-                    color: COLORS.onSurface,
-                    outline: "none",
-                    transition: "border-color 0.2s",
-                    fontFamily: "var(--font-inter), Inter, sans-serif",
-                    boxSizing: "border-box",
+                    border: errors.phone
+                      ? "2px solid #ba1a1a"
+                      : focusedField === "phone"
+                      ? "2px solid #131b2e"
+                      : "2px solid transparent",
                   }}
                 />
                 {errors.phone && (
-                  <span style={{ color: COLORS.error, fontSize: "0.7rem", fontWeight: 500, marginLeft: "0.25rem" }}>
+                  <span className="text-[#ba1a1a] text-[0.7rem] font-medium ml-1">
                     {errors.phone}
                   </span>
                 )}
@@ -341,45 +182,19 @@ export default function CustomerEntryPage() {
           </div>
 
           {/* Primary CTA */}
-          <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+          <div className="flex flex-col gap-4">
             <button
               onClick={handleStartOrdering}
-              className="cta-btn"
-              style={{
-                width: "100%",
-                background: "linear-gradient(135deg, #000000 0%, #131b2e 100%)",
-                color: "#ffffff",
-                fontFamily: "var(--font-manrope), Manrope, sans-serif",
-                fontWeight: 700,
-                fontSize: "1.0625rem",
-                padding: "1.125rem",
-                borderRadius: "1rem",
-                border: "none",
-                cursor: "pointer",
-                boxShadow: "0px 12px 32px rgba(19,27,46,0.18)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: "0.5rem",
-              }}
+              className="cta-btn w-full text-white font-[family-name:var(--font-manrope)] font-bold text-[1.0625rem] py-[1.125rem] rounded-2xl border-none cursor-pointer shadow-[0px_12px_32px_rgba(19,27,46,0.18)] flex items-center justify-center gap-2"
+              style={{ background: "linear-gradient(135deg, #000000 0%, #131b2e 100%)" }}
             >
               Start Ordering
-              <span className="material-symbols-outlined" style={{ fontSize: "1.125rem" }}>
+              <span className="material-symbols-outlined text-[1.125rem]">
                 arrow_forward
               </span>
             </button>
 
-            <p
-              style={{
-                textAlign: "center",
-                fontFamily: "var(--font-inter), Inter, sans-serif",
-                fontSize: "0.625rem",
-                color: COLORS.outline,
-                padding: "0 2rem",
-                lineHeight: 1.5,
-                margin: 0,
-              }}
-            >
+            <p className="text-center font-[family-name:var(--font-inter)] text-[0.625rem] text-[#76777d] px-8 leading-[1.5] m-0">
               By continuing, you agree to our digital dining terms and privacy practices.
             </p>
           </div>

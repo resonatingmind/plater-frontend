@@ -14,57 +14,19 @@ export const CategorySection: React.FC<CategorySectionProps> = ({
   onItemClick,
 }) => {
   return (
-    <div id={category.id} style={{ paddingTop: "1rem", paddingBottom: "0.25rem" }}>
+    <div id={category.id} className="pt-4 pb-1">
       {/* Sticky header */}
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          padding: "0.5rem 1rem",
-          position: "sticky",
-          top: 115,
-          background: "#f8f9fa",
-          zIndex: 30,
-        }}
-      >
-        <h2
-          style={{
-            fontFamily: "var(--font-manrope), Manrope, sans-serif",
-            fontWeight: 800,
-            fontSize: "1.125rem",
-            color: "#191c1d",
-            letterSpacing: "-0.01em",
-            margin: 0,
-          }}
-        >
+      <div className="flex items-center justify-between px-4 py-2 sticky top-[115px] bg-[#f8f9fa] z-30">
+        <h2 className="font-[family-name:var(--font-manrope)] font-extrabold text-[1.125rem] text-[#191c1d] tracking-[-0.01em] m-0">
           {category.name}
         </h2>
-        <span
-          style={{
-            fontFamily: "var(--font-inter), Inter, sans-serif",
-            fontSize: "0.5625rem",
-            fontWeight: 600,
-            color: "#7c839b",
-            letterSpacing: "0.1em",
-            textTransform: "uppercase" as const,
-          }}
-        >
+        <span className="font-[family-name:var(--font-inter)] text-[0.5625rem] font-semibold text-[#7c839b] tracking-[0.1em] uppercase">
           {category.items.length} ITEMS
         </span>
       </div>
 
       {/* Items within a card container */}
-      <div
-        style={{
-          margin: "0 1rem",
-          background: "#ffffff",
-          borderRadius: "1rem",
-          overflow: "hidden",
-          boxShadow: "0px 4px 16px rgba(25,28,29,0.04)",
-          border: "1px solid rgba(0,0,0,0.05)",
-        }}
-      >
+      <div className="mx-4 bg-white rounded-2xl overflow-hidden shadow-[0px_4px_16px_rgba(25,28,29,0.04)] border border-black/[0.05]">
         {category.items.map((item) => (
           <MenuItemCard
             key={item.id}

@@ -32,208 +32,103 @@ export const MenuItemCard: React.FC<MenuItemCardProps> = ({ item, onClick }) => 
     updateQuantity(item.id, newQty);
   };
 
+  const isNonVeg = item.foodType === "NON_VEG";
+
   return (
     <div
       onClick={onClick}
-      style={{
-        display: "flex",
-        gap: "0.75rem",
-        padding: "0.875rem 1rem",
-        background: "#ffffff",
-        borderBottom: "1px solid rgba(0,0,0,0.05)",
-        cursor: "pointer",
-        opacity: isSoldOut ? 0.6 : 1,
-        filter: isSoldOut ? "grayscale(1)" : "none",
-        transition: "background 0.15s",
-      }}
+      className={`flex gap-3 py-3.5 px-4 bg-white border-b border-black/[0.05] cursor-pointer transition-[background] duration-150 ${isSoldOut ? "opacity-60 grayscale" : ""}`}
     >
       {/* Text content */}
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: "0.25rem" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: "0.375rem" }}>
+      <div className="flex-1 flex flex-col gap-1">
+        <div className="flex items-center gap-1.5">
           {/* Veg/Non-Veg indicator */}
           <div
-            style={{
-              width: 10,
-              height: 10,
-              border: `1.5px solid ${item.foodType === "NON_VEG" ? "#C0392B" : "#2D6A4F"}`,
-              borderRadius: 2,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
+            className="w-2.5 h-2.5 rounded-[2px] flex items-center justify-center flex-shrink-0"
+            style={{ border: `1.5px solid ${isNonVeg ? "#C0392B" : "#2D6A4F"}` }}
           >
             <div
-              style={{
-                width: 6,
-                height: 6,
-                borderRadius: "50%",
-                background: item.foodType === "NON_VEG" ? "#C0392B" : "#2D6A4F",
-              }}
+              className="w-1.5 h-1.5 rounded-full"
+              style={{ background: isNonVeg ? "#C0392B" : "#2D6A4F" }}
             />
           </div>
-          <h3
-            style={{
-              fontFamily: "var(--font-manrope), Manrope, sans-serif",
-              fontWeight: 700,
-              fontSize: "0.875rem",
-              color: "#191c1d",
-              margin: 0,
-              lineHeight: 1.3,
-            }}
-          >
+          <h3 className="font-[family-name:var(--font-manrope)] font-bold text-[0.875rem] text-[#191c1d] m-0 leading-[1.3]">
             {item.name}
           </h3>
         </div>
 
         <p
+          className="font-[family-name:var(--font-inter)] text-[0.6875rem] text-[#76777d] leading-[1.6] m-0 overflow-hidden"
           style={{
-            fontFamily: "var(--font-inter), Inter, sans-serif",
-            fontSize: "0.6875rem",
-            color: "#76777d",
-            lineHeight: 1.6,
             display: "-webkit-box",
             WebkitLineClamp: 2,
             WebkitBoxOrient: "vertical" as const,
-            overflow: "hidden",
-            margin: 0,
           }}
         >
           {item.description}
         </p>
 
         {/* Tags */}
-        <div style={{ display: "flex", alignItems: "center", gap: "0.375rem", marginTop: "0.125rem", flexWrap: "wrap" }}>
+        <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
           {item.calories && (
-            <span
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 3,
-                padding: "0.125rem 0.375rem",
-                background: "#f3f4f5",
-                borderRadius: 6,
-                fontSize: "0.5625rem",
-                fontWeight: 600,
-                color: "#76777d",
-                fontFamily: "var(--font-inter), Inter, sans-serif",
-                textTransform: "uppercase" as const,
-                letterSpacing: "0.04em",
-              }}
-            >
+            <span className="inline-flex items-center gap-[3px] px-1.5 py-0.5 bg-[#f3f4f5] rounded-[6px] text-[0.5625rem] font-semibold text-[#76777d] font-[family-name:var(--font-inter)] uppercase tracking-[0.04em]">
               🔥 {item.calories} CAL
             </span>
           )}
           {item.isPopular && (
-            <span
-              style={{
-                display: "inline-block",
-                background: "#fff4ec",
-                color: "#904d00",
-                fontSize: "0.5625rem",
-                fontWeight: 700,
-                padding: "0.125rem 0.5rem",
-                borderRadius: "9999px",
-                textTransform: "uppercase" as const,
-                letterSpacing: "0.04em",
-                fontFamily: "var(--font-inter), Inter, sans-serif",
-              }}
-            >
+            <span className="inline-block bg-[#fff4ec] text-[#904d00] text-[0.5625rem] font-bold px-2 py-0.5 rounded-full uppercase tracking-[0.04em] font-[family-name:var(--font-inter)]">
               BESTSELLER
             </span>
           )}
           {item.isSpicy && (
-            <span
-              style={{
-                display: "inline-block",
-                background: "#fef0ef",
-                color: "#C0392B",
-                fontSize: "0.5625rem",
-                fontWeight: 700,
-                padding: "0.125rem 0.5rem",
-                borderRadius: "9999px",
-                textTransform: "uppercase" as const,
-                letterSpacing: "0.04em",
-                fontFamily: "var(--font-inter), Inter, sans-serif",
-              }}
-            >
+            <span className="inline-block bg-[#fef0ef] text-[#C0392B] text-[0.5625rem] font-bold px-2 py-0.5 rounded-full uppercase tracking-[0.04em] font-[family-name:var(--font-inter)]">
               SPICY 🌶️
             </span>
           )}
         </div>
 
         {/* Price */}
-        <div style={{ display: "flex", alignItems: "center", gap: "0.375rem", marginTop: "0.25rem" }}>
-          <span style={{ fontFamily: "var(--font-manrope), Manrope, sans-serif", fontWeight: 700, fontSize: "0.9375rem", color: "#191c1d" }}>₹{item.price}</span>
+        <div className="flex items-center gap-1.5 mt-1">
+          <span className="font-[family-name:var(--font-manrope)] font-bold text-[0.9375rem] text-[#191c1d]">
+            ₹{item.price}
+          </span>
           {item.discountedPrice && (
-            <span style={{ fontFamily: "var(--font-inter), Inter, sans-serif", fontSize: "0.75rem", color: "#76777d", textDecoration: "line-through" }}>₹{item.discountedPrice}</span>
+            <span className="font-[family-name:var(--font-inter)] text-[0.75rem] text-[#76777d] line-through">
+              ₹{item.discountedPrice}
+            </span>
           )}
         </div>
       </div>
 
       {/* Image + Add Button */}
-      <div style={{ position: "relative", width: 100, flexShrink: 0 }}>
-        <div
-          style={{
-            width: 88,
-            height: 88,
-            position: "relative",
-            borderRadius: "0.75rem",
-            overflow: "hidden",
-            boxShadow: "0px 2px 8px rgba(25,28,29,0.08)",
-          }}
-        >
-          <Image src={item.imageUrl || ""} alt={item.name} fill style={{ objectFit: "cover" }} />
+      <div className="relative w-[100px] flex-shrink-0">
+        <div className="w-[88px] h-[88px] relative rounded-xl overflow-hidden shadow-[0px_2px_8px_rgba(25,28,29,0.08)]">
+          <Image src={item.imageUrl || ""} alt={item.name} fill className="object-cover" />
         </div>
 
         {/* Action button */}
-        <div style={{ position: "absolute", bottom: -4, left: "50%", transform: "translateX(-50%)" }}>
+        <div className="absolute -bottom-1 left-1/2 -translate-x-1/2">
           {isSoldOut ? (
-            <div
-              style={{
-                width: 72,
-                height: 28,
-                background: "#e1e3e4",
-                borderRadius: 8,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: "0.625rem",
-                fontWeight: 700,
-                color: "#76777d",
-                textTransform: "uppercase" as const,
-                fontFamily: "var(--font-inter), Inter, sans-serif",
-              }}
-            >
+            <div className="w-[72px] h-7 bg-[#e1e3e4] rounded-lg flex items-center justify-center text-[0.625rem] font-bold text-[#76777d] uppercase font-[family-name:var(--font-inter)]">
               Sold Out
             </div>
           ) : qty > 0 ? (
             <div
-              style={{
-                width: 84,
-                height: 30,
-                background: "linear-gradient(135deg, #000000 0%, #131b2e 100%)",
-                borderRadius: 8,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                padding: "0 0.625rem",
-                boxShadow: "0px 4px 12px rgba(19,27,46,0.25)",
-              }}
+              className="w-[84px] h-[30px] rounded-lg flex items-center justify-between px-2.5 shadow-[0px_4px_12px_rgba(19,27,46,0.25)]"
+              style={{ background: "linear-gradient(135deg, #000000 0%, #131b2e 100%)" }}
             >
               <button
                 onClick={(e) => handleUpdateQty(e, qty - 1)}
-                style={{ background: "none", border: "none", color: "#ffffff", fontSize: "1rem", fontWeight: 500, cursor: "pointer", padding: 0 }}
+                className="bg-transparent border-none text-white text-base font-medium cursor-pointer p-0"
               >
                 −
               </button>
-              <span
-                style={{ fontFamily: "var(--font-inter), Inter, sans-serif", fontSize: "0.8125rem", fontWeight: 700, color: "#ffffff" }}
-              >
+              <span className="font-[family-name:var(--font-inter)] text-[0.8125rem] font-bold text-white">
                 {qty}
               </span>
               <button
                 onClick={(e) => handleUpdateQty(e, qty + 1)}
-                style={{ background: "none", border: "none", color: "#ffffff", fontSize: "1rem", fontWeight: 500, cursor: "pointer", padding: 0 }}
+                className="bg-transparent border-none text-white text-base font-medium cursor-pointer p-0"
               >
                 +
               </button>
@@ -241,23 +136,7 @@ export const MenuItemCard: React.FC<MenuItemCardProps> = ({ item, onClick }) => 
           ) : (
             <button
               onClick={handleAdd}
-              style={{
-                width: 72,
-                height: 28,
-                background: "#ffffff",
-                borderRadius: 8,
-                border: "1.5px solid rgba(0,0,0,0.1)",
-                boxShadow: "0px 2px 8px rgba(25,28,29,0.1)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: "0.75rem",
-                fontWeight: 600,
-                color: "#191c1d",
-                cursor: "pointer",
-                fontFamily: "var(--font-inter), Inter, sans-serif",
-                transition: "transform 0.1s",
-              }}
+              className="w-[72px] h-7 bg-white rounded-lg border-[1.5px] border-black/10 shadow-[0px_2px_8px_rgba(25,28,29,0.1)] flex items-center justify-center text-[0.75rem] font-semibold text-[#191c1d] cursor-pointer font-[family-name:var(--font-inter)] transition-transform duration-100"
             >
               Add +
             </button>
