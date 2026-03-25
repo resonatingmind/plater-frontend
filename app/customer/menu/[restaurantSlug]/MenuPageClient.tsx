@@ -141,7 +141,7 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
       
       <main style={{ maxWidth: 448, margin: "0 auto" }}>
         {!searchQuery && activeFilters.size === 0 && (
-          <HeroCarousel items={featuredItems} />
+          <HeroCarousel items={featuredItems} restaurantSlug={restaurant.slug} />
         )}
 
         <CategoryTabs

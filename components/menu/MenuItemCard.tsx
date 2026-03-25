@@ -7,15 +7,10 @@ import { useCartStore } from "@/store/cartStore";
 
 interface MenuItemCardProps {
   item: MenuItem;
-  variant?: "horizontal" | "featured";
   onClick?: () => void;
 }
 
-export const MenuItemCard: React.FC<MenuItemCardProps> = ({
-  item,
-  variant = "horizontal",
-  onClick,
-}) => {
+export const MenuItemCard: React.FC<MenuItemCardProps> = ({ item, onClick }) => {
   const { items, addItem, updateQuantity } = useCartStore();
   const cartItem = items.find((i) => i.menuItemId === item.id);
   const qty = cartItem?.quantity || 0;
@@ -37,82 +32,6 @@ export const MenuItemCard: React.FC<MenuItemCardProps> = ({
     updateQuantity(item.id, newQty);
   };
 
-  // ── Featured Variant ──
-  if (variant === "featured") {
-    return (
-      <div
-        onClick={onClick}
-        style={{
-          position: "relative",
-          width: "100%",
-          height: 180,
-          overflow: "hidden",
-          borderRadius: "1rem",
-          margin: "0.5rem 0",
-          cursor: "pointer",
-          opacity: isSoldOut ? 0.6 : 1,
-          filter: isSoldOut ? "grayscale(1)" : "none",
-          boxShadow: "0px 4px 16px rgba(25,28,29,0.08)",
-        }}
-      >
-        <Image src={item.imageUrl || ""} alt={item.name} fill style={{ objectFit: "cover" }} />
-        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to top, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.1) 50%, transparent 100%)" }} />
-
-        {/* Price badge */}
-        <div
-          style={{
-            position: "absolute",
-            top: 12,
-            right: 12,
-            background: "rgba(255,255,255,0.95)",
-            backdropFilter: "blur(8px)",
-            padding: "0.25rem 0.625rem",
-            borderRadius: "9999px",
-            boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
-          }}
-        >
-          <span style={{ fontFamily: "var(--font-manrope), Manrope, sans-serif", fontWeight: 700, fontSize: "0.8125rem", color: "#191c1d" }}>₹{item.price}</span>
-        </div>
-
-        {/* Bottom content */}
-        <div style={{ position: "absolute", bottom: 0, left: 0, padding: "0.875rem", width: "100%" }}>
-          {item.isPopular && (
-            <span
-              style={{
-                display: "inline-block",
-                background: "rgba(255,244,236,0.9)",
-                color: "#904d00",
-                fontSize: "0.5625rem",
-                fontWeight: 700,
-                padding: "0.125rem 0.5rem",
-                borderRadius: "9999px",
-                letterSpacing: "0.06em",
-                textTransform: "uppercase" as const,
-                marginBottom: "0.375rem",
-                fontFamily: "var(--font-inter), Inter, sans-serif",
-              }}
-            >
-              BESTSELLER
-            </span>
-          )}
-          <h3 style={{ fontFamily: "var(--font-manrope), Manrope, sans-serif", fontWeight: 800, fontSize: "1.125rem", color: "#ffffff", lineHeight: 1.2, margin: 0 }}>
-            {item.name}
-          </h3>
-          <p style={{ fontFamily: "var(--font-inter), Inter, sans-serif", fontSize: "0.6875rem", color: "rgba(255,255,255,0.65)", lineHeight: 1.4, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", margin: "0.125rem 0 0" }}>
-            {item.description}
-          </p>
-        </div>
-
-        {isSoldOut && (
-          <div style={{ position: "absolute", top: 12, left: 12, background: "rgba(0,0,0,0.6)", color: "#ffffff", fontSize: "0.6rem", fontWeight: 700, padding: "0.25rem 0.5rem", borderRadius: 6, textTransform: "uppercase" as const, letterSpacing: "0.04em" }}>
-            Sold Out
-          </div>
-        )}
-      </div>
-    );
-  }
-
-  // ── Horizontal Variant ──
   return (
     <div
       onClick={onClick}

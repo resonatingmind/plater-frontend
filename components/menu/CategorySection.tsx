@@ -65,11 +65,10 @@ export const CategorySection: React.FC<CategorySectionProps> = ({
           border: "1px solid rgba(0,0,0,0.05)",
         }}
       >
-        {category.items.map((item, index) => (
+        {category.items.map((item) => (
           <MenuItemCard
             key={item.id}
             item={item}
-            variant={index === 0 && item.isPopular ? "featured" : "horizontal"}
             onClick={() => onItemClick(item.id)}
           />
         ))}
