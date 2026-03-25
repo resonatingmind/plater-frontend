@@ -35,7 +35,12 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
 
   useEffect(() => {
     if (restaurant.id) {
-      setRestaurantAndTable(restaurant.id, tableToken || "anonymous");
+      setRestaurantAndTable(
+        restaurant.id, 
+        restaurant.slug, 
+        tableToken || "anonymous", 
+        table?.name || "Table"
+      );
     }
   }, [restaurant.id, tableToken, setRestaurantAndTable]);
 

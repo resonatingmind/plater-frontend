@@ -26,7 +26,7 @@ export const CheckoutBar: React.FC<CheckoutBarProps> = ({ restaurantSlug }) => {
       `}</style>
       <div className="w-full max-w-[416px] md:max-w-[608px] lg:max-w-[688px] xl:max-w-[768px]">
         <Link
-          href={`/customer/menu/${restaurantSlug}/cart`}
+          href={`/customer/cart`}
           className="flex items-center justify-between h-14 rounded-2xl px-5 no-underline transition-transform duration-150"
           style={{
             background: "linear-gradient(135deg, #000000 0%, #131b2e 100%)",

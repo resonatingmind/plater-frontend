@@ -26,7 +26,7 @@ export const ItemDetailClient: React.FC<ItemDetailClientProps> = ({
 
   const handleAddToCart = () => {
     if (cartItem) {
-      updateQuantity(item.id, qty);
+      updateQuantity(cartItem.cartItemId, qty);
     } else {
       addItem({
         menuItemId: item.id,
@@ -34,8 +34,8 @@ export const ItemDetailClient: React.FC<ItemDetailClientProps> = ({
         price: item.discountedPrice || item.price,
         imageUrl: item.imageUrl || undefined,
         note: note || undefined,
+        quantity: qty,
       });
-      updateQuantity(item.id, qty);
     }
     router.back();
   };
@@ -181,7 +181,7 @@ export const ItemDetailClient: React.FC<ItemDetailClientProps> = ({
           )}
 
           {/* Special notes */}
-          {/* <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-2 mt-4">
             <label className="font-[family-name:var(--font-manrope)] font-bold text-[0.8125rem] text-[#191c1d]">
               Special requests? (optional)
             </label>
@@ -189,12 +189,12 @@ export const ItemDetailClient: React.FC<ItemDetailClientProps> = ({
               value={note}
               onChange={(e) => setNote(e.target.value.slice(0, 140))}
               placeholder="Ex. Make it extra spicy, no onions etc."
-              className="w-full h-20 bg-[#f3f4f5] rounded-xl p-3.5 text-[0.8125rem] border-2 border-transparent outline-none resize-none text-[#191c1d] font-[family-name:var(--font-inter)] transition-[border-color] duration-200 box-border focus:border-[rgba(19,27,46,0.15)]"
+              className="w-full h-20 bg-[#f3f4f5] rounded-xl p-3.5 text-[0.8125rem] border-2 border-transparent outline-none resize-none text-[#191c1d] font-[family-name:var(--font-inter)] transition-[border-color] duration-200 box-border focus:border-[rgba(19,27,46,0.15)] placeholder:text-[#a1a1a1]"
             />
             <div className="text-right text-[0.5625rem] text-[#76777d]">
               {note.length}/140
             </div>
-          </div> */}
+          </div>
         </div>
 
         {/* Sticky Bottom Bar */}

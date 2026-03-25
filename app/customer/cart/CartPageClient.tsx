@@ -1,0 +1,295 @@
+"use client";
+
+import React, { useState } from "react";
+import { useCartStore } from "@/store/cartStore";
+import { useRouter } from "next/navigation";
+import { motion, AnimatePresence } from "framer-motion";
+import Image from "next/image";
+
+export default function CartPageClient() {
+  const router = useRouter();
+  const { 
+    items, 
+    tableName, 
+    restaurantSlug, 
+    globalNote,
+    getSubtotal,
+    updateQuantity,
+    updateNote,
+    updateGlobalNote,
+  } = useCartStore();
+
+  const [activeNoteItemId, setActiveNoteItemId] = useState<string | null>(null);
+  const [tempNote, setTempNote] = useState("");
+
+  const subtotal = getSubtotal();
+  const gst = subtotal * 0.05;
+  const total = subtotal + gst;
+
+  const handleBack = () => {
+    if (restaurantSlug) {
+      router.push(`/customer/menu/${restaurantSlug}`);
+    } else {
+      router.back();
+    }
+  };
+
+  const handleUpdateNote = (itemId: string, currentNote: string) => {
+    setActiveNoteItemId(itemId);
+    setTempNote(currentNote || "");
+  };
+
+  const saveNote = (itemId: string) => {
+    updateNote(itemId, tempNote);
+    setActiveNoteItemId(null);
+  };
+
+  if (items.length === 0) {
+    return (
+      <div className="min-h-[100dvh] bg-[#f8f9fa] flex flex-col items-center justify-center p-6 text-center">
+        <motion.div 
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="w-24 h-24 bg-[#f3f4f5] rounded-full flex items-center justify-center mb-6"
+        >
+          <span className="material-symbols-outlined text-4xl text-[#76777d]">
+            shopping_basket
+          </span>
+        </motion.div>
+        <h2 className="font-[family-name:var(--font-manrope)] font-bold text-2xl text-[#191c1d] mb-2">
+          Your cart is empty
+        </h2>
+        <p className="text-[#76777d] mb-8 max-w-[240px] mx-auto text-sm leading-relaxed">
+          Looks like you haven't added any delicacies to your cart yet.
+        </p>
+        <button 
+          onClick={handleBack}
+          className="bg-black text-white px-8 py-4 rounded-2xl font-bold font-[family-name:var(--font-manrope)] hover:opacity-90 transition-opacity"
+        >
+          Browse Menu
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-[100dvh] bg-[#f8f9fa] flex flex-col font-[family-name:var(--font-inter)] selection:bg-[#fd8b00]/20">
+      {/* Header */}
+      <header className="fixed top-0 left-0 right-0 h-16 bg-white/80 backdrop-blur-xl border-b border-[#f3f4f5] z-50 px-4">
+        <div className="max-w-2xl mx-auto h-full flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <button 
+              onClick={handleBack}
+              className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-[#f3f4f5] transition-colors"
+            >
+              <span className="material-symbols-outlined text-[1.25rem] text-black">
+                arrow_back
+              </span>
+            </button>
+            <h1 className="font-[family-name:var(--font-manrope)] font-bold text-lg text-black">
+              Cart
+            </h1>
+          </div>
+          <div className="px-3 py-1 bg-[#f3f4f5] rounded-full">
+            <span className="text-xs font-bold text-black uppercase tracking-wider">
+              {tableName || "Table"}
+            </span>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="flex-grow max-w-2xl mx-auto w-full px-4 pt-24 pb-32">
+        <div className="space-y-6">
+          <AnimatePresence mode="popLayout">
+            {items.map((item) => (
+              <motion.div 
+                key={item.cartItemId}
+                layout
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                className="bg-white rounded-2xl p-4 shadow-[0px_2px_8px_rgba(25,28,29,0.04)]"
+              >
+                <div className="flex gap-4">
+                  {item.imageUrl && (
+                    <div className="w-20 h-20 rounded-xl overflow-hidden flex-shrink-0 bg-[#f3f4f5]">
+                      <img 
+                        src={item.imageUrl} 
+                        alt={item.name}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  )}
+                  <div className="flex-grow flex flex-col min-w-0">
+                    <div className="flex justify-between items-start mb-1 gap-2">
+                      <h3 className="font-[family-name:var(--font-manrope)] font-bold text-[1rem] text-black leading-tight truncate">
+                        {item.name}
+                      </h3>
+                      <span className="font-bold text-black text-[1rem] flex-shrink-0">
+                        ₹{item.price * item.quantity}
+                      </span>
+                    </div>
+                    
+                    {/* Item Customizations */}
+                    {item.customizations && item.customizations.length > 0 && (
+                      <p className="text-[0.75rem] text-[#76777d] mb-2 leading-snug">
+                        {item.customizations.map(c => c.optionName).join(", ")}
+                      </p>
+                    )}
+
+                    {/* Item Note */}
+                    {!activeNoteItemId || activeNoteItemId !== item.cartItemId ? (
+                      item.note && (
+                        <div className="bg-[#f3f4f5] rounded-lg p-2 mb-3">
+                          <p className="text-[0.75rem] text-[#191c1d] italic">
+                            "{item.note}"
+                          </p>
+                        </div>
+                      )
+                    ) : null}
+
+                    <div className="flex items-center justify-between mt-auto">
+                      {/* Quantity Selector */}
+                      <div 
+                        className="flex items-center h-8 bg-[#f3f4f5] rounded-full p-0.5"
+                      >
+                        <button 
+                          onClick={() => updateQuantity(item.cartItemId, item.quantity - 1)}
+                          className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-white transition-all active:scale-95"
+                        >
+                          <span className="material-symbols-outlined text-[1rem] text-black">
+                            {item.quantity === 1 ? 'delete' : 'remove'}
+                          </span>
+                        </button>
+                        <span className="w-8 text-center font-bold text-sm text-black">
+                          {item.quantity}
+                        </span>
+                        <button 
+                          onClick={() => updateQuantity(item.cartItemId, item.quantity + 1)}
+                          className="w-7 h-7 flex items-center justify-center rounded-full bg-black text-white active:scale-95"
+                        >
+                          <span className="material-symbols-outlined text-[1rem] text-white">
+                            add
+                          </span>
+                        </button>
+                      </div>
+
+                      {/* Add/Edit Note Action */}
+                      {(!activeNoteItemId || activeNoteItemId !== item.cartItemId) && (
+                        <button 
+                          onClick={() => handleUpdateNote(item.cartItemId, item.note || "")}
+                          className="flex items-center gap-1.5 text-[0.75rem] font-bold text-[#76777d] hover:text-black transition-colors px-2 py-1"
+                        >
+                          <span className="material-symbols-outlined text-[1.125rem]">
+                            {item.note ? 'edit_note' : 'add_comment'}
+                          </span>
+                          {item.note ? 'Edit Note' : 'Add Note'}
+                        </button>
+                      )}
+                    </div>
+
+                    {/* Note Input (Inline) */}
+                    {activeNoteItemId === item.cartItemId && (
+                      <div className="mt-4 animate-in slide-in-from-top-2 duration-300">
+                        <textarea
+                          autoFocus
+                          value={tempNote}
+                          onChange={(e) => setTempNote(e.target.value)}
+                          placeholder="Any special requests for this item?"
+                          className="w-full bg-[#f3f4f5] border-none rounded-xl p-3 text-[0.8125rem] focus:ring-1 focus:ring-black placeholder:text-[#a1a1a1] resize-none"
+                          rows={2}
+                        />
+                        <div className="flex justify-end gap-2 mt-2">
+                          <button 
+                            onClick={() => setActiveNoteItemId(null)}
+                            className="px-3 py-1.5 text-[0.75rem] font-bold text-[#76777d]"
+                          >
+                            Cancel
+                          </button>
+                          <button 
+                            onClick={() => saveNote(item.cartItemId)}
+                            className="bg-black text-white px-4 py-1.5 rounded-lg text-[0.75rem] font-bold"
+                          >
+                            Save
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </AnimatePresence>
+
+          {/* Add More Items Section */}
+          <button 
+            onClick={handleBack}
+            className="w-full h-16 border-2 border-dashed border-[#e1e2e3] rounded-2xl flex items-center justify-center gap-2 text-[#76777d] font-bold text-[0.875rem] hover:bg-white hover:border-black/10 transition-all active:scale-[0.99]"
+          >
+            <span className="material-symbols-outlined text-[1.25rem]">
+              add_circle
+            </span>
+            Add more items to your feast
+          </button>
+
+          {/* Special Requests Section */}
+          <div className="mt-8">
+            <div className="flex items-center gap-2 mb-3">
+              <span className="material-symbols-outlined text-[1.25rem] text-[#191c1d]">
+                sticky_note_2
+              </span>
+              <h4 className="font-[family-name:var(--font-manrope)] font-bold text-[0.9375rem] text-[#191c1d]">
+                Special Requests
+              </h4>
+            </div>
+            <textarea 
+              value={globalNote}
+              onChange={(e) => updateGlobalNote(e.target.value)}
+              placeholder="Allergies, delivery preferences, or seating notes..."
+              className="w-full bg-white border border-transparent rounded-2xl p-4 text-[0.875rem] shadow-[0px_2px_8px_rgba(25,28,29,0.04)] focus:ring-1 focus:ring-black placeholder:text-[#a1a1a1] min-h-[120px] resize-none"
+            />
+          </div>
+
+          {/* Bill Summary Section */}
+          <div className="mt-8 bg-[#f3f4f5] rounded-3xl p-6 space-y-4">
+            <div className="flex justify-between items-center text-[0.875rem]">
+              <span className="text-[#76777d] font-medium">Subtotal</span>
+              <span className="font-bold text-black">₹{subtotal.toFixed(2)}</span>
+            </div>
+            <div className="flex justify-between items-center text-[0.875rem] pb-4">
+              <span className="text-[#76777d] font-medium">GST (5%)</span>
+              <span className="font-bold text-black">₹{gst.toFixed(2)}</span>
+            </div>
+            <div className="pt-2 flex justify-between items-center border-t border-[#e1e2e3]">
+              <span className="font-[family-name:var(--font-manrope)] font-extrabold text-lg text-black uppercase tracking-tight">
+                Total
+              </span>
+              <span className="font-[family-name:var(--font-manrope)] font-extrabold text-2xl text-black">
+                ₹{total.toFixed(2)}
+              </span>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      {/* Sticky Bottom Section */}
+      <footer className="fixed bottom-0 left-0 right-0 p-4 pb-safe bg-white/80 backdrop-blur-xl border-t border-[#f3f4f5] z-50">
+        <div className="max-w-2xl mx-auto">
+          <button 
+            disabled={items.length === 0}
+            className="w-full h-14 bg-black disabled:bg-[#f3f4f5] disabled:text-[#76777d] text-white rounded-2xl font-[family-name:var(--font-manrope)] font-bold text-[1.0625rem] flex items-center justify-center gap-2 shadow-[0px_12px_32px_rgba(0,0,0,0.15)] active:scale-[0.98] transition-all"
+            style={{
+              background: items.length > 0 ? "linear-gradient(135deg, #000000 0%, #131b2e 100%)" : ""
+            }}
+          >
+            <span>Proceed to Checkout</span>
+            <span className="material-symbols-outlined text-[1.125rem]">
+              arrow_forward
+            </span>
+          </button>
+        </div>
+      </footer>
+    </div>
+  );
+}

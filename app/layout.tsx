@@ -13,7 +13,7 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
-  title: "TableTab — QR Ordering for Modern Restaurants",
+  title: "Plater — QR Ordering for Modern Restaurants",
   description: "QR-powered ordering and payments for modern Indian restaurants. No hardware. No chaos.",
   icons: {
     icon: '/Circular-favicon.png',

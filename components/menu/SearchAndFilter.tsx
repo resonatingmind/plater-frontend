@@ -20,11 +20,11 @@ export const SearchAndFilter: React.FC<SearchAndFilterProps> = ({
   const isFilterActive = activeFilters.size > 0 || searchQuery.length > 0;
 
   return (
-    <div className="px-4 py-3 flex flex-col gap-2.5">
+    <div className="px-5 py-4 flex flex-col gap-3">
       {/* Search Bar */}
-      <div className="relative">
+      <div className="relative group">
         <span
-          className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[1.125rem] text-[#7c839b]"
+          className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[1.25rem] text-black/40 group-focus-within:text-black transition-colors"
         >
           search
         </span>
@@ -32,21 +32,21 @@ export const SearchAndFilter: React.FC<SearchAndFilterProps> = ({
           type="text"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Search dishes..."
-          className="w-full h-[42px] pl-10 pr-4 bg-[#f3f4f5] rounded-xl border-2 border-transparent text-[0.875rem] text-[#191c1d] font-[family-name:var(--font-inter)] outline-none transition-[border-color,background] duration-200 box-border focus:bg-white focus:border-[rgba(19,27,46,0.15)]"
+          placeholder="Search for something delicious..."
+          className="w-full h-12 pl-11 pr-4 bg-[#f3f4f5] rounded-2xl border-none text-[0.9375rem] text-black font-[family-name:var(--font-inter)] outline-none transition-all duration-300 focus:bg-white focus:ring-1 focus:ring-black placeholder:text-[#a1a1a1]"
         />
       </div>
 
       {/* Filter Pills */}
-      <div className="flex gap-1.5 flex-wrap">
+      <div className="flex gap-2 flex-wrap">
         <FilterPill label="Veg" active={activeFilters.has("veg")} onClick={() => toggleFilter("veg")} type="veg" />
         <FilterPill label="Non-Veg" active={activeFilters.has("nonveg")} onClick={() => toggleFilter("nonveg")} type="nonveg" />
         <FilterPill label="Bestsellers" active={activeFilters.has("bestseller")} onClick={() => toggleFilter("bestseller")} type="bestseller" />
       </div>
 
       {isFilterActive && resultsCount !== undefined && (
-        <p className="text-[0.6875rem] text-[#7c839b] font-[family-name:var(--font-inter)] ml-1">
-          Showing {resultsCount} results
+        <p className="text-[0.75rem] text-[#76777d] font-bold uppercase tracking-wider ml-1 mt-1">
+          {resultsCount} results found
         </p>
       )}
     </div>

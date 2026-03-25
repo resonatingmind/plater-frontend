@@ -12,24 +12,39 @@ interface MenuItemCardProps {
 
 export const MenuItemCard: React.FC<MenuItemCardProps> = ({ item, onClick }) => {
   const { items, addItem, updateQuantity } = useCartStore();
-  const cartItem = items.find((i) => i.menuItemId === item.id);
-  const qty = cartItem?.quantity || 0;
+  const allCartItemsOfThisDish = items.filter((i) => i.menuItemId === item.id);
+  const qty = allCartItemsOfThisDish.reduce((acc, i) => acc + i.quantity, 0);
+  const firstCartItemId = allCartItemsOfThisDish[0]?.cartItemId;
   const isSoldOut = item.status === "SOLD_OUT";
+  const hasCustomizations = item.customizationGroups && item.customizationGroups.length > 0;
 
   const handleAdd = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (isSoldOut) return;
+    
+    if (hasCustomizations) {
+      onClick?.();
+      return;
+    }
+
     addItem({
       menuItemId: item.id,
       name: item.name,
       price: item.price,
       imageUrl: item.imageUrl || undefined,
+      quantity: 1,
     });
   };
 
   const handleUpdateQty = (e: React.MouseEvent, newQty: number) => {
     e.stopPropagation();
-    updateQuantity(item.id, newQty);
+    if (hasCustomizations && newQty > qty) {
+      onClick?.();
+      return;
+    }
+    if (firstCartItemId) {
+      updateQuantity(firstCartItemId, newQty);
+    }
   };
 
   const isNonVeg = item.foodType === "NON_VEG";
@@ -37,14 +52,14 @@ export const MenuItemCard: React.FC<MenuItemCardProps> = ({ item, onClick }) => 
   return (
     <div
       onClick={onClick}
-      className={`flex gap-3 py-3.5 px-4 bg-white border-b border-black/[0.05] cursor-pointer transition-[background] duration-150 ${isSoldOut ? "opacity-60 grayscale" : ""}`}
+      className={`flex gap-4 py-5 px-4 bg-white transition-all cursor-pointer ${isSoldOut ? "opacity-60 grayscale" : "active:bg-[#f3f4f5]"}`}
     >
       {/* Text content */}
-      <div className="flex-1 flex flex-col gap-1">
-        <div className="flex items-center gap-1.5">
+      <div className="flex-1 flex flex-col min-w-0">
+        <div className="flex items-start gap-2 mb-1">
           {/* Veg/Non-Veg indicator */}
           <div
-            className="w-2.5 h-2.5 rounded-[2px] flex items-center justify-center flex-shrink-0"
+            className="w-3 h-3 rounded-[2px] mt-1 flex items-center justify-center flex-shrink-0"
             style={{ border: `1.5px solid ${isNonVeg ? "#C0392B" : "#2D6A4F"}` }}
           >
             <div
@@ -52,48 +67,41 @@ export const MenuItemCard: React.FC<MenuItemCardProps> = ({ item, onClick }) => 
               style={{ background: isNonVeg ? "#C0392B" : "#2D6A4F" }}
             />
           </div>
-          <h3 className="font-[family-name:var(--font-manrope)] font-bold text-[0.875rem] text-[#191c1d] m-0 leading-[1.3]">
+          <h3 className="font-[family-name:var(--font-manrope)] font-bold text-[1rem] text-black leading-tight truncate">
             {item.name}
           </h3>
         </div>
 
-        <p
-          className="font-[family-name:var(--font-inter)] text-[0.6875rem] text-[#76777d] leading-[1.6] m-0 overflow-hidden"
-          style={{
-            display: "-webkit-box",
-            WebkitLineClamp: 2,
-            WebkitBoxOrient: "vertical" as const,
-          }}
-        >
+        <p className="font-[family-name:var(--font-inter)] text-[0.8125rem] text-[#76777d] leading-relaxed mb-3 line-clamp-2">
           {item.description}
         </p>
 
         {/* Tags */}
-        <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
+        <div className="flex items-center gap-2 mb-4 flex-wrap">
           {item.calories && (
-            <span className="inline-flex items-center gap-[3px] px-1.5 py-0.5 bg-[#f3f4f5] rounded-[6px] text-[0.5625rem] font-semibold text-[#76777d] font-[family-name:var(--font-inter)] uppercase tracking-[0.04em]">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#f3f4f5] rounded-lg text-[0.625rem] font-bold text-[#76777d] uppercase tracking-wider">
               🔥 {item.calories} CAL
             </span>
           )}
           {item.isPopular && (
-            <span className="inline-block bg-[#fff4ec] text-[#904d00] text-[0.5625rem] font-bold px-2 py-0.5 rounded-full uppercase tracking-[0.04em] font-[family-name:var(--font-inter)]">
+            <span className="inline-block bg-[#fff4ec] text-[#904d00] text-[0.625rem] font-bold px-2 py-0.5 rounded-lg uppercase tracking-wider">
               BESTSELLER
             </span>
           )}
           {item.isSpicy && (
-            <span className="inline-block bg-[#fef0ef] text-[#C0392B] text-[0.5625rem] font-bold px-2 py-0.5 rounded-full uppercase tracking-[0.04em] font-[family-name:var(--font-inter)]">
+            <span className="inline-block bg-[#fef0ef] text-[#C0392B] text-[0.625rem] font-bold px-2 py-0.5 rounded-lg uppercase tracking-wider">
               SPICY 🌶️
             </span>
           )}
         </div>
 
         {/* Price */}
-        <div className="flex items-center gap-1.5 mt-1">
-          <span className="font-[family-name:var(--font-manrope)] font-bold text-[0.9375rem] text-[#191c1d]">
+        <div className="mt-auto flex items-center gap-2">
+          <span className="font-[family-name:var(--font-manrope)] font-extrabold text-[1.0625rem] text-black">
             ₹{item.price}
           </span>
           {item.discountedPrice && (
-            <span className="font-[family-name:var(--font-inter)] text-[0.75rem] text-[#76777d] line-through">
+            <span className="font-medium text-[0.875rem] text-[#76777d] line-through">
               ₹{item.discountedPrice}
             </span>
           )}
@@ -101,34 +109,49 @@ export const MenuItemCard: React.FC<MenuItemCardProps> = ({ item, onClick }) => 
       </div>
 
       {/* Image + Add Button */}
-      <div className="relative w-[100px] flex-shrink-0">
-        <div className="w-[88px] h-[88px] relative rounded-xl overflow-hidden shadow-[0px_2px_8px_rgba(25,28,29,0.08)]">
-          <Image src={item.imageUrl || ""} alt={item.name} fill className="object-cover" />
-        </div>
+      <div className="relative w-28 flex-shrink-0 flex flex-col items-center">
+        {item.imageUrl && (
+          <div className="w-24 h-24 relative rounded-2xl overflow-hidden shadow-[0px_8px_20px_rgba(0,0,0,0.06)] bg-[#f3f4f5]">
+            <Image 
+              src={item.imageUrl} 
+              alt={item.name} 
+              fill 
+              className="object-cover transition-transform duration-500 hover:scale-110" 
+            />
+          </div>
+        )}
 
         {/* Action button */}
-        <div className="absolute -bottom-1 left-1/2 -translate-x-1/2">
+        <div className={item.imageUrl ? "absolute -bottom-2 left-1/2 -translate-x-1/2" : "mt-2"}>
           {isSoldOut ? (
-            <div className="w-[72px] h-7 bg-[#e1e3e4] rounded-lg flex items-center justify-center text-[0.625rem] font-bold text-[#76777d] uppercase font-[family-name:var(--font-inter)]">
+            <div className="px-3 h-8 bg-[#f3f4f5] rounded-xl flex items-center justify-center text-[0.6875rem] font-bold text-[#76777d] uppercase tracking-wider">
               Sold Out
             </div>
           ) : qty > 0 ? (
             <div
-              className="w-[84px] h-[30px] rounded-lg flex items-center justify-between px-2.5 shadow-[0px_4px_12px_rgba(19,27,46,0.25)]"
+              className="w-[88px] h-9 rounded-xl flex items-center justify-between px-2 shadow-[0px_8px_20px_rgba(0,0,0,0.15)]"
               style={{ background: "linear-gradient(135deg, #000000 0%, #131b2e 100%)" }}
             >
               <button
-                onClick={(e) => handleUpdateQty(e, qty - 1)}
-                className="bg-transparent border-none text-white text-base font-medium cursor-pointer p-0"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  // For simplicity in the menu card, we update the first instance
+                  // or we can show it as separate items but here we just increment the first one.
+                  if (firstCartItemId) updateQuantity(firstCartItemId, qty - 1);
+                }}
+                className="w-7 h-7 flex items-center justify-center text-white text-lg transition-transform active:scale-90"
               >
                 −
               </button>
-              <span className="font-[family-name:var(--font-inter)] text-[0.8125rem] font-bold text-white">
+              <span className="font-bold text-[0.875rem] text-white">
                 {qty}
               </span>
               <button
-                onClick={(e) => handleUpdateQty(e, qty + 1)}
-                className="bg-transparent border-none text-white text-base font-medium cursor-pointer p-0"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (firstCartItemId) updateQuantity(firstCartItemId, qty + 1);
+                }}
+                className="w-7 h-7 flex items-center justify-center text-white text-lg transition-transform active:scale-90"
               >
                 +
               </button>
@@ -136,9 +159,10 @@ export const MenuItemCard: React.FC<MenuItemCardProps> = ({ item, onClick }) => 
           ) : (
             <button
               onClick={handleAdd}
-              className="w-[72px] h-7 bg-white rounded-lg border-[1.5px] border-black/10 shadow-[0px_2px_8px_rgba(25,28,29,0.1)] flex items-center justify-center text-[0.75rem] font-semibold text-[#191c1d] cursor-pointer font-[family-name:var(--font-inter)] transition-transform duration-100"
+              className="px-6 h-9 bg-white rounded-xl shadow-[0px_4px_12px_rgba(0,0,0,0.08)] flex items-center justify-center text-[0.8125rem] font-bold text-black border border-[#f3f4f5] active:scale-95 transition-all"
             >
-              Add +
+              Add
+              <span className="ml-1 text-[#fd8b00] text-lg font-normal">+</span>
             </button>
           )}
         </div>
