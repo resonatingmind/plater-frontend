@@ -958,7 +958,8 @@ function CTABanner() {
         <br />
         without the <em>chaos.</em>
       </h2>
-      <p>Join 340+ restaurants across India who&apos;ve made the switch. Setup takes 30 minutes.</p>
+      <p>Start using Plater in minutes.
+Setup takes less than 30 minutes.</p>
       <div className="cta-banner-actions">
         <Link href="/auth/signup" className="btn-cta-accent">
           Get started free →
