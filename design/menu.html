@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Plater - Gourmet Menu</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-secondary-fixed": "#2f1500",
+              "tertiary-fixed": "#6ffbbe",
+              "on-primary-container": "#7c839b",
+              "surface-container-low": "#f3f4f5",
+              "error-container": "#ffdad6",
+              "on-surface-variant": "#45464d",
+              "surface": "#f8f9fa",
+              "surface-tint": "#565e74",
+              "primary-fixed-dim": "#bec6e0",
+              "tertiary": "#000000",
+              "surface-container": "#edeeef",
+              "tertiary-fixed-dim": "#4edea3",
+              "outline-variant": "#c6c6cd",
+              "on-tertiary-fixed": "#002113",
+              "on-primary": "#ffffff",
+              "on-secondary": "#ffffff",
+              "error": "#ba1a1a",
+              "on-error-container": "#93000a",
+              "inverse-surface": "#2e3132",
+              "on-background": "#191c1d",
+              "on-tertiary-fixed-variant": "#005236",
+              "surface-variant": "#e1e3e4",
+              "secondary-container": "#fd8b00",
+              "secondary-fixed-dim": "#ffb77d",
+              "primary-container": "#131b2e",
+              "outline": "#76777d",
+              "on-tertiary": "#ffffff",
+              "on-primary-fixed": "#131b2e",
+              "surface-bright": "#f8f9fa",
+              "surface-container-highest": "#e1e3e4",
+              "surface-dim": "#d9dadb",
+              "inverse-primary": "#bec6e0",
+              "surface-container-lowest": "#ffffff",
+              "background": "#f8f9fa",
+              "secondary": "#904d00",
+              "primary": "#000000",
+              "tertiary-container": "#002113",
+              "on-tertiary-container": "#009668",
+              "on-secondary-fixed-variant": "#6e3900",
+              "on-secondary-container": "#603100",
+              "on-error": "#ffffff",
+              "on-surface": "#191c1d",
+              "secondary-fixed": "#ffdcc3",
+              "surface-container-high": "#e7e8e9",
+              "on-primary-fixed-variant": "#3f465c",
+              "inverse-on-surface": "#f0f1f2",
+              "primary-fixed": "#dae2fd"
+            },
+            fontFamily: {
+              "headline": ["Manrope"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface font-body text-on-surface selection:bg-secondary-container/30">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-50 bg-slate-50 dark:bg-slate-950 flex justify-between items-center px-6 py-4 w-full docked full-width tonal-transition bg-slate-100 dark:bg-slate-900 flat no-shadows">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-slate-900 dark:text-slate-50" data-icon="restaurant">restaurant</span>
+<h1 class="text-xl font-extrabold text-slate-900 dark:text-slate-50 font-manrope tracking-tight">Plater</h1>
+</div>
+<div class="flex items-center gap-4">
+<button class="hover:opacity-80 transition-opacity active:scale-95 duration-150">
+<span class="material-symbols-outlined text-slate-900 dark:text-slate-50" data-icon="search">search</span>
+</button>
+</div>
+</header>
+<main class="pb-32">
+<!-- Hero Section -->
+<section class="px-6 pt-6">
+<div class="relative h-48 w-full rounded-2xl overflow-hidden mb-6">
+<img alt="Signature Dish" class="w-full h-full object-cover" data-alt="Close-up of a beautifully plated gourmet main course with vibrant vegetables and seared protein on a textured dark ceramic plate" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBv0stQqfrOKw2jIcsflKQrWmmUqH1Jg5ufpxPfiaYXkkr9__sn2zLIKsTMhGTg1W0v7ZvR4HPQKVwpU5mg8knFqpUq3MEGkocu4XfTrzW6IoUWJ2H92h2UnHL5m8W21lCPPeVrnsMiGJ2rgOldKfbyUHyXCAxvIpha8EXVM2ZXfeZFtD5H3cuNWzGkY9kHrIuimv5n6uASbCViDzmfZm_fI4W9HNM-xnXWkiSOjcuyIKbZejVZ-lMpdE89gqBvJxnRuXuOvrEMhgJF"/>
+<div class="absolute inset-0 bg-gradient-to-t from-primary/80 to-transparent flex flex-col justify-end p-6">
+<span class="bg-secondary-container text-on-secondary-container text-[10px] font-bold px-2 py-1 rounded-full w-max mb-2 uppercase tracking-wider">Chef's Special</span>
+<h2 class="text-white font-headline text-2xl font-extrabold leading-tight">The Truffle Infusion</h2>
+<p class="text-white/80 text-sm">Experience the depth of seasonal forest harvests.</p>
+</div>
+</div>
+</section>
+<!-- Category Tabs -->
+<nav class="sticky top-[68px] z-40 bg-surface py-4 px-6 border-b border-outline-variant/10">
+<div class="flex gap-4 overflow-x-auto hide-scrollbar">
+<button class="whitespace-nowrap px-5 py-2.5 rounded-full bg-primary text-on-primary text-sm font-semibold transition-all">Starters</button>
+<button class="whitespace-nowrap px-5 py-2.5 rounded-full bg-surface-container-low text-on-surface-variant text-sm font-medium hover:bg-surface-container-high transition-all">Main Course</button>
+<button class="whitespace-nowrap px-5 py-2.5 rounded-full bg-surface-container-low text-on-surface-variant text-sm font-medium hover:bg-surface-container-high transition-all">Desserts</button>
+<button class="whitespace-nowrap px-5 py-2.5 rounded-full bg-surface-container-low text-on-surface-variant text-sm font-medium hover:bg-surface-container-high transition-all">Cocktails</button>
+<button class="whitespace-nowrap px-5 py-2.5 rounded-full bg-surface-container-low text-on-surface-variant text-sm font-medium hover:bg-surface-container-high transition-all">Wines</button>
+</div>
+</nav>
+<!-- Menu Grid -->
+<section class="px-6 space-y-10 mt-8">
+<!-- Section: Starters -->
+<div>
+<div class="flex items-center justify-between mb-6">
+<h3 class="font-headline text-xl font-extrabold tracking-tight">Signature Starters</h3>
+<span class="text-xs font-label uppercase tracking-widest text-on-primary-container">6 Items</span>
+</div>
+<div class="grid grid-cols-1 gap-6">
+<!-- Food Item Card 1 -->
+<div class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm flex flex-row group hover:shadow-md transition-shadow">
+<div class="w-1/3 relative overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="Freshly prepared crispy calamari rings served with a wedge of lemon and a side of spicy aioli dipping sauce" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC08xyT4CD7nDCBackYuM4XyXlEf_Dt3hoV9srMLzCpYNIaHYt44y0YF2TFna2VmLCFazgr3Cc_hbfIJDs4n2rf0__jUt-rKr2DoRB_HYi7Voo0IewHTGF-_Fd6burGO2uxExA7EHwO8U_RA4rBRbIo2gdtyeUaMl6Kz5psRovzoS2jRNSrAFd50BSATrObYfA3DryvIY7GbQ9bryoxyiW1tPvHWi6h7ykT-6hSfnKDuG2S-qlsSBAyeSKITLs_ObIK104wqNcYLubW"/>
+<div class="absolute top-2 left-2 flex gap-1">
+<div class="bg-white/90 backdrop-blur-sm p-1 rounded-sm border border-red-500">
+<div class="w-2 h-2 bg-red-500 rounded-full"></div>
+</div>
+</div>
+</div>
+<div class="w-2/3 p-4 flex flex-col justify-between">
+<div>
+<div class="flex justify-between items-start mb-1">
+<h4 class="font-headline font-bold text-lg leading-snug">Crispy Calamari</h4>
+<span class="font-headline font-extrabold text-primary">$18</span>
+</div>
+<p class="text-on-surface-variant text-sm line-clamp-2 leading-relaxed mb-3">Tender squid rings, lightly dusted in seasoned flour, served with zesty garlic aioli.</p>
+</div>
+<div class="flex items-center justify-between mt-auto">
+<div class="flex items-center gap-1 text-[10px] text-on-primary-container font-label uppercase tracking-tighter">
+<span class="material-symbols-outlined text-sm" data-icon="local_fire_department">local_fire_department</span>
+<span>240 Cal</span>
+</div>
+<button class="bg-primary hover:bg-primary-container text-on-primary px-4 py-1.5 rounded-full text-sm font-bold flex items-center gap-2 transition-colors active:scale-95">
+<span>Add</span>
+<span class="material-symbols-outlined text-xs" data-icon="add">add</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Food Item Card 2 -->
+<div class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm flex flex-row group hover:shadow-md transition-shadow">
+<div class="w-1/3 relative overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="Vibrant green avocado toast topped with poached egg, radish slices, and microgreens on toasted sourdough bread" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDouRfOeHZfEaMaZTVtd5e2QcEvFY2JbAikFb2t6AuQJ7Gyef12X1jcgIbqnnIJeMuxjdynfeM0i8leWzIiCSQFQ_n9zAW0_ryQdtVyA7JqADKSQABSL3qGPfGr4gS3USFP6ooj20sfwM62GkW99cQEK1UJ8OIAeW0CTUBUZO5kh_RN6rdxy543DzhhXgR9w-rQC7hCo1ucHF3L5C_1q6PBmhb86vma3ZPmjx8W7mP5guHo6VKxWHuygvCITlc4it11EsDZgaG_8De4"/>
+<div class="absolute top-2 left-2 flex gap-1">
+<div class="bg-white/90 backdrop-blur-sm p-1 rounded-sm border border-green-500">
+<div class="w-2 h-2 bg-green-500 rounded-full"></div>
+</div>
+</div>
+</div>
+<div class="w-2/3 p-4 flex flex-col justify-between">
+<div>
+<div class="flex justify-between items-start mb-1">
+<h4 class="font-headline font-bold text-lg leading-snug">Avocado Bruschetta</h4>
+<span class="font-headline font-extrabold text-primary">$14</span>
+</div>
+<p class="text-on-surface-variant text-sm line-clamp-2 leading-relaxed mb-3">Toasted artisanal sourdough, smashed avocado, heirloom cherry tomatoes and balsamic glaze.</p>
+</div>
+<div class="flex items-center justify-between mt-auto">
+<div class="flex items-center gap-1 text-[10px] text-on-primary-container font-label uppercase tracking-tighter">
+<span class="material-symbols-outlined text-sm" data-icon="energy_savings_leaf">energy_savings_leaf</span>
+<span>Vegan Option</span>
+</div>
+<div class="flex items-center bg-surface-container-low rounded-full px-1">
+<button class="p-2 text-primary hover:opacity-60"><span class="material-symbols-outlined text-sm" data-icon="remove">remove</span></button>
+<span class="px-2 font-bold text-sm">1</span>
+<button class="p-2 text-primary hover:opacity-60"><span class="material-symbols-outlined text-sm" data-icon="add">add</span></button>
+</div>
+</div>
+</div>
+</div>
+<!-- Food Item Card 3 -->
+<div class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm flex flex-row group hover:shadow-md transition-shadow">
+<div class="w-1/3 relative overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="Bowl of creamy pumpkin soup garnished with roasted pumpkin seeds, fresh herbs, and a drizzle of cream" src="https://lh3.googleusercontent.com/aida-public/AB6AXuANMvkYZmw-O59XjJEe544fdCKZiYThK-C4DwB-dzPZ5dPHQE3CA3foJdUTu9B3bqzTxn0tp625ctHYUDs8ro8a12RocI1lyWcBhajrab6k7VmQu9E5VgSw7D_dNTuv3vMThggT9JgJs3aQj4AGrHF-qyB33YHPkmiJoSamHqm-x5GXOMeiqtIrMW0xsCo6sUW21G_z9oIwNq124PQf9WeK79WQ9C8wvil24GZmCUAPc2lUmxQNoPUojfR8nLtNbHL5O5XVFW2o-N3H"/>
+<div class="absolute top-2 left-2 flex gap-1">
+<div class="bg-white/90 backdrop-blur-sm p-1 rounded-sm border border-green-500">
+<div class="w-2 h-2 bg-green-500 rounded-full"></div>
+</div>
+</div>
+</div>
+<div class="w-2/3 p-4 flex flex-col justify-between">
+<div>
+<div class="flex justify-between items-start mb-1">
+<h4 class="font-headline font-bold text-lg leading-snug">Harvest Pumpkin Soup</h4>
+<span class="font-headline font-extrabold text-primary">$12</span>
+</div>
+<p class="text-on-surface-variant text-sm line-clamp-2 leading-relaxed mb-3">Creamy roasted pumpkin puree with hints of nutmeg and ginger, served with warm crusty bread.</p>
+</div>
+<div class="flex items-center justify-between mt-auto">
+<div class="flex items-center gap-1 text-[10px] text-on-primary-container font-label uppercase tracking-tighter">
+<span class="material-symbols-outlined text-sm" data-icon="star">star</span>
+<span>Bestseller</span>
+</div>
+<button class="bg-primary hover:bg-primary-container text-on-primary px-4 py-1.5 rounded-full text-sm font-bold flex items-center gap-2 transition-colors active:scale-95">
+<span>Add</span>
+<span class="material-symbols-outlined text-xs" data-icon="add">add</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+</section>
+</main>
+<!-- Floating Sticky Cart CTA -->
+<div class="fixed bottom-24 left-0 w-full px-6 z-40">
+<button class="w-full bg-primary-container/80 backdrop-blur-xl border border-white/10 text-white p-4 rounded-2xl shadow-[0px_12px_32px_rgba(15,23,42,0.2)] flex items-center justify-between group active:scale-95 transition-transform">
+<div class="flex items-center gap-4">
+<div class="bg-secondary-container text-on-secondary-container w-10 h-10 rounded-full flex items-center justify-center font-extrabold">2</div>
+<div class="text-left">
+<span class="block text-[10px] uppercase font-bold tracking-widest opacity-60">Items Added</span>
+<span class="block font-headline font-bold text-lg">$32.00</span>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-bold text-sm">View Cart</span>
+<span class="material-symbols-outlined group-hover:translate-x-1 transition-transform" data-icon="arrow_forward">arrow_forward</span>
+</div>
+</button>
+</div>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pb-6 pt-2 bg-white/80 dark:bg-slate-950/80 backdrop-blur-xl shadow-[0px_-12px_32px_rgba(15,23,42,0.06)] rounded-t-3xl">
+<a class="flex flex-col items-center justify-center text-slate-500 dark:text-slate-400 p-2.5 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="home">home</span>
+<span class="font-inter text-[10px] font-medium tracking-wide uppercase mt-1">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 rounded-2xl p-2.5 active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined" data-icon="menu_book">menu_book</span>
+<span class="font-inter text-[10px] font-medium tracking-wide uppercase mt-1">Menu</span>
+</a>
+<a class="flex flex-col items-center justify-center text-slate-500 dark:text-slate-400 p-2.5 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="receipt_long">receipt_long</span>
+<span class="font-inter text-[10px] font-medium tracking-wide uppercase mt-1">Orders</span>
+</a>
+<a class="flex flex-col items-center justify-center text-slate-500 dark:text-slate-400 p-2.5 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+<span class="font-inter text-[10px] font-medium tracking-wide uppercase mt-1">Profile</span>
+</a>
+</nav>
+</body></html>
