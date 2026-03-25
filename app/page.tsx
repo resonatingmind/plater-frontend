@@ -4,13 +4,15 @@ import React, { useState } from "react";
 import Link from "next/link";
 
 export default function HomePage() {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
   return (
     <div className="home-wrapper">
       <Navbar />
       <div>
-        <Hero />
+        <Hero onWatchDemo={() => setIsModalOpen(true)} />
       </div>
-      {/* <HeroVisual /> */}
+      {isModalOpen && <VideoModal onClose={() => setIsModalOpen(false)} />}
       <PainSection />
       <HowItWorks />
       <MetricsSection />
@@ -56,7 +58,7 @@ function Navbar() {
   );
 }
 
-function Hero() {
+function Hero({ onWatchDemo }: { onWatchDemo: () => void }) {
   return (
     <div className="hero">
       <div className="hero-bg"></div>
@@ -81,12 +83,12 @@ function Hero() {
         <Link href="/auth/signup" className="btn-primary-lg">
           Start for free →
         </Link>
-        <Link href="#demo" className="btn-ghost-lg">
-          See a live demo
-        </Link>
+        <button onClick={onWatchDemo} className="btn-ghost-lg">
+          <span className="play-icon">▶</span> See a live demo
+        </button>
       </div>
 
-      {/* <div className="hero-social-proof fade-up fade-up-4">
+      <div className="hero-social-proof fade-up fade-up-4">
         <div className="avatar-stack">
           <div className="avatar" style={{ background: "#C8533A" }}>
             RK
@@ -105,9 +107,30 @@ function Hero() {
           </div>
         </div>
         <span className="proof-text">
-          <strong>340+ restaurants</strong> across India are live today
+          <strong>Early access</strong>  now open for restaurants across India
         </span>
-      </div> */}
+      </div>
+    </div>
+  );
+}
+
+function VideoModal({ onClose }: { onClose: () => void }) {
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+        <button className="modal-close" onClick={onClose}>×</button>
+        <div className="video-container">
+          <iframe
+            width="100%"
+            height="100%"
+            src="https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1"
+            title="Plater Demo Video"
+            frameBorder="0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+          ></iframe>
+        </div>
+      </div>
     </div>
   );
 }
@@ -337,14 +360,12 @@ function PainSection() {
       <div className="pain-inner">
         <div className="section-tag">The problem</div>
         <h2 className="section-title" style={{ color: "white", maxWidth: "600px" }}>
-          Running a restaurant is hard enough
-          <br />
-          without <em>these</em> daily headaches
+          Running a restaurant <br/> is <em>hard</em>
         </h2>
-        <p className="section-sub">
+        {/* <p className="section-sub">
           Every busy Saturday service, the same chaos repeats. Here&apos;s what
           Plater eliminates — permanently.
-        </p>
+        </p> */}
         <div className="pain-grid">
           {painPoints.map((point, idx) => (
             <div key={idx} className="pain-card">
@@ -466,11 +487,11 @@ function FeaturesSection() {
       title: "Live table map",
       desc: "See which tables are active, how long they've been occupied, and what they've ordered — all from one floor-plan view.",
     },
-    {
-      icon: "📱",
-      title: "WhatsApp order notifications",
-      desc: "Customers get a WhatsApp ping when their order is accepted and when it's ready. No one has to hover near the counter.",
-    },
+    // {
+    //   icon: "📱",
+    //   title: "WhatsApp order notifications",
+    //   desc: "Customers get a WhatsApp ping when their order is accepted and when it's ready. No one has to hover near the counter.",
+    // },
     {
       icon: "🏷",
       title: "Coupons & loyalty rewards",
@@ -484,9 +505,7 @@ function FeaturesSection() {
         <div>
           <div className="section-tag">Built for owners</div>
           <h2 className="section-title">
-            Everything your restaurant needs,
-            <br />
-            <em>nothing</em> it doesn&apos;t
+            Everything your restaurant <em>needs</em>
           </h2>
           <div className="features-list">
             {features.map((f, idx) => (
@@ -526,13 +545,20 @@ function FeaturesSection() {
                   fontSize: "0.7rem",
                   color: "var(--on-surface-muted)",
                   marginLeft: "0.5rem",
+                  fontWeight: 600,
+                  textTransform: "uppercase",
+                  letterSpacing: "0.05em"
                 }}
               >
-                {activeFeature === 1 ? "Analytics View" : "Live order feed"}
+                {features[activeFeature].title}
               </span>
             </div>
             <div className="showcase-body">
-              {activeFeature === 1 ? <AnalyticsDemo /> : <RealtimeDemo />}
+              {activeFeature === 0 && <RealtimeDemo />}
+              {activeFeature === 1 && <AnalyticsDemo />}
+              {activeFeature === 2 && <PaymentDemo />}
+              {activeFeature === 3 && <TableMapDemo />}
+              {activeFeature === 4 && <CouponsDemo />}
             </div>
           </div>
         </div>
@@ -549,14 +575,15 @@ function RealtimeDemo() {
           fontFamily: "var(--font-inter)",
           fontSize: "0.7rem",
           color: "var(--on-surface-muted)",
-          marginBottom: "0.25rem",
+          marginBottom: "0.5rem",
           textTransform: "uppercase",
           letterSpacing: "0.06em",
+          fontWeight: 600
         }}
       >
-        Incoming — live
+        Live Feed
       </div>
-      <div className="realtime-row">
+      <div className="realtime-row" style={{ animation: "fadeUp 0.5s ease both" }}>
         <div className="realtime-dot new"></div>
         <div className="realtime-info">
           <div className="realtime-title">#ORD-2054 · Table 4</div>
@@ -564,7 +591,7 @@ function RealtimeDemo() {
         </div>
         <div className="realtime-badge new">New</div>
       </div>
-      <div className="realtime-row">
+      <div className="realtime-row" style={{ animation: "fadeUp 0.5s ease both 0.1s" }}>
         <div className="realtime-dot prep"></div>
         <div className="realtime-info">
           <div className="realtime-title">#ORD-2051 · Table 7</div>
@@ -572,7 +599,7 @@ function RealtimeDemo() {
         </div>
         <div className="realtime-badge prep">Preparing</div>
       </div>
-      <div className="realtime-row">
+      <div className="realtime-row" style={{ animation: "fadeUp 0.5s ease both 0.2s" }}>
         <div className="realtime-dot ready"></div>
         <div className="realtime-info">
           <div className="realtime-title">#ORD-2049 · Table 11</div>
@@ -586,10 +613,10 @@ function RealtimeDemo() {
 
 function AnalyticsDemo() {
   const data = [
-    { day: "Mon", val: "₹3.2k", width: "55%" },
-    { day: "Tue", val: "₹2.4k", width: "40%" },
-    { day: "Wed", val: "₹4.1k", width: "72%" },
-    { day: "Thu", val: "₹3.6k", width: "60%" },
+    { day: "Mon", val: "₹3.2k", width: "45%" },
+    { day: "Tue", val: "₹2.4k", width: "30%" },
+    { day: "Wed", val: "₹4.1k", width: "65%" },
+    { day: "Thu", val: "₹3.6k", width: "55%" },
     { day: "Fri", val: "₹6.2k", width: "95%" },
   ];
   return (
@@ -601,13 +628,15 @@ function AnalyticsDemo() {
           color: "var(--on-surface-muted)",
           textTransform: "uppercase",
           letterSpacing: "0.06em",
+          fontWeight: 600,
+          marginBottom: "0.5rem"
         }}
       >
-        Revenue · this week
+        Revenue Trends
       </div>
-      <div className="analytics-demo" style={{ marginTop: "0.5rem" }}>
+      <div className="analytics-demo">
         {data.map((d, i) => (
-          <div key={i} className="analytics-bar-row">
+          <div key={i} className="analytics-bar-row" style={{ animation: `fadeUp 0.5s ease both ${i * 0.05}s` }}>
             <div className="analytics-day">{d.day}</div>
             <div className="analytics-bar-bg">
               <div className="analytics-bar-fill" style={{ width: d.width }}></div>
@@ -615,6 +644,81 @@ function AnalyticsDemo() {
             <div className="analytics-val">{d.val}</div>
           </div>
         ))}
+      </div>
+    </div>
+  );
+}
+
+function PaymentDemo() {
+  return (
+    <div className="payment-demo">
+      <div style={{ fontSize: "0.7rem", color: "var(--on-surface-muted)", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em" }}>
+        Checkout Preview
+      </div>
+      <div className="payment-card" style={{ animation: "fadeUp 0.5s ease" }}>
+        <div className="payment-row">
+          <span className="payment-label">Table 12 Total</span>
+          <span className="payment-total">₹840.00</span>
+        </div>
+        <div style={{ fontSize: "0.65rem", color: "var(--on-surface-muted)", marginBottom: "1rem" }}>
+          Items: Farmhouse Pizza (L) ×1, Coke ×2
+        </div>
+        <div className="payment-methods">
+          <div className="pay-btn primary">
+            Pay with UPI
+          </div>
+          <div className="pay-btn">
+            Card / Wallet
+          </div>
+        </div>
+      </div>
+      <div style={{ display: "flex", gap: "0.5rem", animation: "fadeUp 0.5s ease 0.1s both" }}>
+        <div className="pay-btn" style={{ flex: 1, borderStyle: "dashed" }}>+ Add Discount</div>
+      </div>
+    </div>
+  );
+}
+
+function TableMapDemo() {
+  const tables = [
+    { id: 1, status: "Free", type: "free" },
+    { id: 2, status: "Occupied", type: "occ" },
+    { id: 3, status: "Free", type: "free" },
+    { id: 4, status: "Paying", type: "pay" },
+    { id: 5, status: "Free", type: "free" },
+    { id: 6, status: "Occupied", type: "occ" },
+    { id: 7, status: "Occupied", type: "occ" },
+    { id: 8, status: "Free", type: "free" },
+  ];
+  return (
+    <div className="table-map-demo">
+      {tables.map((t, i) => (
+        <div key={i} className={`table-node ${t.type}`} style={{ animation: `fadeUp 0.4s ease both ${i * 0.03}s` }}>
+          <span className="table-id">T-{t.id}</span>
+          <span className="table-status">{t.status}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function CouponsDemo() {
+  return (
+    <div className="coupons-demo">
+      <div className="coupon-preview" style={{ animation: "fadeUp 0.5s ease" }}>
+        <div className="coupon-code">PLATER20</div>
+        <div className="coupon-desc">Get 20% OFF up to ₹100</div>
+      </div>
+      <div className="coupon-input-group" style={{ animation: "fadeUp 0.5s ease 0.1s both" }}>
+        <label>Coupon Code</label>
+        <div className="coupon-mock-input">SUMMER50</div>
+      </div>
+      <div className="coupon-input-group" style={{ animation: "fadeUp 0.5s ease 0.2s both" }}>
+        <label>Discount Amount</label>
+        <div className="coupon-mock-input">50% Off</div>
+      </div>
+      <div className="btn-nav-primary" style={{ textAlign: "center", fontSize: "0.75rem", padding: "0.6rem", marginTop: "0.25rem", cursor: "pointer" }}>
+        Create Coupon
       </div>
     </div>
   );
