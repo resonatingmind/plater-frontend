@@ -24,7 +24,7 @@ export default function CartPageClient() {
   const [tempNote, setTempNote] = useState("");
 
   const subtotal = getSubtotal();
-  const gst = subtotal * 0.05;
+  const gst = subtotal * 0;
   const total = subtotal + gst;
 
   const handleBack = () => {
@@ -82,8 +82,8 @@ export default function CartPageClient() {
         }
       `}</style>
       {/* Header */}
-      <header className="fixed top-0 left-0 right-0 h-16 bg-white/80 backdrop-blur-xl border-b border-[#f3f4f5] z-50 px-4">
-        <div className="max-w-[448px] md:max-w-[640px] lg:max-w-[720px] xl:max-w-[800px] mx-auto h-full flex items-center justify-between">
+      <header className="sticky top-0 z-50 h-16 bg-white/80 backdrop-blur-xl border-b border-[#f3f4f5]">
+        <div className="w-full max-w-[448px] md:max-w-[640px] lg:max-w-[720px] xl:max-w-[800px] mx-auto h-full flex items-center justify-between px-5">
           <div className="flex items-center gap-3">
             <button 
               onClick={handleBack}
@@ -93,21 +93,29 @@ export default function CartPageClient() {
                 arrow_back
               </span>
             </button>
-            <h1 className="font-[family-name:var(--font-manrope)] font-bold text-lg text-black">
-              Cart
-            </h1>
+            <div className="w-9 h-9 rounded-full bg-white shadow-[0px_4px_12px_rgba(0,0,0,0.06)] flex items-center justify-center p-1 border border-[#f3f4f5]">
+              <img src="/Circular-favicon.png" alt="Plater" className="w-full h-full object-contain" />
+            </div>
+            <div className="flex flex-col">
+              <h1 className="font-[family-name:var(--font-manrope)] font-extrabold text-[1rem] text-black leading-tight tracking-tight">
+                Cart
+              </h1>
+              <span className="font-[family-name:var(--font-inter)] font-medium text-[0.625rem] text-[#76777d] uppercase tracking-wider">
+                Review your delicacies
+              </span>
+            </div>
           </div>
           <div className="px-3 py-1 bg-[#f3f4f5] rounded-full">
-            <span className="text-xs font-bold text-black uppercase tracking-wider">
+            {/* <span className="text-[0.625rem] font-bold text-black uppercase tracking-wider">
               {tableName || "Table"}
-            </span>
+            </span> */}
           </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="flex-grow max-w-[448px] md:max-w-[640px] lg:max-w-[720px] xl:max-w-[800px] mx-auto w-full px-4 pt-24">
-        <div className="space-y-6">
+      <main className="flex-grow max-w-[448px] md:max-w-[640px] lg:max-w-[720px] xl:max-w-[800px] mx-auto w-full pt-8">
+        <div className="bg-white border-y border-[#f3f4f5]">
           <AnimatePresence mode="popLayout">
             {items.map((item) => (
               <motion.div 
@@ -116,14 +124,16 @@ export default function CartPageClient() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95 }}
-                className="bg-white rounded-2xl p-4 shadow-[0px_2px_8px_rgba(25,28,29,0.04)]"
+                className="flex flex-col border-b border-[#f3f4f5] last:border-0"
               >
-                <div className="flex gap-4">
+                <div className="flex gap-4 p-5">
                   {item.imageUrl && (
-                    <div className="w-20 h-20 rounded-xl overflow-hidden flex-shrink-0 bg-[#f3f4f5]">
-                      <img 
+                    <div className="w-20 h-20 rounded-2xl overflow-hidden flex-shrink-0 bg-[#f3f4f5]">
+                      <Image 
                         src={item.imageUrl} 
                         alt={item.name}
+                        width={80}
+                        height={80}
                         className="w-full h-full object-cover"
                       />
                     </div>
@@ -159,31 +169,28 @@ export default function CartPageClient() {
                     <div className="flex items-center justify-between mt-auto">
                       {/* Quantity Selector */}
                       <div 
-                        className="flex items-center h-8 bg-[#f3f4f5] rounded-full p-0.5"
+                        className="w-[88px] h-9 rounded-xl flex items-center justify-between px-2 shadow-[0px_8px_20px_rgba(0,0,0,0.15)]"
+                        style={{ background: "linear-gradient(135deg, #000000 0%, #131b2e 100%)" }}
                       >
                         <button 
                           onClick={() => updateQuantity(item.cartItemId, item.quantity - 1)}
-                          className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-white transition-all active:scale-95"
+                          className="w-7 h-7 flex items-center justify-center text-white text-[1.25rem] transition-transform active:scale-90"
                         >
-                          <span className="material-symbols-outlined text-[1rem] text-black">
-                            {item.quantity === 1 ? 'delete' : 'remove'}
-                          </span>
+                          −
                         </button>
-                        <span className="w-8 text-center font-bold text-sm text-black">
+                        <span className="font-bold text-[0.875rem] text-white">
                           {item.quantity}
                         </span>
                         <button 
                           onClick={() => updateQuantity(item.cartItemId, item.quantity + 1)}
-                          className="w-7 h-7 flex items-center justify-center rounded-full bg-black text-white active:scale-95"
+                          className="w-7 h-7 flex items-center justify-center text-white text-[1.25rem] transition-transform active:scale-90"
                         >
-                          <span className="material-symbols-outlined text-[1rem] text-white">
-                            add
-                          </span>
+                          +
                         </button>
                       </div>
 
                       {/* Add/Edit Note Action */}
-                      {(!activeNoteItemId || activeNoteItemId !== item.cartItemId) && (
+                      {/* {(!activeNoteItemId || activeNoteItemId !== item.cartItemId) && (
                         <button 
                           onClick={() => handleUpdateNote(item.cartItemId, item.note || "")}
                           className="flex items-center gap-1.5 text-[0.75rem] font-bold text-[#76777d] hover:text-black transition-colors px-2 py-1"
@@ -193,11 +200,11 @@ export default function CartPageClient() {
                           </span>
                           {item.note ? 'Edit Note' : 'Add Note'}
                         </button>
-                      )}
+                      )} */}
                     </div>
 
                     {/* Note Input (Inline) */}
-                    {activeNoteItemId === item.cartItemId && (
+                    {/* {activeNoteItemId === item.cartItemId && (
                       <div className="mt-4 animate-in slide-in-from-top-2 duration-300">
                         <textarea
                           autoFocus
@@ -222,17 +229,20 @@ export default function CartPageClient() {
                           </button>
                         </div>
                       </div>
-                    )}
+                    )} */}
                   </div>
                 </div>
               </motion.div>
             ))}
           </AnimatePresence>
+        </div>
 
+        {/* Action Buttons & Sections */}
+        <div className="px-5 py-8 space-y-8">
           {/* Add More Items Section */}
           <button 
             onClick={handleBack}
-            className="w-full h-16 border-2 border-dashed border-[#e1e2e3] rounded-2xl flex items-center justify-center gap-2 text-[#76777d] font-bold text-[0.875rem] hover:bg-white hover:border-black/10 transition-all active:scale-[0.99]"
+            className="w-full h-16 border-2 border-dashed border-[#e1e2e3] bg-white  flex items-center justify-center gap-2 text-[#76777d] font-bold text-[0.875rem] hover:border-black/10 transition-all active:scale-[0.99]"
           >
             <span className="material-symbols-outlined text-[1.25rem]">
               add_circle
@@ -294,7 +304,7 @@ export default function CartPageClient() {
         <div className="w-full max-w-[416px] md:max-w-[608px] lg:max-w-[688px] xl:max-w-[768px]">
           <button 
             disabled={items.length === 0}
-            onClick={() => {/* Checkout logic */}}
+            onClick={() => router.push('/customer/checkout')}
             className="w-full h-14 bg-black disabled:bg-[#f3f4f5] disabled:text-[#76777d] text-white rounded-2xl font-[family-name:var(--font-manrope)] font-bold text-[1.0625rem] flex items-center justify-between px-6 shadow-[0px_12px_32px_rgba(19,27,46,0.25)] active:scale-[0.98] transition-all"
             style={{
               background: items.length > 0 ? "linear-gradient(135deg, #000000 0%, #131b2e 100%)" : ""
