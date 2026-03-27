@@ -47,10 +47,10 @@ function Navbar() {
         </li>
       </ul>
       <div className="nav-cta">
-        <Link href="/auth/login" className="btn-nav-ghost">
+        <Link href="/owner/login" className="btn-nav-ghost">
           Sign in
         </Link>
-        <Link href="/auth/signup" className="btn-nav-primary">
+        <Link href="/owner/signup" className="btn-nav-primary">
           Get started free →
         </Link>
       </div>
