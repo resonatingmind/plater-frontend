@@ -65,7 +65,7 @@ export default function CartPageClient() {
         </p>
         <button 
           onClick={handleBack}
-          className="bg-black text-white px-8 py-4 rounded-2xl font-bold font-[family-name:var(--font-manrope)] hover:opacity-90 transition-opacity"
+          className="bg-black text-white px-8 py-4 rounded-md font-bold font-[family-name:var(--font-manrope)] hover:opacity-90 transition-opacity"
         >
           Browse Menu
         </button>
@@ -128,7 +128,7 @@ export default function CartPageClient() {
               >
                 <div className="flex gap-4 p-5">
                   {item.imageUrl && (
-                    <div className="w-20 h-20 rounded-2xl overflow-hidden flex-shrink-0 bg-[#f3f4f5]">
+                    <div className="w-20 h-20 rounded-md overflow-hidden flex-shrink-0 bg-[#f3f4f5]">
                       <Image 
                         src={item.imageUrl} 
                         alt={item.name}
@@ -305,7 +305,7 @@ export default function CartPageClient() {
           <button 
             disabled={items.length === 0}
             onClick={() => router.push('/customer/checkout')}
-            className="w-full h-14 bg-black disabled:bg-[#f3f4f5] disabled:text-[#76777d] text-white rounded-2xl font-[family-name:var(--font-manrope)] font-bold text-[1.0625rem] flex items-center justify-between px-6 shadow-[0px_12px_32px_rgba(19,27,46,0.25)] active:scale-[0.98] transition-all"
+            className="w-full h-14 bg-black disabled:bg-[#f3f4f5] disabled:text-[#76777d] text-white rounded-md font-[family-name:var(--font-manrope)] font-bold text-[1.0625rem] flex items-center justify-between px-6 shadow-[0px_12px_32px_rgba(19,27,46,0.25)] active:scale-[0.98] transition-all"
             style={{
               background: items.length > 0 ? "linear-gradient(135deg, #000000 0%, #131b2e 100%)" : ""
             }}

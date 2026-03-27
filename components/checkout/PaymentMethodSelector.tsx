@@ -27,7 +27,7 @@ export const PaymentMethodSelector: React.FC<PaymentMethodSelectorProps> = ({
         {/* UPI Option */}
         <button
           onClick={() => onSelect("upi")}
-          className={`w-full flex items-center gap-4 p-4 rounded-2xl border-2 transition-all text-left ${
+          className={`w-full flex items-center gap-4 p-4 rounded-md border-2 transition-all text-left ${
             selected === "upi" 
               ? "border-black bg-black/[0.02]" 
               : "border-[#f3f4f5] bg-white"
@@ -53,7 +53,7 @@ export const PaymentMethodSelector: React.FC<PaymentMethodSelectorProps> = ({
         {/* Counter Option */}
         <button
           onClick={() => onSelect("counter")}
-          className={`w-full flex items-center gap-4 p-4 rounded-2xl border-2 transition-all text-left ${
+          className={`w-full flex items-center gap-4 p-4 rounded-md border-2 transition-all text-left ${
             selected === "counter" 
               ? "border-black bg-black/[0.02]" 
               : "border-[#f3f4f5] bg-white"

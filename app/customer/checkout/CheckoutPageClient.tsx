@@ -37,27 +37,31 @@ export default function CheckoutPageClient() {
     setIsProcessing(true);
     setError(null);
     
+    // Capture details before clearing cart
+    const tableNum = tableName || "Table";
+    const itemCount = items.reduce((acc, item) => acc + item.quantity, 0);
+    const method = paymentMethod === "upi" ? "ONLINE" : "COUNTER";
+    const orderId = `#PLT-${Math.floor(100000 + Math.random() * 900000)}`;
+
     try {
-      // Simulate API call
+      // Simulate API call or Payment gateway interaction
+      // In a real app, this would create an order in the database and/or trigger a payment gateway
       await new Promise(resolve => setTimeout(resolve, 2000));
       
-      if (paymentMethod === "upi") {
-        // In a real app, this would trigger the UPI gateway
-        console.log("Triggering UPI Payment Gateway...");
-        alert("Redirecting to payment gateway...");
-      } else {
-        // Direct order creation
-        console.log("Creating order for counter payment...");
-        alert("Order placed successfully! Please pay at the counter.");
-      }
+      // Clear cart after moving to success screen
+      clearCart();
       
-      // Post-order logic (clear cart, redirect, etc.)
-      // clearCart();
-      // router.push(`/customer/order-success`);
+      // Redirect to the order success page with details
+      const params = new URLSearchParams({
+        id: orderId,
+        table: tableNum,
+        count: itemCount.toString(),
+        method: method
+      });
       
+      router.push(`/customer/order/success?${params.toString()}`);
     } catch (err) {
       setError("Failed to process order. Please try again.");
-    } finally {
       setIsProcessing(false);
     }
   };
@@ -152,7 +156,7 @@ export default function CheckoutPageClient() {
           <button
             disabled={isProcessing || items.length === 0}
             onClick={handlePlaceOrder}
-            className="w-full h-14 bg-black text-white rounded-2xl font-[family-name:var(--font-manrope)] font-bold text-[1.0625rem] flex items-center justify-center gap-3 shadow-[0px_12px_32px_rgba(0,0,0,0.15)] active:scale-[0.98] transition-all disabled:bg-[#f3f4f5] disabled:text-[#a1a1a1] disabled:shadow-none cursor-pointer"
+            className="w-full h-14 bg-black text-white rounded-md font-[family-name:var(--font-manrope)] font-bold text-[1.0625rem] flex items-center justify-center gap-3 shadow-[0px_12px_32px_rgba(0,0,0,0.15)] active:scale-[0.98] transition-all disabled:bg-[#f3f4f5] disabled:text-[#a1a1a1] disabled:shadow-none cursor-pointer"
             style={{
               background: !isProcessing ? "linear-gradient(135deg, #000000 0%, #131b2e 100%)" : ""
             }}
