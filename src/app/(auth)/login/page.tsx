@@ -17,8 +17,11 @@ export default function OwnerLoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [focusedField, setFocusedField] = useState<string | null>(null);
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
+  const [isLoading, setIsLoading] = useState(false);
+  const [apiError, setApiError] = useState<string | null>(null);
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
+    setApiError(null);
     const result = loginSchema.safeParse({ email, password });
     if (!result.success) {
       const fieldErrors = result.error.flatten().fieldErrors;
@@ -29,7 +32,45 @@ export default function OwnerLoginPage() {
       return;
     }
     setErrors({});
-    console.log("Login successful, authenticating...");
+    setIsLoading(true);
+
+    try {
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const contentType = response.headers.get("content-type");
+      let data;
+      if (contentType && contentType.includes("application/json")) {
+        data = await response.json();
+      } else {
+        throw new Error("Invalid server response");
+      }
+
+      if (!response.ok) {
+        if (response.status === 403 && data.message === "Unverified email") {
+          window.location.href = `/verify-email?email=${encodeURIComponent(email)}`;
+          return;
+        }
+        throw new Error(data.message || "Login failed");
+      }
+
+      // Store auth state
+      localStorage.setItem("plater_token", data.token);
+      localStorage.setItem("plater_user", JSON.stringify(data.user));
+      if (data.restaurant) {
+        localStorage.setItem("plater_restaurant", JSON.stringify(data.restaurant));
+      }
+
+      // Redirect to dashboard
+      window.location.href = "/analytics";
+    } catch (err: any) {
+      setApiError(err.message || "Something went wrong. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -93,6 +134,14 @@ export default function OwnerLoginPage() {
           {/* Identity Bento Card */}
           <div className="bg-[#f3f4f5] p-1 rounded-3xl">
             <div className="bg-white px-5 py-5 rounded-[calc(1.5rem_-_4px)] shadow-[0px_4px_16px_rgba(25,28,29,0.04)] flex flex-col gap-5">
+              
+              {apiError && (
+                <div className="bg-red-50 border border-red-100 text-[#ba1a1a] text-[0.8rem] font-medium p-4 rounded-xl flex items-center gap-3">
+                  <span className="material-symbols-outlined text-[1.125rem]">error</span>
+                  {apiError}
+                </div>
+              )}
+
               {/* Email Field */}
               <div className="flex flex-col gap-2">
                 <div className="flex items-center gap-2.5">
@@ -202,13 +251,20 @@ export default function OwnerLoginPage() {
           <div className="flex flex-col gap-4">
             <button
               onClick={handleLogin}
-              className="cta-btn w-full text-white font-[family-name:var(--font-manrope)] font-bold text-[1.0625rem] py-[1.125rem] rounded-2xl border-none cursor-pointer shadow-[0px_12px_32px_rgba(19,27,46,0.18)] flex items-center justify-center gap-2"
+              disabled={isLoading}
+              className="cta-btn w-full text-white font-[family-name:var(--font-manrope)] font-bold text-[1.0625rem] py-[1.125rem] rounded-2xl border-none cursor-pointer shadow-[0px_12px_32px_rgba(19,27,46,0.18)] flex items-center justify-center gap-2 disabled:opacity-70"
               style={{ background: "linear-gradient(135deg, #000000 0%, #131b2e 100%)" }}
             >
-              Log In
-              <span className="material-symbols-outlined text-[1.125rem]">
-                arrow_forward
-              </span>
+              {isLoading ? (
+                <div className="w-5 h-5 border-2 border-white/20 border-t-white rounded-full animate-spin"></div>
+              ) : (
+                <>
+                  Log In
+                  <span className="material-symbols-outlined text-[1.125rem]">
+                    arrow_forward
+                  </span>
+                </>
+              )}
             </button>
 
             <div className="flex flex-col gap-4">

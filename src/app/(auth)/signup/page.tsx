@@ -3,16 +3,14 @@
 import React, { useState } from "react";
 import { z } from "zod";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 const signupSchema = z.object({
   restaurantName: z.string().min(1, "Restaurant name is required"),
-  ownerName: z.string().min(1, "Owner name is required"),
-  identifier: z.string().min(1, "Phone or email is required").refine((val) => {
-    // Basic email or phone validation
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    const phoneRegex = /^\+?[0-9\s-]{10,15}$/;
-    return emailRegex.test(val) || phoneRegex.test(val);
-  }, "Enter a valid email or phone number"),
+  firstName: z.string().min(1, "First name is required"),
+  lastName: z.string().min(1, "Last name is required"),
+  email: z.string().email("Enter a valid email address"),
+  phone: z.string().min(10, "Phone number must be at least 10 digits"),
   password: z.string().min(6, "Password must be at least 6 characters"),
   confirmPassword: z.string().min(1, "Confirm password is required"),
 }).refine((data) => data.password === data.confirmPassword, {
@@ -23,10 +21,13 @@ const signupSchema = z.object({
 const brandName = "Plater";
 
 export default function OwnerSignupPage() {
+  const router = useRouter();
   const [formData, setFormData] = useState({
     restaurantName: "",
-    ownerName: "",
-    identifier: "",
+    firstName: "",
+    lastName: "",
+    email: "",
+    phone: "",
     password: "",
     confirmPassword: "",
   });
@@ -34,13 +35,16 @@ export default function OwnerSignupPage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [focusedField, setFocusedField] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isLoading, setIsLoading] = useState(false);
+  const [apiError, setApiError] = useState<string | null>(null);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { id, value } = e.target;
     setFormData((prev) => ({ ...prev, [id]: value }));
   };
 
-  const handleCreateAccount = () => {
+  const handleCreateAccount = async () => {
+    setApiError(null);
     const result = signupSchema.safeParse(formData);
     if (!result.success) {
       const fieldErrors = result.error.flatten().fieldErrors;
@@ -52,7 +56,43 @@ export default function OwnerSignupPage() {
       return;
     }
     setErrors({});
-    console.log("Signup successful, creating account...");
+    setIsLoading(true);
+
+    try {
+      const response = await fetch("/api/auth/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          restaurantName: formData.restaurantName,
+          firstName: formData.firstName,
+          lastName: formData.lastName,
+          email: formData.email,
+          phone: formData.phone,
+          password: formData.password,
+        }),
+      });
+
+      const contentType = response.headers.get("content-type");
+      let data;
+      if (contentType && contentType.includes("application/json")) {
+        data = await response.json();
+      } else {
+        const text = await response.text();
+        console.error("Non-JSON response received:", text);
+        throw new Error("Server error (Invalid response format). Please check if the backend is running.");
+      }
+      
+      if (!response.ok) {
+        throw new Error(data.message || "Signup failed");
+      }
+
+      console.log("Signup successful", data);
+      router.push(`/verify-email?email=${encodeURIComponent(formData.email)}`);
+    } catch (err: any) {
+      setApiError(err.message || "Something went wrong. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -62,11 +102,17 @@ export default function OwnerSignupPage() {
           from { opacity: 0; transform: translateY(16px); }
           to   { opacity: 1; transform: translateY(0); }
         }
+        @keyframes shake {
+          0%, 100% { transform: translateX(0); }
+          25% { transform: translateX(-4px); }
+          75% { transform: translateX(4px); }
+        }
         .fade-up-0 { animation: fadeUp 0.55s ease both; }
         .fade-up-1 { animation: fadeUp 0.55s 0.1s ease both; }
         .fade-up-2 { animation: fadeUp 0.55s 0.2s ease both; }
         .fade-up-3 { animation: fadeUp 0.55s 0.3s ease both; }
         .fade-up-4 { animation: fadeUp 0.55s 0.4s ease both; }
+        .animate-shake { animation: shake 0.4s ease-in-out; }
         .cta-btn { transition: opacity 0.2s, transform 0.15s; }
         .cta-btn:active { transform: scale(0.98); }
         .cta-btn:hover { opacity: 0.92; }
@@ -90,7 +136,7 @@ export default function OwnerSignupPage() {
       </div>
 
       {/* Main Content */}
-      <main className="relative z-10 w-full max-w-[448px] flex flex-col items-center justify-center min-h-dvh py-8 px-6 gap-8">
+      <main className="relative z-10 w-full max-w-[448px] md:max-w-[680px] flex flex-col items-center justify-center min-h-dvh py-8 px-6 gap-8">
         {/* Header */}
         <header className="fade-up-0 w-full text-center flex flex-col items-center gap-5">
           <div className="inline-flex items-center justify-center bg-white rounded-full shadow-[0px_12px_32px_rgba(25,28,29,0.06)]">
@@ -109,10 +155,10 @@ export default function OwnerSignupPage() {
         {/* Form Section */}
         <div className="fade-up-2 w-full flex flex-col gap-6">
           <div className="bg-[#f3f4f5] p-1 rounded-3xl">
-            <div className="bg-white px-5 py-5 rounded-[calc(1.5rem_-_4px)] shadow-[0px_4px_16px_rgba(25,28,29,0.04)] flex flex-col gap-5">
+            <div className="bg-white px-5 py-6 rounded-[calc(1.5rem_-_4px)] shadow-[0px_4px_16px_rgba(25,28,29,0.04)] grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
               
               {/* Restaurant Name */}
-              <div className="flex flex-col gap-2">
+              <div className="md:col-span-2 flex flex-col gap-2">
                 <div className="flex items-center gap-2.5">
                   <span className="material-symbols-outlined text-[1.125rem]" style={{ color: errors.restaurantName ? "#ba1a1a" : "#7c839b" }}>
                     storefront
@@ -135,52 +181,101 @@ export default function OwnerSignupPage() {
                 {errors.restaurantName && <span className="text-[#ba1a1a] text-[0.7rem] font-medium ml-1">{errors.restaurantName}</span>}
               </div>
 
-              {/* Owner Name */}
+              {/* First Name */}
               <div className="flex flex-col gap-2">
                 <div className="flex items-center gap-2.5">
-                  <span className="material-symbols-outlined text-[1.125rem]" style={{ color: errors.ownerName ? "#ba1a1a" : "#7c839b" }}>
+                  <span className="material-symbols-outlined text-[1.125rem]" style={{ color: errors.firstName ? "#ba1a1a" : "#7c839b" }}>
                     person
                   </span>
-                  <label htmlFor="ownerName" className="font-[family-name:var(--font-inter)] text-[0.65rem] font-bold tracking-[0.1em] uppercase" style={{ color: errors.ownerName ? "#ba1a1a" : "#7c839b" }}>
-                    Owner Name
+                  <label htmlFor="firstName" className="font-[family-name:var(--font-inter)] text-[0.65rem] font-bold tracking-[0.1em] uppercase" style={{ color: errors.firstName ? "#ba1a1a" : "#7c839b" }}>
+                    First Name
                   </label>
                 </div>
                 <input
-                  id="ownerName"
+                  id="firstName"
                   type="text"
-                  value={formData.ownerName}
+                  value={formData.firstName}
                   onChange={handleChange}
-                  onFocus={() => setFocusedField("ownerName")}
+                  onFocus={() => setFocusedField("firstName")}
                   onBlur={() => setFocusedField(null)}
-                  placeholder="Enter your full name"
+                  placeholder="John"
                   className="w-full bg-[#f3f4f5] rounded-xl px-4 py-3 text-[0.9375rem] text-[#191c1d] outline-none transition-[border-color] duration-200"
-                  style={{ border: errors.ownerName ? "2px solid #ba1a1a" : focusedField === "ownerName" ? "2px solid #131b2e" : "2px solid transparent" }}
+                  style={{ border: errors.firstName ? "2px solid #ba1a1a" : focusedField === "firstName" ? "2px solid #131b2e" : "2px solid transparent" }}
                 />
-                {errors.ownerName && <span className="text-[#ba1a1a] text-[0.7rem] font-medium ml-1">{errors.ownerName}</span>}
+                {errors.firstName && <span className="text-[#ba1a1a] text-[0.7rem] font-medium ml-1">{errors.firstName}</span>}
               </div>
 
-              {/* Identifier (Phone or Email) */}
+              {/* Last Name */}
               <div className="flex flex-col gap-2">
                 <div className="flex items-center gap-2.5">
-                  <span className="material-symbols-outlined text-[1.125rem]" style={{ color: errors.identifier ? "#ba1a1a" : "#7c839b" }}>
-                    contact_mail
+                  <span className="material-symbols-outlined text-[1.125rem]" style={{ color: errors.lastName ? "#ba1a1a" : "#7c839b" }}>
+                    person
                   </span>
-                  <label htmlFor="identifier" className="font-[family-name:var(--font-inter)] text-[0.65rem] font-bold tracking-[0.1em] uppercase" style={{ color: errors.identifier ? "#ba1a1a" : "#7c839b" }}>
-                    Phone or Email
+                  <label htmlFor="lastName" className="font-[family-name:var(--font-inter)] text-[0.65rem] font-bold tracking-[0.1em] uppercase" style={{ color: errors.lastName ? "#ba1a1a" : "#7c839b" }}>
+                    Last Name
                   </label>
                 </div>
                 <input
-                  id="identifier"
+                  id="lastName"
                   type="text"
-                  value={formData.identifier}
+                  value={formData.lastName}
                   onChange={handleChange}
-                  onFocus={() => setFocusedField("identifier")}
+                  onFocus={() => setFocusedField("lastName")}
                   onBlur={() => setFocusedField(null)}
-                  placeholder="name@email.com or +91..."
+                  placeholder="Doe"
                   className="w-full bg-[#f3f4f5] rounded-xl px-4 py-3 text-[0.9375rem] text-[#191c1d] outline-none transition-[border-color] duration-200"
-                  style={{ border: errors.identifier ? "2px solid #ba1a1a" : focusedField === "identifier" ? "2px solid #131b2e" : "2px solid transparent" }}
+                  style={{ border: errors.lastName ? "2px solid #ba1a1a" : focusedField === "lastName" ? "2px solid #131b2e" : "2px solid transparent" }}
                 />
-                {errors.identifier && <span className="text-[#ba1a1a] text-[0.7rem] font-medium ml-1">{errors.identifier}</span>}
+                {errors.lastName && <span className="text-[#ba1a1a] text-[0.7rem] font-medium ml-1">{errors.lastName}</span>}
+              </div>
+
+              {/* Email */}
+              <div className="flex flex-col gap-2">
+                <div className="flex items-center gap-2.5">
+                  <span className="material-symbols-outlined text-[1.125rem]" style={{ color: errors.email ? "#ba1a1a" : "#7c839b" }}>
+                    mail
+                  </span>
+                  <label htmlFor="email" className="font-[family-name:var(--font-inter)] text-[0.65rem] font-bold tracking-[0.1em] uppercase" style={{ color: errors.email ? "#ba1a1a" : "#7c839b" }}>
+                    Email Address
+                  </label>
+                </div>
+                <input
+                  id="email"
+                  type="email"
+                  value={formData.email}
+                  onChange={handleChange}
+                  onFocus={() => setFocusedField("email")}
+                  onBlur={() => setFocusedField(null)}
+                  placeholder="john@example.com"
+                  className="w-full bg-[#f3f4f5] rounded-xl px-4 py-3 text-[0.9375rem] text-[#191c1d] outline-none transition-[border-color] duration-200"
+                  style={{ border: errors.email ? "2px solid #ba1a1a" : focusedField === "email" ? "2px solid #131b2e" : "2px solid transparent" }}
+                />
+                {errors.email && <span className="text-[#ba1a1a] text-[0.7rem] font-medium ml-1">{errors.email}</span>}
+              </div>
+
+              {/* Phone */}
+              <div className="flex flex-col gap-2">
+                <div className="flex items-center gap-2.5">
+                  <span className="material-symbols-outlined text-[1.125rem]" style={{ color: errors.phone ? "#ba1a1a" : "#7c839b" }}>
+                    call
+                  </span>
+                  <label htmlFor="phone" className="font-[family-name:var(--font-inter)] text-[0.65rem] font-bold tracking-[0.1em] uppercase" style={{ color: errors.phone ? "#ba1a1a" : "#7c839b" }}>
+                    Phone Number
+                  </label>
+                </div>
+                <input
+                  id="phone"
+                  type="tel"
+                  value={formData.phone}
+                  onChange={handleChange}
+                  onFocus={() => setFocusedField("phone")}
+                  onBlur={() => setFocusedField(null)}
+                  placeholder="+91 98765 43210"
+                  className="w-full bg-[#f3f4f5] rounded-xl px-4 py-3 text-[0.9375rem] text-[#191c1d] outline-none transition-[border-color] duration-200"
+                  style={{ border: errors.phone ? "2px solid #ba1a1a" : focusedField === "phone" ? "2px solid #131b2e" : "2px solid transparent" }}
+                />
+                <span className="text-[#7c839b] text-[0.7rem] font-medium ml-1">We’ll use this for order notifications</span>
+                {errors.phone && <span className="text-[#ba1a1a] text-[0.7rem] font-medium ml-1">{errors.phone}</span>}
               </div>
 
               {/* Password */}
@@ -246,15 +341,31 @@ export default function OwnerSignupPage() {
 
           {/* Primary CTA */}
           <div className="flex flex-col gap-4">
+            {apiError && (
+              <div className="bg-[#fff2f2] border border-[#ffcfcf] rounded-xl p-3 flex items-start gap-2 animate-shake">
+                <span className="material-symbols-outlined text-[#ba1a1a] text-[1.125rem] mt-0.5">error</span>
+                <span className="text-[#ba1a1a] text-[0.8rem] font-medium leading-tight">{apiError}</span>
+              </div>
+            )}
             <button
               onClick={handleCreateAccount}
-              className="cta-btn w-full text-white font-[family-name:var(--font-manrope)] font-bold text-[1.0625rem] py-[1.125rem] rounded-2xl border-none cursor-pointer shadow-[0px_12px_32px_rgba(19,27,46,0.18)] flex items-center justify-center gap-2"
+              disabled={isLoading}
+              className={`cta-btn w-full text-white font-[family-name:var(--font-manrope)] font-bold text-[1.0625rem] py-[1.125rem] rounded-2xl border-none cursor-pointer shadow-[0px_12px_32px_rgba(19,27,46,0.18)] flex items-center justify-center gap-2 ${isLoading ? 'opacity-70 cursor-not-allowed' : ''}`}
               style={{ background: "linear-gradient(135deg, #000000 0%, #131b2e 100%)" }}
             >
-              Create Account
-              <span className="material-symbols-outlined text-[1.125rem]">
-                arrow_forward
-              </span>
+              {isLoading ? (
+                <>
+                  <span className="animate-spin w-5 h-5 border-2 border-white/30 border-t-white rounded-full"></span>
+                  Processing...
+                </>
+              ) : (
+                <>
+                  Create Account
+                  <span className="material-symbols-outlined text-[1.125rem]">
+                    arrow_forward
+                  </span>
+                </>
+              )}
             </button>
 
             <div className="flex flex-col gap-4">

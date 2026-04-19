@@ -5,28 +5,52 @@ import { z } from "zod";
 import Link from "next/link";
 
 const forgotPasswordSchema = z.object({
-  identifier: z.string().min(1, "Phone or email is required").refine((val) => {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    const phoneRegex = /^\+?[0-9\s-]{10,15}$/;
-    return emailRegex.test(val) || phoneRegex.test(val);
-  }, "Enter a valid email or phone number"),
+  email: z.string().min(1, "Email is required").email("Invalid email format"),
 });
 
 export default function ForgotPasswordPage() {
-  const [identifier, setIdentifier] = useState("");
+  const [email, setEmail] = useState("");
   const [focusedField, setFocusedField] = useState<string | null>(null);
-  const [errors, setErrors] = useState<{ identifier?: string }>({});
+  const [errors, setErrors] = useState<{ email?: string }>({});
   const [isSent, setIsSent] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [apiError, setApiError] = useState<string | null>(null);
 
-  const handleResetRequest = () => {
-    const result = forgotPasswordSchema.safeParse({ identifier });
+  const handleResetRequest = async () => {
+    setApiError(null);
+    const result = forgotPasswordSchema.safeParse({ email });
     if (!result.success) {
-      setErrors({ identifier: result.error.flatten().fieldErrors.identifier?.[0] });
+      setErrors({ email: result.error.flatten().fieldErrors.email?.[0] });
       return;
     }
     setErrors({});
-    console.log("Reset link requested for:", identifier);
-    setIsSent(true);
+    setIsLoading(true);
+
+    try {
+      const response = await fetch("/api/auth/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+
+      const contentType = response.headers.get("content-type");
+      let data;
+      if (contentType && contentType.includes("application/json")) {
+        data = await response.json();
+      } else {
+        throw new Error("Invalid server response");
+      }
+
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to send reset link");
+      }
+
+      setIsSent(true);
+    } catch (err: any) {
+      setApiError(err.message || "Something went wrong. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -71,14 +95,14 @@ export default function ForgotPasswordPage() {
 
           <div className="flex flex-col items-center gap-2">
             <h1 className="font-[family-name:var(--font-manrope)] font-extrabold text-[2.25rem] tracking-[-0.03em] text-[#000000] leading-[1.1] m-0">
-              Reset Password
+              Forgot Password
             </h1>
           </div>
 
           <p className="font-[family-name:var(--font-manrope)] font-semibold text-[1rem] text-[#45464d] max-w-[320px] leading-[1.5] m-0">
             {isSent 
               ? "Check your inbox! We've sent details to reset your access."
-              : "Enter your email or phone to receive a link to reset your password."}
+              : "Enter your registered email to receive a link to reset your password."}
           </p>
         </header>
 
@@ -87,42 +111,50 @@ export default function ForgotPasswordPage() {
           <div className="fade-up-2 w-full flex flex-col gap-8">
             <div className="bg-[#f3f4f5] p-1 rounded-3xl">
               <div className="bg-white px-5 py-6 rounded-[calc(1.5rem_-_4px)] shadow-[0px_4px_16px_rgba(25,28,29,0.04)] flex flex-col gap-5">
+                
+                {apiError && (
+                  <div className="bg-red-50 border border-red-100 text-[#ba1a1a] text-sm font-medium p-4 rounded-xl flex items-center gap-3">
+                    <span className="material-symbols-outlined text-lg">error</span>
+                    {apiError}
+                  </div>
+                )}
+
                 <div className="flex flex-col gap-2">
                   <div className="flex items-center gap-2.5">
                     <span
                       className="material-symbols-outlined text-[1.125rem]"
-                      style={{ color: errors.identifier ? "#ba1a1a" : "#7c839b" }}
+                      style={{ color: errors.email ? "#ba1a1a" : "#7c839b" }}
                     >
-                      contact_mail
+                      mail
                     </span>
                     <label
-                      htmlFor="identifier"
+                      htmlFor="email"
                       className="font-[family-name:var(--font-inter)] text-[0.65rem] font-bold tracking-[0.1em] uppercase"
-                      style={{ color: errors.identifier ? "#ba1a1a" : "#7c839b" }}
+                      style={{ color: errors.email ? "#ba1a1a" : "#7c839b" }}
                     >
-                      Email or Phone
+                      Email Address
                     </label>
                   </div>
                   <input
-                    id="identifier"
-                    type="text"
-                    value={identifier}
-                    onChange={(e) => setIdentifier(e.target.value)}
-                    onFocus={() => setFocusedField("identifier")}
+                    id="email"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    onFocus={() => setFocusedField("email")}
                     onBlur={() => setFocusedField(null)}
-                    placeholder="name@email.com or +91..."
+                    placeholder="name@restaurant.com"
                     className="w-full bg-[#f3f4f5] rounded-xl px-4 py-3 text-[0.9375rem] text-[#191c1d] outline-none transition-[border-color] duration-200"
                     style={{
-                      border: errors.identifier
+                      border: errors.email
                         ? "2px solid #ba1a1a"
-                        : focusedField === "identifier"
+                        : focusedField === "email"
                         ? "2px solid #131b2e"
                         : "2px solid transparent",
                     }}
                   />
-                  {errors.identifier && (
+                  {errors.email && (
                     <span className="text-[#ba1a1a] text-[0.7rem] font-medium ml-1">
-                      {errors.identifier}
+                      {errors.email}
                     </span>
                   )}
                 </div>
@@ -132,13 +164,20 @@ export default function ForgotPasswordPage() {
             <div className="flex flex-col gap-5">
               <button
                 onClick={handleResetRequest}
-                className="cta-btn w-full text-white font-[family-name:var(--font-manrope)] font-bold text-[1.0625rem] py-[1.125rem] rounded-2xl border-none cursor-pointer shadow-[0px_12px_32px_rgba(19,27,46,0.18)] flex items-center justify-center gap-2"
+                disabled={isLoading}
+                className="cta-btn w-full text-white font-[family-name:var(--font-manrope)] font-bold text-[1.0625rem] py-[1.125rem] rounded-2xl border-none cursor-pointer shadow-[0px_12px_32px_rgba(19,27,46,0.18)] flex items-center justify-center gap-2 disabled:opacity-70"
                 style={{ background: "linear-gradient(135deg, #000000 0%, #131b2e 100%)" }}
               >
-                Send Reset Link
-                <span className="material-symbols-outlined text-[1.125rem]">
-                  send
-                </span>
+                {isLoading ? (
+                  <div className="w-5 h-5 border-2 border-white/20 border-t-white rounded-full animate-spin"></div>
+                ) : (
+                  <>
+                    Send Reset Link
+                    <span className="material-symbols-outlined text-[1.125rem]">
+                      send
+                    </span>
+                  </>
+                )}
               </button>
 
               <p className="text-center font-[family-name:var(--font-inter)] text-[0.85rem] text-[#45464d] m-0">
