@@ -7,6 +7,7 @@ import * as z from "zod"
 import apiClient from "@/services/apiClient"
 import toast from "react-hot-toast"
 import { Loader2, Upload, Download } from "lucide-react"
+import RestaurantQR from "@/components/shared/RestaurantQR"
 
 // Types & Schema
 const DAYS = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"] as const
@@ -48,7 +49,6 @@ export default function RestaurantSettingsPage() {
   const [loading, setLoading] = useState(true)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [uploadingLogo, setUploadingLogo] = useState(false)
-  const qrRef = useRef<HTMLImageElement>(null)
 
   const {
     register,
@@ -187,24 +187,6 @@ export default function RestaurantSettingsPage() {
     }
   }
 
-  const downloadQR = async () => {
-    const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=512x512&data=${encodeURIComponent(`https://plater.app/menu/${watchName || "restaurant"}`)}&format=png`
-    try {
-      const response = await fetch(qrUrl)
-      const blob = await response.blob()
-      const url = window.URL.createObjectURL(blob)
-      const link = document.createElement("a")
-      link.href = url
-      link.download = `${(watchName || "restaurant").replace(/\s+/g, "-").toLowerCase()}-qr-code.png`
-      document.body.appendChild(link)
-      link.click()
-      document.body.removeChild(link)
-      window.URL.revokeObjectURL(url)
-      toast.success("QR Code downloaded!")
-    } catch (error) {
-      toast.error("Failed to download QR Code")
-    }
-  }
 
   if (loading) {
     return (
@@ -214,7 +196,6 @@ export default function RestaurantSettingsPage() {
     )
   }
 
-  const qrDataUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(`https://plater.app/menu/${watchName || "restaurant"}`)}`
 
   return (
     <div className="mx-auto max-w-4xl p-6 pb-12">
@@ -260,27 +241,8 @@ export default function RestaurantSettingsPage() {
               </div>
 
               {/* QR Code Section */}
-              <div className="flex flex-col items-center gap-4 p-5 bg-[#f8f9fa] rounded-[2rem] border border-[#f1f3f5]">
-                <div className="w-28 h-28 bg-white p-2 rounded-xl shadow-sm border border-[#f1f3f5]">
-                  <img
-                    ref={qrRef}
-                    src={qrDataUrl}
-                    alt="QR Code"
-                    className="w-full h-full"
-                    crossOrigin="anonymous"
-                  />
-                </div>
-                <div className="text-center">
-                  <p className="text-[0.65rem] font-bold tracking-[0.05em] text-[#7c839b] uppercase mb-2">Your Store QR</p>
-                  <button
-                    type="button"
-                    onClick={downloadQR}
-                    className="flex items-center gap-2 px-4 py-2 bg-white border border-[#e5e7eb] rounded-xl text-[0.7rem] font-bold text-[#131b2e] hover:bg-[#f3f4f5] transition-all cursor-pointer"
-                  >
-                    <Download size={14} />
-                    Download
-                  </button>
-                </div>
+              <div className="flex-1">
+                <RestaurantQR />
               </div>
             </div>
 
