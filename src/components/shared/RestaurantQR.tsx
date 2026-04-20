@@ -108,52 +108,51 @@ export default function RestaurantQR() {
   const qrUrl = getQRUrl()
 
   return (
-    <div className="flex flex-col items-center bg-white p-8 rounded-3xl border border-[#e5e7eb] shadow-sm max-w-md mx-auto">
+    <div className="flex flex-col items-center justify-center h-full bg-[#f8f9fa] p-8 rounded-3xl border border-[#f1f3f5] transition-all">
       <div className="text-center mb-6">
-        <h3 className="font-[family-name:var(--font-manrope)] font-extrabold text-[1.25rem] text-[#131b2e] mb-1">
-          {data.name}
-        </h3>
-        <p className="text-[0.7rem] font-bold tracking-[0.05em] text-[#7c839b] uppercase">
-          Your Store QR Code
+        <p className="text-[0.65rem] font-bold tracking-[0.15em] text-[#7c839b] uppercase mb-2">
+          Restaurant Digital ID
         </p>
+        <h3 className="font-[family-name:var(--font-manrope)] font-extrabold text-[1.15rem] text-[#131b2e]">
+          Scan to View Menu
+        </h3>
       </div>
 
-      <div className="relative group">
-        <div className="p-4 bg-white rounded-2xl border-4 border-[#f3f4f5] shadow-lg transition-transform duration-300 group-hover:scale-[1.02]">
+      <div className="relative group mb-8">
+        <div className="absolute -inset-1 bg-gradient-to-r from-black to-[#131b2e] rounded-[2rem] opacity-5 blur transition duration-1000 group-hover:opacity-10"></div>
+        <div className="relative p-5 bg-white rounded-[1.75rem] border-4 border-white shadow-[0px_8px_24px_rgba(0,0,0,0.06)] transition-transform duration-500 group-hover:scale-[1.02]">
           <QRCodeSVG
             ref={qrRef}
             value={qrUrl}
-            size={200}
+            size={180}
             level="H"
-            includeMargin={true}
+            includeMargin={false}
+            className="rounded-lg"
           />
         </div>
       </div>
 
-      <div className="mt-6 flex flex-col items-center gap-4 w-full">
-        <div className="text-center">
-          <p className="text-[0.75rem] font-medium text-[#7c839b] break-all max-w-[250px]">
-            {qrUrl}
+      <div className="flex flex-col gap-4 w-full max-w-[280px]">
+        <div className="bg-white px-4 py-2.5 rounded-xl border border-[#f1f3f5] flex items-center justify-between gap-3 group/url transition-colors hover:border-black/10">
+          <p className="text-[0.7rem] font-medium text-[#7c839b] truncate">
+            {qrUrl.replace(/^https?:\/\//, "")}
           </p>
-        </div>
-
-        <div className="flex gap-3 w-full">
-          <button
-            onClick={downloadQR}
-            className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-black text-white rounded-2xl text-[0.85rem] font-bold hover:bg-[#131b2e] transition-all active:scale-[0.98]"
-          >
-            <Download size={18} />
-            Download PNG
-          </button>
-          
           <button
             onClick={handleCopyLink}
-            className="flex items-center justify-center w-12 h-12 bg-[#f3f4f5] text-[#131b2e] rounded-2xl hover:bg-[#e5e7eb] transition-all active:scale-[0.98]"
+            className="shrink-0 text-[#131b2e] hover:opacity-70 transition-opacity"
             title="Copy Link"
           >
-            {copied ? <Check size={20} className="text-green-600" /> : <Copy size={20} />}
+            {copied ? <Check size={14} className="text-green-600" /> : <Copy size={14} />}
           </button>
         </div>
+
+        <button
+          onClick={downloadQR}
+          className="flex items-center justify-center gap-2.5 px-6 py-3.5 bg-black text-white rounded-2xl text-[0.8rem] font-bold uppercase tracking-wider hover:bg-[#131b2e] transition-all active:scale-[0.98] shadow-lg shadow-black/5"
+        >
+          <Download size={16} />
+          Download QR
+        </button>
       </div>
     </div>
   )
