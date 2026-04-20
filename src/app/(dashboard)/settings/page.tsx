@@ -195,6 +195,20 @@ export default function RestaurantSettingsPage() {
 
       // Success Notification
       if (userSucceeded && restaurantSucceeded) {
+        // Update localStorage
+        const storedRestaurant = localStorage.getItem("plater_restaurant")
+        if (storedRestaurant) {
+          const restaurant = JSON.parse(storedRestaurant)
+          const { firstName, lastName, ownerEmail, ownerPhone, ...restaurantData } = data
+          localStorage.setItem("plater_restaurant", JSON.stringify({ ...restaurant, ...restaurantData }))
+        }
+
+        const storedUser = localStorage.getItem("plater_user")
+        if (storedUser) {
+          const user = JSON.parse(storedUser)
+          localStorage.setItem("plater_user", JSON.stringify({ ...user, firstName: data.firstName, lastName: data.lastName, phone: data.ownerPhone }))
+        }
+
         toast.success("All settings updated successfully!")
       } else if (userSucceeded || restaurantSucceeded) {
         toast.success("Settings partially updated")
@@ -208,10 +222,28 @@ export default function RestaurantSettingsPage() {
     }
   }
 
+  const handleRemoveLogo = async () => {
+    if (!watchLogoUrl) return
+    
+    if (!confirm("Are you sure you want to remove the logo?")) return
+
+    setUploadingLogo(true)
+    try {
+      await apiClient.delete("/upload/logo")
+      setValue("logoUrl", null, { shouldDirty: true, shouldValidate: true })
+      toast.success("Logo removed successfully")
+    } catch (error) {
+      toast.error("Failed to remove logo")
+    } finally {
+      setUploadingLogo(false)
+    }
+  }
+
   const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
 
+    console.log("[SettingsPage] File selected:", file.name, file.size)
     setUploadingLogo(true)
     const formData = new FormData()
     formData.append("logo", file)
@@ -220,10 +252,12 @@ export default function RestaurantSettingsPage() {
       const response = await apiClient.post("/upload/logo", formData, {
         headers: { "Content-Type": "multipart/form-data" }
       })
-      setValue("logoUrl", response.data.url)
+      console.log("[SettingsPage] Upload success. URL:", response.data.url)
+      setValue("logoUrl", response.data.url, { shouldDirty: true, shouldValidate: true })
       toast.success("Logo uploaded successfully")
-    } catch (error) {
-      toast.error("Failed to upload logo")
+    } catch (error: any) {
+      console.error("[SettingsPage] Logo upload failed:", error.response?.data || error)
+      toast.error(error.response?.data?.message || "Failed to upload logo")
     } finally {
       setUploadingLogo(false)
     }
@@ -375,13 +409,27 @@ export default function RestaurantSettingsPage() {
                         disabled={uploadingLogo}
                         className="hidden"
                       />
-                      <label 
-                        htmlFor="logo-upload"
-                        className="inline-flex items-center gap-2 px-5 py-2.5 bg-black text-white rounded-xl text-[0.75rem] font-bold uppercase tracking-wider hover:bg-[#131b2e] transition-all cursor-pointer active:scale-95 disabled:opacity-50"
-                      >
-                        <Upload size={14} />
-                        Update Logo
-                      </label>
+                      <div className="flex flex-row gap-3 w-full sm:w-auto">
+                        <label 
+                          htmlFor="logo-upload"
+                          className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-3 bg-black text-white rounded-2xl text-[0.7rem] font-bold uppercase tracking-wider hover:bg-[#131b2e] transition-all cursor-pointer active:scale-95 disabled:opacity-50"
+                        >
+                          <Upload size={14} />
+                          Update
+                        </label>
+
+                        {watchLogoUrl && (
+                          <button
+                            type="button"
+                            onClick={handleRemoveLogo}
+                            disabled={uploadingLogo}
+                            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-3 bg-white text-[#ba1a1a] border border-[#ba1a1a]/20 rounded-2xl text-[0.7rem] font-bold uppercase tracking-wider hover:bg-red-50 transition-all active:scale-95 disabled:opacity-50"
+                          >
+                            <span className="material-symbols-outlined text-[1rem]">delete</span>
+                            Remove
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -497,7 +545,7 @@ export default function RestaurantSettingsPage() {
           <div className="bg-white px-6 py-6 rounded-[calc(1.5rem_-_4px)] shadow-[0px_4px_16px_rgba(25,28,29,0.04)] flex flex-col gap-6">
             <h2 className="font-[family-name:var(--font-manrope)] font-extrabold text-[1.25rem] tracking-tight">Operating Hours</h2>
             <div className="grid gap-8">
-              <div className="grid gap-6 md:grid-cols-2">
+              <div className="grid gap-6 grid-cols-2">
                 <div className="flex flex-col gap-2">
                   <div className="flex items-center gap-2.5">
                     <span className="material-symbols-outlined text-[1.125rem] text-[#7c839b]">schedule</span>
