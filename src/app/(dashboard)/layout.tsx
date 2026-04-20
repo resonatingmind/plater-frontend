@@ -42,7 +42,7 @@ export default function OwnerLayout({ children }: { children: React.ReactNode })
             </span>
           </Link>
 
-          <nav className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-1.5">
             {sidebarItems.map((item) => {
               const isActive = pathname.startsWith(item.href);
               return (
@@ -62,7 +62,7 @@ export default function OwnerLayout({ children }: { children: React.ReactNode })
                 </Link>
               );
             })}
-          </nav>
+          </div>
         </div>
 
         <div className="mt-auto p-6 border-t border-[#f1f3f5]">
@@ -76,9 +76,9 @@ export default function OwnerLayout({ children }: { children: React.ReactNode })
         </div>
       </aside>
 
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
         {/* Top Header */}
-        <header className="sticky top-0 z-30 h-16 border-b border-[#f1f3f5] w-full flex items-center bg-white/80 backdrop-blur-md">
+        <header className="h-16 border-b border-[#f1f3f5] w-full flex items-center bg-white/80 backdrop-blur-md flex-shrink-0">
           <div className="px-6 md:px-10 flex items-center justify-between w-full">
             <div className="md:hidden">
               <Link href="/orders" className="flex items-center gap-2.5 no-underline">
@@ -86,11 +86,8 @@ export default function OwnerLayout({ children }: { children: React.ReactNode })
                 <span className="text-lg font-black font-[family-name:var(--font-manrope)] text-black">Plater</span>
               </Link>
             </div>
-            <div className="hidden md:block">
-              <h1 className="text-lg font-bold font-[family-name:var(--font-manrope)] text-black m-0">
-                {sidebarItems.find(i => pathname.startsWith(i.href))?.label || "Dashboard"}
-              </h1>
-            </div>
+            
+            <div className="flex-1"></div>
 
             <div className="flex items-center gap-4">
               <div className="flex flex-col items-end hidden sm:flex text-right">
@@ -110,9 +107,11 @@ export default function OwnerLayout({ children }: { children: React.ReactNode })
           </div>
         </header>
 
-        {/* Main Content */}
-        <main className="flex-1 p-6 md:p-10 w-full max-w-7xl mx-auto">
-          {children}
+        {/* Main Content Area */}
+        <main className="flex-1 overflow-y-auto p-6 md:p-10">
+          <div className="max-w-7xl mx-auto">
+            {children}
+          </div>
         </main>
 
         {/* Mobile Bottom Navigation */}
