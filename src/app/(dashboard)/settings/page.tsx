@@ -57,17 +57,31 @@ export default function RestaurantSettingsPage() {
     watch,
     reset,
     formState: { errors },
-  } = useForm({
-    resolver: zodResolver(formSchema),
+  } = useForm<FormValues>({
+    resolver: zodResolver(formSchema) as any,
     defaultValues: {
       name: "",
-      daysOpen: [] as string[],
+      logoUrl: null,
+      gstNumber: "",
+      addressLine1: "",
+      addressLine2: "",
+      city: "",
+      state: "",
+      pincode: "",
+      mapLink: "",
+      phone: "",
+      openingTime: "09:00",
+      closingTime: "22:00",
+      daysOpen: ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"],
       autoAcceptOrders: false,
       allowSpecialInstructions: true,
+      orderingMode: "TABLE",
       acceptCash: true,
       acceptUPI: false,
+      upiId: "",
       gstEnabled: false,
-      orderingMode: "TABLE",
+      gstPercentage: 5,
+      serviceCharge: 0,
       currency: "INR",
     }
   })
@@ -81,34 +95,40 @@ export default function RestaurantSettingsPage() {
   useEffect(() => {
     const fetchRestaurant = async () => {
       try {
+        console.log("[SettingsPage] Fetching restaurant settings...")
         const response = await apiClient.get("/restaurant/me")
         const data = response.data
-        reset({
-          name: data.name || "",
-          logoUrl: data.logoUrl || null,
-          gstNumber: data.gstNumber || null,
-          addressLine1: data.addressLine1 || "",
-          addressLine2: data.addressLine2 || "",
-          city: data.city || "",
-          state: data.state || "",
-          pincode: data.pincode || "",
-          mapLink: data.mapLink || "",
-          phone: data.phone || "",
-          openingTime: data.openingTime || "09:00",
-          closingTime: data.closingTime || "22:00",
-          daysOpen: data.daysOpen || [],
-          autoAcceptOrders: data.autoAcceptOrders,
-          allowSpecialInstructions: data.allowSpecialInstructions,
-          orderingMode: data.orderingMode,
-          acceptCash: data.acceptCash,
-          acceptUPI: data.acceptUPI,
-          upiId: data.upiId || "",
-          gstEnabled: data.gstEnabled,
-          gstPercentage: data.gstPercentage,
-          serviceCharge: data.serviceCharge,
-          currency: data.currency || "INR",
-        })
-      } catch (error) {
+        console.log("[SettingsPage] Received data:", data)
+        if (data) {
+          reset({
+            name: data.name || "",
+            logoUrl: data.logoUrl || null,
+            gstNumber: data.gstNumber || "",
+            addressLine1: data.addressLine1 || "",
+            addressLine2: data.addressLine2 || "",
+            city: data.city || "",
+            state: data.state || "",
+            pincode: data.pincode || "",
+            mapLink: data.mapLink || "",
+            phone: data.phone || "",
+            openingTime: data.openingTime || "09:00",
+            closingTime: data.closingTime || "22:00",
+            daysOpen: data.daysOpen || ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"],
+            autoAcceptOrders: !!data.autoAcceptOrders,
+            allowSpecialInstructions: !!data.allowSpecialInstructions,
+            orderingMode: data.orderingMode || "TABLE",
+            acceptCash: !!data.acceptCash,
+            acceptUPI: !!data.acceptUPI,
+            upiId: data.upiId || "",
+            gstEnabled: !!data.gstEnabled,
+            gstPercentage: data.gstPercentage ?? 5,
+            serviceCharge: data.serviceCharge ?? 0,
+            currency: data.currency || "INR",
+          })
+        }
+      } catch (error: any) {
+        console.error("[SettingsPage] Fetch error:", error)
+        console.error("[SettingsPage] Error Details:", error.response?.data || error.message)
         toast.error("Failed to load restaurant settings")
       } finally {
         setLoading(false)
@@ -118,16 +138,23 @@ export default function RestaurantSettingsPage() {
     fetchRestaurant()
   }, [reset])
 
-  const onSubmit = async (data: any) => {
-    setIsSubmitting(true)
-    try {
-      await apiClient.put("/restaurant", data)
-      toast.success("Settings updated successfully")
-    } catch (error) {
-      toast.error("Failed to update settings")
-    } finally {
-      setIsSubmitting(false)
+  const onSubmit = (data: FormValues) => {
+    const performUpdate = async () => {
+      setIsSubmitting(true)
+      try {
+        console.log("[SettingsPage] Updating with data:", JSON.stringify(data))
+        await apiClient.put("/restaurant", data)
+        toast.success("Settings updated successfully")
+      } catch (error: any) {
+        console.error("[SettingsPage] Update error:", error)
+        console.error("[SettingsPage] Error Details:", error.response?.data || error.message)
+        const message = error.response?.data?.message || "Failed to update settings"
+        toast.error(message)
+      } finally {
+        setIsSubmitting(false)
+      }
     }
+    performUpdate()
   }
 
   const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -196,7 +223,7 @@ export default function RestaurantSettingsPage() {
         <p className="font-[family-name:var(--font-manrope)] font-semibold text-[1rem] text-[#45464d] mt-1">Manage your restaurant profile and operations.</p>
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-10">
+      <form onSubmit={handleSubmit(onSubmit as any)} className="space-y-10">
         {/* Profile Section */}
         <div className="bg-[#f3f4f5] p-1 rounded-3xl">
           <div className="bg-white px-6 py-6 rounded-[calc(1.5rem_-_4px)] shadow-[0px_4px_16px_rgba(25,28,29,0.04)] flex flex-col gap-6">
