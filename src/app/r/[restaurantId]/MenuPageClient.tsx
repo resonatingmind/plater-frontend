@@ -36,6 +36,7 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
 
   const [searchQuery, setSearchQuery] = useState("");
   const [activeFilters, setActiveFilters] = useState<Set<string>>(new Set());
+  const [sortBy, setSortBy] = useState<"default" | "price" | "name">("default");
   const [activeCategoryId, setActiveCategoryId] = useState("");
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
 
@@ -94,6 +95,12 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
     if (newFilters.has(filter)) {
       newFilters.delete(filter);
     } else {
+      // Mutual exclusion for veg/non-veg
+      if (filter === "veg") {
+        newFilters.delete("nonveg");
+      } else if (filter === "nonveg") {
+        newFilters.delete("veg");
+      }
       newFilters.add(filter);
     }
     setActiveFilters(newFilters);
@@ -101,9 +108,8 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
 
   const filteredCategories = useMemo(() => {
     return categories
-      .map((category) => ({
-        ...category,
-        items: category.items.filter((item) => {
+      .map((category) => {
+        let items = category.items.filter((item) => {
           const matchesSearch =
             !searchQuery ||
             item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -114,15 +120,28 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
             item.foodType === "VEG" ||
             item.foodType === "VEGAN";
           const matchesNonVeg =
-            !activeFilters.has("nonveg") || item.foodType === "NON_VEG";
+            !activeFilters.has("nonveg") || item.foodType === "NON_VEG" || item.foodType === "EGG";
           const matchesBestseller =
             !activeFilters.has("bestseller") || item.isBestseller;
 
           return matchesSearch && matchesVeg && matchesNonVeg && matchesBestseller;
-        }),
-      }))
+        });
+
+        // Sorting logic within each category
+        if (sortBy === "price") {
+          items = [...items].sort((a, b) => {
+            const priceA = a.discountedPrice ?? a.price;
+            const priceB = b.discountedPrice ?? b.price;
+            return priceA - priceB;
+          });
+        } else if (sortBy === "name") {
+          items = [...items].sort((a, b) => a.name.localeCompare(b.name));
+        }
+
+        return { ...category, items };
+      })
       .filter((category) => category.items.length > 0);
-  }, [categories, searchQuery, activeFilters]);
+  }, [categories, searchQuery, activeFilters, sortBy]);
 
   const isScrollingRef = React.useRef(false);
 
@@ -298,6 +317,8 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
           setSearchQuery={setSearchQuery}
           activeFilters={activeFilters}
           toggleFilter={toggleFilter}
+          sortBy={sortBy}
+          setSortBy={setSortBy}
           resultsCount={
             searchQuery || activeFilters.size > 0 ? totalResultsCount : undefined
           }
