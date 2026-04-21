@@ -123,6 +123,9 @@ export default function AdvancedSettings({ register, errors, watch, setValue }: 
                   {...register("closingTime")} 
                   className="w-full bg-[#f3f4f5] rounded-xl px-4 py-3 text-[0.9375rem] text-[#191c1d] outline-none transition-[border-color] duration-200 font-[family-name:var(--font-inter)] box-border border-2 border-transparent focus:border-[#131b2e]" 
                 />
+                <p className="text-[0.65rem] text-[#7c839b] font-medium mt-1 italic">
+                  Shop will automatically switch to "Closed" status at this time.
+                </p>
                 {errors.closingTime && <span className="text-[#ba1a1a] text-[0.7rem] font-medium ml-1">{errors.closingTime.message}</span>}
               </div>
             </div>

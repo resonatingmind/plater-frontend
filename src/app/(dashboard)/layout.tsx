@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import AuthGuard from "@/components/auth/AuthGuard";
 import { ChevronLeft, ChevronRight, LogOut } from "lucide-react";
 import apiClient from "@/services/apiClient";
+import toast from "react-hot-toast";
 
 const sidebarItems = [
   { label: "Analytics", href: "/analytics", icon: "analytics" },
@@ -158,25 +159,69 @@ export default function OwnerLayout({ children }: { children: React.ReactNode })
               </div>
               
               <div className="flex-1"></div>
-
-              <div className="flex items-center gap-4">
-                <div className="flex flex-col items-end hidden sm:flex text-right">
-                  <span className="text-sm font-bold text-black leading-none mt-1.5">
-                    {restaurant?.name || "Partner"}
-                  </span>
-                  <span className="text-[0.5rem] font-semibold text-[#7c839b] uppercase tracking-wider">
-                    {user?.firstName} {user?.lastName}
-                  </span>
-                </div>
-                <Link href="/settings" className="relative group no-underline">
-                  <div className="w-10 h-10 rounded-full bg-black text-white flex items-center justify-center font-black text-xs border-2 border-white shadow-sm transition-all group-hover:scale-105 overflow-hidden">
-                    {restaurant?.logoUrl ? (
-                      <img src={restaurant.logoUrl} alt={restaurant.name} className="w-full h-full object-cover" />
-                    ) : (
-                      restaurant?.name?.[0]?.toUpperCase() || user?.firstName?.[0]?.toUpperCase() || 'U'
-                    )}
+              
+              <div className="flex items-center gap-6">
+                {/* Shop Status Toggle */}
+                <div className="flex items-center gap-3 bg-[#f8f9fa] px-4 py-1.5 rounded-2xl border border-[#f1f3f5] hover:border-black/10 transition-all">
+                  <div className="flex flex-col">
+                    <span className="text-[0.6rem] font-bold text-[#7c839b] uppercase tracking-widest leading-none mb-1">Shop Status</span>
+                    <span className={`text-[0.65rem] font-black uppercase ${restaurant?.isActive ? 'text-green-600' : 'text-red-500'}`}>
+                      {restaurant?.isActive ? 'Open' : 'Closed'}
+                    </span>
                   </div>
-                </Link>
+                  <label className="relative inline-flex cursor-pointer items-center group">
+                    <input 
+                      type="checkbox" 
+                      checked={restaurant?.isActive || false} 
+                      onChange={async (e) => {
+                        const newStatus = e.target.checked;
+                        const previousStatus = restaurant?.isActive;
+                        
+                        // Optimistic update
+                        setRestaurant((prev: any) => ({ ...prev, isActive: newStatus }));
+                        
+                        try {
+                          const response = await apiClient.put("/restaurant", { isActive: newStatus });
+                          const updatedRestaurant = response.data;
+                          
+                          setRestaurant(updatedRestaurant);
+                          localStorage.setItem("plater_restaurant", JSON.stringify(updatedRestaurant));
+                          
+                          toast.success(newStatus ? "Shop is now Open" : "Shop is now Closed");
+                        } catch (err: any) {
+                          // Rollback on error
+                          setRestaurant((prev: any) => ({ ...prev, isActive: previousStatus }));
+                          console.error("Failed to update shop status", err);
+                          
+                          const errorMsg = err.response?.data?.message || "Failed to update shop status";
+                          toast.error(errorMsg);
+                        }
+                      }}
+                      className="peer sr-only" 
+                    />
+                    <div className="peer h-6 w-11 rounded-full bg-gray-200 after:absolute after:start-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-sm after:transition-all after:content-[''] peer-checked:bg-black peer-checked:after:translate-x-full peer-checked:after:bg-white group-active:scale-95 transition-transform"></div>
+                  </label>
+                </div>
+
+                <div className="flex items-center gap-4">
+                  <div className="flex flex-col items-end hidden sm:flex text-right">
+                    <span className="text-sm font-bold text-black leading-none mt-1.5">
+                      {restaurant?.name || "Partner"}
+                    </span>
+                    <span className="text-[0.5rem] font-semibold text-[#7c839b] uppercase tracking-wider">
+                      {user?.firstName} {user?.lastName}
+                    </span>
+                  </div>
+                  <Link href="/settings" className="relative group no-underline">
+                    <div className="w-10 h-10 rounded-full bg-black text-white flex items-center justify-center font-black text-xs border-2 border-white shadow-sm transition-all group-hover:scale-105 overflow-hidden">
+                      {restaurant?.logoUrl ? (
+                        <img src={restaurant.logoUrl} alt={restaurant.name} className="w-full h-full object-cover" />
+                      ) : (
+                        restaurant?.name?.[0]?.toUpperCase() || user?.firstName?.[0]?.toUpperCase() || 'U'
+                      )}
+                    </div>
+                  </Link>
+                </div>
               </div>
             </div>
           </header>

@@ -126,8 +126,8 @@ export default function TablesPage() {
   const appBaseUrl = typeof window !== 'undefined' ? window.location.origin : 'https://plater.in'
 
   return (
-    <div className={`relative min-h-[calc(100vh-160px)] pb-24 ${!isEnabled ? 'max-h-[calc(100vh-160px)] overflow-hidden' : ''}`}>
-      <div className={`${!isEnabled ? 'blur-xl pointer-events-none' : ''} transition-all duration-700 ease-in-out`}>
+    <div className={`relative min-h-[calc(100vh-180px)] ${!isEnabled ? 'h-[calc(100vh-180px)] overflow-hidden' : ''}`}>
+      <div className={`${!isEnabled ? 'opacity-40 grayscale-[0.4] pointer-events-none' : ''} transition-all duration-700 ease-in-out pb-24 px-1`}>
         {/* Header Section */}
         <div className="flex items-center justify-between gap-6 mb-12">
           <div className="flex-1 min-w-0">
