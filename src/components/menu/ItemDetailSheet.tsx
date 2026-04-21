@@ -134,9 +134,9 @@ export const ItemDetailClient: React.FC<ItemDetailClientProps> = ({
                 style={{ background: isNonVeg ? "#C0392B" : "#2D6A4F" }}
               />
             </div>
-            {item.isPopular && (
+            {item.isBestseller && (
               <span className="bg-[#fff4ec] text-[#904d00] text-[0.5625rem] font-bold px-2 py-0.5 rounded-full uppercase tracking-[0.06em]">
-                BESTSELLER
+                ⭐ Bestseller
               </span>
             )}
           </div>

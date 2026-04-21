@@ -8,6 +8,7 @@ import { OrderSummary } from "@/components/checkout/OrderSummary";
 import { CustomerDetails } from "@/components/checkout/CustomerDetails";
 import { PaymentMethodSelector, PaymentMethod } from "@/components/checkout/PaymentMethodSelector";
 import { PaymentSummary } from "@/components/checkout/PaymentSummary";
+import { getRestaurantById } from "@/lib/menu";
 
 export default function CheckoutPageClient() {
   const router = useRouter();
@@ -25,6 +26,18 @@ export default function CheckoutPageClient() {
   const [customerPhone, setCustomerPhone] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [restaurant, setRestaurant] = useState<any>(null);
+
+  React.useEffect(() => {
+    if (restaurantId) {
+      getRestaurantById(restaurantId).then(data => {
+        setRestaurant(data);
+        if (data && !data.acceptingOrders) {
+          setError("This restaurant is currently not accepting orders.");
+        }
+      });
+    }
+  }, [restaurantId]);
 
   const subtotal = getSubtotal();
   const gst = 0; // GST is 0 for now as per design requirements
@@ -37,6 +50,12 @@ export default function CheckoutPageClient() {
   const handlePlaceOrder = async () => {
     setIsProcessing(true);
     setError(null);
+
+    if (restaurant && !restaurant.acceptingOrders) {
+      setError("This restaurant is currently closed and not accepting orders. Cannot place order.");
+      setIsProcessing(false);
+      return;
+    }
     
     // Capture details before clearing cart
     const tableNum = tableName || "Table";
@@ -155,11 +174,11 @@ export default function CheckoutPageClient() {
       <div className="fixed bottom-0 left-0 right-0 p-5 bg-white border-t border-[#f3f4f5] z-50">
         <div className="max-w-2xl mx-auto">
           <button
-            disabled={isProcessing || items.length === 0}
+            disabled={isProcessing || items.length === 0 || (restaurant && !restaurant.acceptingOrders)}
             onClick={handlePlaceOrder}
             className="w-full h-14 bg-black text-white rounded-md font-[family-name:var(--font-manrope)] font-bold text-[1.0625rem] flex items-center justify-center gap-3 shadow-[0px_12px_32px_rgba(0,0,0,0.15)] active:scale-[0.98] transition-all disabled:bg-[#f3f4f5] disabled:text-[#a1a1a1] disabled:shadow-none cursor-pointer"
             style={{
-              background: !isProcessing ? "linear-gradient(135deg, #000000 0%, #131b2e 100%)" : ""
+              background: (!isProcessing && (!restaurant || restaurant.acceptingOrders)) ? "linear-gradient(135deg, #000000 0%, #131b2e 100%)" : ""
             }}
           >
             {isProcessing ? (

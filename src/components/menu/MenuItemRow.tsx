@@ -187,13 +187,19 @@ export default function MenuItemRow({ item, queryClient }: { item: MenuItem, que
                       </span>
                     )}
                   </div>
-                  {/* Mobile Mobile Friendly Name Display (Opens Modal) */}
-                  <span 
-                    className="md:hidden text-base font-bold text-[#131b2e] truncate-2 block line-clamp-2"
-                    onClick={() => setIsModalOpen(true)}
-                  >
-                    {item.name}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span 
+                      className="md:hidden text-base font-bold text-[#131b2e] truncate-2 block line-clamp-2"
+                      onClick={() => setIsModalOpen(true)}
+                    >
+                      {item.name}
+                    </span>
+                    {item.isBestseller && (
+                      <span className="shrink-0 bg-[#fff4ec] text-[#904d00] text-[10px] font-black px-1.5 py-0.5 rounded-md uppercase tracking-tight">
+                        ⭐ Bestseller
+                      </span>
+                    )}
+                  </div>
                 </div>
               </div>
 

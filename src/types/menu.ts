@@ -26,7 +26,7 @@ export interface MenuItem {
   imageUrl: string | null
   foodType: 'VEG' | 'NON_VEG' | 'VEGAN' | 'EGG'
   status: 'AVAILABLE' | 'SOLD_OUT' | 'HIDDEN'
-  isPopular: boolean
+  isBestseller: boolean
   isSpicy: boolean
   allergens: string[]
   calories: number | null

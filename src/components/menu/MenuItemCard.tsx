@@ -83,9 +83,9 @@ export const MenuItemCard: React.FC<MenuItemCardProps> = ({ item, onClick }) => 
               🔥 {item.calories} CAL
             </span>
           )}
-          {item.isPopular && (
+          {item.isBestseller && (
             <span className="inline-block bg-[#fff4ec] text-[#904d00] text-[0.625rem] font-bold px-2 py-0.5 rounded-lg uppercase tracking-wider">
-              BESTSELLER
+              ⭐ Bestseller
             </span>
           )}
           {item.isSpicy && (

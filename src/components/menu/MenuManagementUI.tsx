@@ -18,6 +18,7 @@ export interface MenuItem {
   foodType: 'VEG' | 'NON_VEG'
   imageUrl: string | null
   isAvailable: boolean
+  isBestseller: boolean
   position: number
 }
 

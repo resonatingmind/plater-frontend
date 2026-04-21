@@ -116,7 +116,7 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
           const matchesNonVeg =
             !activeFilters.has("nonveg") || item.foodType === "NON_VEG";
           const matchesBestseller =
-            !activeFilters.has("bestseller") || item.isPopular;
+            !activeFilters.has("bestseller") || item.isBestseller;
 
           return matchesSearch && matchesVeg && matchesNonVeg && matchesBestseller;
         }),
@@ -197,9 +197,67 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
 
   if (!restaurant.acceptingOrders) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[100dvh] bg-[#f8f9fa] p-8 text-center">
-        <h1 className="text-2xl font-bold mb-2 text-black">Kitchen is Closed</h1>
-        <p className="text-muted-foreground">This restaurant is currently not accepting orders.</p>
+      <div className="flex flex-col min-h-[100dvh] bg-[#f8f9fa] font-[family-name:var(--font-inter)] selection:bg-[#fd8b00]/20">
+        <header className="h-16 bg-white border-b border-[#f3f4f5]">
+          <div className="w-full max-w-[448px] md:max-w-[640px] lg:max-w-[720px] xl:max-w-[800px] mx-auto h-full flex items-center px-5">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-white shadow-[0px_4px_12px_rgba(0,0,0,0.06)] flex items-center justify-center p-1 border border-[#f3f4f5] overflow-hidden">
+                {restaurant.logoUrl ? (
+                  <img src={restaurant.logoUrl} alt={restaurant.name} className="w-full h-full object-contain" />
+                ) : (
+                  <span className="font-[family-name:var(--font-manrope)] font-bold text-black text-lg">
+                    {restaurant.name.charAt(0).toUpperCase()}
+                  </span>
+                )}
+              </div>
+              <div className="flex flex-col">
+                <h1 className="font-[family-name:var(--font-manrope)] font-extrabold text-[1rem] text-black leading-tight tracking-tight">
+                  {restaurant.name}
+                </h1>
+                <span className="font-[family-name:var(--font-inter)] font-medium text-[0.625rem] text-red-500 uppercase tracking-wider">
+                  Currently Closed
+                </span>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <main className="flex-grow flex flex-col items-center justify-center p-8 text-center max-w-[448px] md:max-w-[640px] lg:max-w-[720px] xl:max-w-[800px] mx-auto w-full">
+          <div className="w-24 h-24 bg-white shadow-sm border border-[#f3f4f5] rounded-full flex items-center justify-center mb-6">
+            <span className="material-symbols-outlined text-4xl text-[#191c1d]">
+              storefront
+            </span>
+          </div>
+          <h2 className="font-[family-name:var(--font-manrope)] font-bold text-2xl text-[#191c1d] mb-2">
+            Kitchen is Closed
+          </h2>
+          <p className="text-[#76777d] mb-8 max-w-[280px] mx-auto text-sm leading-relaxed">
+            {restaurant.name} is currently not accepting orders. Please check back later.
+          </p>
+          <button 
+            onClick={() => window.location.reload()}
+            className="bg-black text-white px-8 py-3.5 rounded-xl text-sm font-bold font-[family-name:var(--font-manrope)] hover:opacity-90 transition-opacity flex items-center gap-2 shadow-[0px_8px_24px_rgba(0,0,0,0.15)]"
+          >
+            <span className="material-symbols-outlined text-[1.125rem]">refresh</span>
+            Refresh Page
+          </button>
+        </main>
+
+        <footer className="py-6 text-center bg-white border-t border-[#f3f4f5]">
+          <div className="flex items-center justify-center gap-2">
+            <span className="font-[family-name:var(--font-inter)] font-semibold text-[0.65rem] text-[#a1a1a1] uppercase tracking-wider">
+              Powered by
+            </span>
+            <div className="flex items-center gap-1.5 focus:outline-none">
+              <div className="w-4 h-4 bg-black rounded-sm flex items-center justify-center p-[2px]">
+                <img src="/Circular-favicon.png" alt="Plater Logo" className="w-full h-full object-contain invert brightness-0" />
+              </div>
+              <span className="font-[family-name:var(--font-manrope)] font-extrabold text-[0.875rem] text-black tracking-tight">
+                Plater
+              </span>
+            </div>
+          </div>
+        </footer>
       </div>
     );
   }
