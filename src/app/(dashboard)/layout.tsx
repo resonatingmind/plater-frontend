@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import AuthGuard from "@/components/auth/AuthGuard";
+import { ChevronLeft, ChevronRight, LogOut } from "lucide-react";
 
 const sidebarItems = [
   { label: "Analytics", href: "/analytics", icon: "analytics" },
@@ -16,13 +17,25 @@ export default function OwnerLayout({ children }: { children: React.ReactNode })
   const pathname = usePathname();
   const [user, setUser] = useState<any>(null);
   const [restaurant, setRestaurant] = useState<any>(null);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
+    setIsMounted(true);
     const storedUser = localStorage.getItem("plater_user");
     const storedRestaurant = localStorage.getItem("plater_restaurant");
+    const collapsed = localStorage.getItem("plater_sidebar_collapsed") === "true";
+    
     if (storedUser) setUser(JSON.parse(storedUser));
     if (storedRestaurant) setRestaurant(JSON.parse(storedRestaurant));
+    setIsSidebarCollapsed(collapsed);
   }, []);
+
+  const toggleSidebar = () => {
+    const newState = !isSidebarCollapsed;
+    setIsSidebarCollapsed(newState);
+    localStorage.setItem("plater_sidebar_collapsed", String(newState));
+  };
 
   const handleLogout = () => {
     localStorage.removeItem("plater_token");
@@ -31,18 +44,44 @@ export default function OwnerLayout({ children }: { children: React.ReactNode })
     window.location.href = "/login";
   };
 
+  if (!isMounted) return null;
+
   return (
     <AuthGuard>
       <div className="min-h-screen bg-[#f8f9fa] flex font-[family-name:var(--font-inter)]">
         {/* Desktop Sidebar */}
-        <aside className="hidden md:flex w-64 bg-white border-r border-[#f1f3f5] flex-col sticky top-0 h-screen z-40">
-          <div className="p-6">
-            <Link href="/orders" className="flex items-center gap-3 no-underline group mb-10">
-              <img src="/Circular-favicon.png" alt="Plater" className="w-9 h-9 transition-transform group-hover:scale-105" />
-              <span className="text-xl font-extrabold tracking-tight font-[family-name:var(--font-manrope)] text-black">
-                Plater
-              </span>
-            </Link>
+        <aside 
+          className={`hidden md:flex ${isSidebarCollapsed ? 'w-20' : 'w-64'} bg-white border-r border-[#f1f3f5] flex-col sticky top-0 h-screen z-40 transition-all duration-300 ease-in-out`}
+        >
+          <div className="p-4 flex flex-col h-full">
+            <div className={`flex items-center ${isSidebarCollapsed ? 'justify-center' : 'justify-between'} mb-10`}>
+              <Link href="/orders" className="flex items-center gap-3 no-underline group">
+                <img src="/Circular-favicon.png" alt="Plater" className="w-9 h-9 transition-transform group-hover:scale-105" />
+                {!isSidebarCollapsed && (
+                  <span className="text-xl font-extrabold tracking-tight font-[family-name:var(--font-manrope)] text-black">
+                    Plater
+                  </span>
+                )}
+              </Link>
+              
+              {!isSidebarCollapsed && (
+                <button 
+                  onClick={toggleSidebar}
+                  className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-black transition-colors"
+                >
+                  <ChevronLeft size={20} />
+                </button>
+              )}
+            </div>
+
+            {isSidebarCollapsed && (
+              <button 
+                onClick={toggleSidebar}
+                className="mb-6 mx-auto p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-black transition-colors"
+              >
+                <ChevronRight size={20} />
+              </button>
+            )}
 
             <div className="flex flex-col gap-1.5">
               {sidebarItems.map((item) => {
@@ -51,30 +90,32 @@ export default function OwnerLayout({ children }: { children: React.ReactNode })
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`flex items-center gap-3 px-4 py-3 rounded-xl no-underline text-[0.9375rem] font-bold transition-all duration-200 ${
+                    title={isSidebarCollapsed ? item.label : ""}
+                    className={`flex items-center ${isSidebarCollapsed ? 'justify-center' : 'gap-3 px-4'} py-3 rounded-xl no-underline text-[0.9375rem] font-bold transition-all duration-200 ${
                       isActive 
                         ? "bg-black text-white shadow-md" 
                         : "text-[#7c839b] hover:bg-black/5 hover:text-black"
                     }`}
                   >
-                    <span className="material-symbols-outlined text-[1.25rem]">
+                    <span className="material-symbols-outlined text-[1.25rem] shrink-0">
                       {item.icon}
                     </span>
-                    {item.label}
+                    {!isSidebarCollapsed && <span>{item.label}</span>}
                   </Link>
                 );
               })}
             </div>
-          </div>
 
-          <div className="mt-auto p-6 border-t border-[#f1f3f5]">
-             <button 
-               onClick={handleLogout}
-               className="w-full flex items-center gap-3 px-4 py-3 text-[#ff4d4d] hover:bg-red-50 rounded-xl transition-colors font-bold text-[0.9375rem] border-none bg-transparent cursor-pointer"
-             >
-               <span className="material-symbols-outlined text-[1.25rem]">logout</span>
-               Sign Out
-             </button>
+            <div className="mt-auto pt-6 border-t border-[#f1f3f5]">
+               <button 
+                 onClick={handleLogout}
+                 title={isSidebarCollapsed ? "Sign Out" : ""}
+                 className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center' : 'gap-3 px-4'} py-3 text-[#ff4d4d] hover:bg-red-50 rounded-xl transition-colors font-bold text-[0.9375rem] border-none bg-transparent cursor-pointer`}
+               >
+                 <span className="material-symbols-outlined text-[1.25rem] shrink-0">logout</span>
+                 {!isSidebarCollapsed && <span>Sign Out</span>}
+               </button>
+            </div>
           </div>
         </aside>
 
@@ -110,7 +151,7 @@ export default function OwnerLayout({ children }: { children: React.ReactNode })
           </header>
 
           {/* Main Content Area */}
-          <main className="flex-1 overflow-y-auto p-6 md:p-10">
+          <main className="flex-1 overflow-y-auto p-4 md:p-10">
             <div className="max-w-7xl mx-auto">
               {children}
             </div>

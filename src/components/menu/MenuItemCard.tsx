@@ -78,7 +78,7 @@ export const MenuItemCard: React.FC<MenuItemCardProps> = ({ item, onClick }) => 
 
         {/* Tags */}
         <div className="flex items-center gap-2 mb-4 flex-wrap">
-          {item.calories && (
+          {!!item.calories && (
             <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#f3f4f5] rounded-lg text-[0.625rem] font-bold text-[#76777d] uppercase tracking-wider">
               🔥 {item.calories} CAL
             </span>

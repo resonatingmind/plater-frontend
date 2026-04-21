@@ -57,7 +57,7 @@ export default function ItemList({
     <div className="flex flex-col bg-white">
       {/* Header & Search */}
       <div className="p-6 border-b border-[#f1f3f5] shrink-0 sticky top-0 md:relative bg-white z-10 flex flex-col gap-4 md:flex-row md:items-center justify-between">
-        <div>
+        <div className="min-w-0">
           <h2 className="text-2xl font-black text-[#131b2e] truncate">{category.name}</h2>
           <p className="text-sm font-medium text-[#7c839b]">{category.items.length} items</p>
         </div>

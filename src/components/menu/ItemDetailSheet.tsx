@@ -9,11 +9,13 @@ import { useCartStore } from "@/store/cartStore";
 interface ItemDetailClientProps {
   item: MenuItem;
   restaurant: Restaurant;
+  onClose?: () => void;
 }
 
 export const ItemDetailClient: React.FC<ItemDetailClientProps> = ({
   item,
   restaurant,
+  onClose,
 }) => {
   const router = useRouter();
   const { addItem, updateQuantity, items } = useCartStore();
@@ -37,7 +39,11 @@ export const ItemDetailClient: React.FC<ItemDetailClientProps> = ({
         quantity: qty,
       });
     }
-    router.back();
+    if (onClose) {
+      onClose();
+    } else {
+      router.back();
+    }
   };
 
   const isNonVeg = item.foodType === "NON_VEG";
@@ -77,7 +83,10 @@ export const ItemDetailClient: React.FC<ItemDetailClientProps> = ({
       {/* Background click to go back */}
       <div
         className="absolute inset-0 z-0"
-        onClick={() => router.back()}
+        onClick={() => {
+          if (onClose) onClose();
+          else router.back();
+        }}
       />
 
       <div
@@ -98,7 +107,10 @@ export const ItemDetailClient: React.FC<ItemDetailClientProps> = ({
             />
           )}
           <button
-            onClick={() => router.back()}
+            onClick={() => {
+              if (onClose) onClose();
+              else router.back();
+            }}
             className="absolute top-4 left-4 w-10 h-10 bg-white/90 backdrop-blur-[12px] rounded-full flex items-center justify-center border-none cursor-pointer shadow-[0px_4px_12px_rgba(0,0,0,0.12)]"
           >
             <span className="material-symbols-outlined text-[1.25rem] text-[#191c1d]">chevron_left</span>
@@ -139,7 +151,7 @@ export const ItemDetailClient: React.FC<ItemDetailClientProps> = ({
             )}
           </div>
 
-          {item.calories && (
+          {!!item.calories && (
             <div className="flex items-center gap-1.5 mb-4 text-[#76777d]">
               <span className="text-[0.8125rem]">🔥</span>
               <span className="text-[0.6875rem] font-semibold uppercase tracking-[0.06em]">{item.calories} CALORIES</span>

@@ -1,7 +1,7 @@
 "use client"
 
-import { useState, useRef, useEffect } from 'react'
-import { X, Upload, ImageIcon, Loader2, Trash2 } from 'lucide-react'
+import { useState, useRef, useEffect, useMemo } from 'react'
+import { X, Upload, ImageIcon, Loader2, Trash2, Link as LinkIcon } from 'lucide-react'
 import { MenuItem } from './MenuManagementUI'
 import apiClient from '@/services/apiClient'
 import toast from 'react-hot-toast'
@@ -24,10 +24,17 @@ export default function MenuItemModal({ isOpen, onClose, item, categoryId, query
     description: item?.description || '',
     foodType: item?.foodType || 'VEG',
     isAvailable: item?.isAvailable ?? true,
-    imageUrl: item?.imageUrl || ''
+    imageUrl: item?.imageUrl || '' // This will track the uploaded or current image
   })
   
+  const [manualUrl, setManualUrl] = useState('')
   const fileInputRef = useRef<HTMLInputElement>(null)
+
+  // Determine which image to show and save
+  // Priority: 1. Current formData.imageUrl (uploaded/existing) 2. manualUrl
+  const effectiveImageUrl = useMemo(() => {
+    return formData.imageUrl || manualUrl
+  }, [formData.imageUrl, manualUrl])
 
   // Sync with item prop if it changes while open
   useEffect(() => {
@@ -40,6 +47,7 @@ export default function MenuItemModal({ isOpen, onClose, item, categoryId, query
         isAvailable: item.isAvailable,
         imageUrl: item.imageUrl || ''
       })
+      setManualUrl('')
     } else if (isOpen) {
       setFormData({
         name: '',
@@ -49,6 +57,7 @@ export default function MenuItemModal({ isOpen, onClose, item, categoryId, query
         isAvailable: true,
         imageUrl: ''
       })
+      setManualUrl('')
     }
   }, [item, isOpen])
 
@@ -78,6 +87,7 @@ export default function MenuItemModal({ isOpen, onClose, item, categoryId, query
 
     const payload = {
       ...formData,
+      imageUrl: effectiveImageUrl,
       price: parseFloat(formData.price),
       categoryId: item?.categoryId || categoryId
     }
@@ -99,7 +109,7 @@ export default function MenuItemModal({ isOpen, onClose, item, categoryId, query
       if (item?.id) {
         await apiClient.put(`/menu/items/${item.id}`, { imageUrl: url })
         queryClient.invalidateQueries({ queryKey: ['menu'] })
-        toast.success('Image updated')
+        toast.success('Image uploaded and saved')
       }
     },
     onError: () => {
@@ -114,6 +124,11 @@ export default function MenuItemModal({ isOpen, onClose, item, categoryId, query
     const fileFormData = new FormData()
     fileFormData.append('image', file)
     uploadMutation.mutate(fileFormData)
+  }
+
+  const handleClearImage = () => {
+    setFormData(prev => ({ ...prev, imageUrl: '' }))
+    setManualUrl('')
   }
 
   const isSaving = mutation.isPending
@@ -142,51 +157,73 @@ export default function MenuItemModal({ isOpen, onClose, item, categoryId, query
 
         <div className="flex-1 overflow-y-auto p-6 space-y-6">
           {/* Image Upload Section */}
-          <div className="space-y-3">
+          <div className="space-y-4">
             <label className="text-xs font-black uppercase tracking-widest text-gray-400">Item Image</label>
-            <div className="flex items-start gap-4">
-              <div className="relative w-28 h-28 bg-gray-50 rounded-2xl border-2 border-dashed border-gray-200 overflow-hidden group">
-                {formData.imageUrl ? (
-                  <>
-                    <img src={formData.imageUrl} className="w-full h-full object-cover" alt="Preview" />
-                    <button 
-                      onClick={() => setFormData(prev => ({ ...prev, imageUrl: '' }))}
-                      className="absolute top-1 right-1 p-1.5 bg-red-500 text-white rounded-lg opacity-0 group-hover:opacity-100 transition-opacity shadow-lg"
-                    >
-                      <Trash2 size={14} />
-                    </button>
-                  </>
-                ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center gap-1 text-gray-400">
-                    <ImageIcon size={24} strokeWidth={1} />
-                    <span className="text-[10px] font-bold">OPTIONAL</span>
-                  </div>
-                )}
-                {isUploading && (
-                  <div className="absolute inset-0 bg-white/80 backdrop-blur-sm flex items-center justify-center">
-                    <Loader2 className="w-6 h-6 animate-spin text-black" />
-                  </div>
-                )}
+            <div className="flex flex-col gap-4">
+              <div className="flex items-center gap-6">
+                 {/* Preview Box */}
+                <div className="relative w-32 h-32 bg-gray-50 rounded-2xl border-2 border-dashed border-gray-200 overflow-hidden group shrink-0">
+                  {effectiveImageUrl ? (
+                    <>
+                      <img src={effectiveImageUrl} className="w-full h-full object-cover" alt="Preview" />
+                      <button 
+                        onClick={handleClearImage}
+                        className="absolute top-1 right-1 p-1.5 bg-red-500 text-white rounded-lg opacity-0 group-hover:opacity-100 transition-opacity shadow-lg"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </>
+                  ) : (
+                    <div className="w-full h-full flex flex-col items-center justify-center gap-1 text-gray-400">
+                      <ImageIcon size={24} strokeWidth={1} />
+                      <span className="text-[10px] font-bold">REQUIRED</span>
+                    </div>
+                  )}
+                  {isUploading && (
+                    <div className="absolute inset-0 bg-white/80 backdrop-blur-sm flex items-center justify-center">
+                      <Loader2 className="w-6 h-6 animate-spin text-black" />
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex-1 space-y-3">
+                  <p className="text-[11px] text-gray-500 font-medium leading-relaxed">
+                    Upload a high-quality photo or paste a direct image link below. Uploaded images take priority.
+                  </p>
+                  <input 
+                    type="file" 
+                    ref={fileInputRef} 
+                    className="hidden" 
+                    accept="image/*"
+                    onChange={handleImageUpload} 
+                  />
+                  <button 
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={isUploading}
+                    className="flex items-center gap-2 px-6 py-2.5 bg-black text-white rounded-xl text-xs font-bold hover:bg-[#131b2e] transition-all disabled:opacity-50 shadow-md active:scale-95"
+                  >
+                    <Upload size={14} />
+                    {isUploading ? 'Uploading...' : 'Upload Image'}
+                  </button>
+                </div>
               </div>
-              <div className="flex-1 pt-2">
-                <p className="text-xs text-gray-500 font-medium mb-3">
-                  Upload a high-quality photo to attract more orders. Recommended size 500x500px.
-                </p>
-                <input 
-                  type="file" 
-                  ref={fileInputRef} 
-                  className="hidden" 
-                  accept="image/*"
-                  onChange={handleImageUpload} 
+
+              {/* Manual URL Input */}
+              <div className="relative">
+                 <div className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
+                   <LinkIcon size={14} />
+                 </div>
+                 <input 
+                  className={`w-full bg-[#f8f9fa] rounded-xl pl-10 pr-4 py-3 text-xs font-bold text-[#131b2e] outline-none border border-transparent focus:border-black/10 focus:bg-white transition-all shadow-sm ${formData.imageUrl ? 'opacity-50 cursor-not-allowed' : ''}`}
+                  value={manualUrl}
+                  onChange={e => setManualUrl(e.target.value)}
+                  placeholder="Or paste image URL directly..."
+                  disabled={!!formData.imageUrl}
+                  title={formData.imageUrl ? "Uploaded image takes priority. Clear it to use a manual URL." : ""}
                 />
-                <button 
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={isUploading}
-                  className="flex items-center gap-2 px-4 py-2 bg-black text-white rounded-xl text-xs font-bold hover:bg-[#131b2e] transition-all disabled:opacity-50"
-                >
-                  <Upload size={14} />
-                  {isUploading ? 'Uploading...' : 'Change Image'}
-                </button>
+                {formData.imageUrl && (
+                  <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[9px] font-black uppercase text-green-600 bg-green-50 px-1.5 py-0.5 rounded">Active Upload</span>
+                )}
               </div>
             </div>
           </div>

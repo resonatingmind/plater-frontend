@@ -241,11 +241,11 @@ export async function getMenuCategoriesWithItems(publicId: string): Promise<Menu
         discountedPrice: null,
         imageUrl: item.imageUrl,
         foodType: item.foodType,
-        status: item.isAvailable ? 'AVAILABLE' : 'UNAVAILABLE',
+        status: item.isAvailable ? 'AVAILABLE' : 'SOLD_OUT',
         isPopular: false,
         isSpicy: false,
         allergens: [],
-        calories: 0,
+        calories: null,
         tags: [],
         customizationGroups: []
       }))
@@ -290,11 +290,11 @@ export async function getFullMenu(publicId: string) {
         discountedPrice: null,
         imageUrl: item.imageUrl,
         foodType: item.foodType,
-        status: item.isAvailable ? 'AVAILABLE' : 'UNAVAILABLE',
+        status: item.isAvailable ? 'AVAILABLE' : 'SOLD_OUT',
         isPopular: false,
         isSpicy: false,
         allergens: [],
-        calories: 0,
+        calories: null,
         tags: [],
         customizationGroups: []
       }))

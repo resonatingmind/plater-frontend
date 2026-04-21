@@ -11,6 +11,7 @@ import { BottomTabBar } from "@/components/menu/BottomTabBar";
 import { Restaurant, MenuCategory, MenuItem } from "@/types/menu";
 import { useCartStore } from "@/store/cartStore";
 import { useRouter } from "next/navigation";
+import { ItemDetailClient } from "@/components/menu/ItemDetailSheet";
 
 // Data fetching helper
 import { getFullMenu } from "@/lib/menu";
@@ -36,6 +37,7 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
   const [searchQuery, setSearchQuery] = useState("");
   const [activeFilters, setActiveFilters] = useState<Set<string>>(new Set());
   const [activeCategoryId, setActiveCategoryId] = useState("");
+  const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -53,10 +55,11 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
 
         if (isMounted) {
           setRestaurant(_restaurant);
-          setCategories(_categories);
+          const validCategories = _categories.filter((c: MenuCategory) => c.items.length > 0);
+          setCategories(validCategories);
           setFeaturedItems(_featured);
-          if (_categories.length > 0) {
-            setActiveCategoryId(_categories[0].id);
+          if (validCategories.length > 0) {
+            setActiveCategoryId(validCategories[0].id);
           }
           setLoading(false);
         }
@@ -219,11 +222,12 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
       <Navbar restaurantName={restaurant.name} tableId={tableId} />
 
       <main className="max-w-[448px] md:max-w-[640px] lg:max-w-[720px] xl:max-w-[800px] mx-auto">
-        {!searchQuery && activeFilters.size === 0 && (
+        {/* Hide banner for now */}
+        {/* {!searchQuery && activeFilters.size === 0 && (
           <div className="md:rounded-2xl md:overflow-hidden md:mx-4 md:mt-2 md:shadow-[0px_8px_24px_rgba(25,28,29,0.08)]">
             <HeroCarousel items={featuredItems} restaurantId={restaurantId} />
           </div>
-        )}
+        )} */}
 
         <CategoryTabs
           categories={categories.map((c) => ({ id: c.id, name: c.name }))}
@@ -247,9 +251,7 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
               <CategorySection
                 key={category.id}
                 category={category}
-                onItemClick={(id) =>
-                  router.push(`/r/${restaurantId}/item/${id}`)
-                }
+                onItemClick={(id) => setSelectedItemId(id)}
               />
             ))
           ) : (
@@ -273,6 +275,18 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
 
       <CheckoutBar restaurantId={restaurantId} />
       <BottomTabBar restaurantId={restaurantId} />
+
+      {selectedItemId && restaurant && (
+        <ItemDetailClient
+          item={
+            categories
+              .flatMap((c) => c.items)
+              .find((i) => i.id === selectedItemId)!
+          }
+          restaurant={restaurant}
+          onClose={() => setSelectedItemId(null)}
+        />
+      )}
     </div>
   );
 };

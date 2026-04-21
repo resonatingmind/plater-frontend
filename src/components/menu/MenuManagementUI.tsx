@@ -83,10 +83,10 @@ export default function MenuManagementUI() {
         </button>
       </div>
 
-      <div className="flex flex-col md:flex-row gap-8 items-start">
+      <div className="flex flex-col lg:flex-row gap-8 items-start">
         {/* LEFT PANEL: Categories */}
-        <div className="w-full md:w-[280px] shrink-0">
-          <div className="bg-white rounded-[2.5rem] p-6 shadow-xl border border-[#f1f3f5] md:sticky md:top-8">
+        <div className="w-full lg:w-[280px] shrink-0">
+          <div className="bg-white rounded-[2.5rem] p-6 shadow-xl border border-[#f1f3f5] lg:sticky lg:top-8">
             <div className="mb-6">
               <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-[#7c839b]">Categories</h3>
             </div>
