@@ -135,6 +135,7 @@ export default function CartPageClient() {
                         alt={item.name}
                         width={80}
                         height={80}
+                        unoptimized={true}
                         className="w-full h-full object-cover"
                       />
                     </div>

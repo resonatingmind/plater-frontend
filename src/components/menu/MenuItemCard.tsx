@@ -116,6 +116,7 @@ export const MenuItemCard: React.FC<MenuItemCardProps> = ({ item, onClick }) => 
               src={item.imageUrl} 
               alt={item.name} 
               fill 
+              unoptimized={true}
               className="object-cover transition-transform duration-500 hover:scale-110" 
             />
           </div>

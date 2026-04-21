@@ -103,6 +103,7 @@ export const ItemDetailClient: React.FC<ItemDetailClientProps> = ({
               src={item.imageUrl}
               alt={item.name}
               fill
+              unoptimized={true}
               className="object-cover"
             />
           )}

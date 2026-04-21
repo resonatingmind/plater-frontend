@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import AuthGuard from "@/components/auth/AuthGuard";
 import { ChevronLeft, ChevronRight, LogOut } from "lucide-react";
+import apiClient from "@/services/apiClient";
 
 const sidebarItems = [
   { label: "Analytics", href: "/analytics", icon: "analytics" },
@@ -22,6 +23,8 @@ export default function OwnerLayout({ children }: { children: React.ReactNode })
 
   useEffect(() => {
     setIsMounted(true);
+    
+    // 1. Initial load from localStorage for immediate UI
     const storedUser = localStorage.getItem("plater_user");
     const storedRestaurant = localStorage.getItem("plater_restaurant");
     const collapsed = localStorage.getItem("plater_sidebar_collapsed") === "true";
@@ -29,6 +32,30 @@ export default function OwnerLayout({ children }: { children: React.ReactNode })
     if (storedUser) setUser(JSON.parse(storedUser));
     if (storedRestaurant) setRestaurant(JSON.parse(storedRestaurant));
     setIsSidebarCollapsed(collapsed);
+
+    // 2. Background fetch to get fresh data (including logoUrl)
+    const fetchFreshData = async () => {
+      try {
+        const [userRes, restaurantRes] = await Promise.all([
+          apiClient.get("/user/me"),
+          apiClient.get("/restaurant/me")
+        ]);
+        
+        const freshUser = userRes.data;
+        const freshRestaurant = restaurantRes.data;
+        
+        setUser(freshUser);
+        setRestaurant(freshRestaurant);
+        
+        // Sync back to localStorage
+        localStorage.setItem("plater_user", JSON.stringify(freshUser));
+        localStorage.setItem("plater_restaurant", JSON.stringify(freshRestaurant));
+      } catch (err) {
+        console.warn("[OwnerLayout] Failed to refresh data:", err);
+      }
+    };
+
+    fetchFreshData();
   }, []);
 
   const toggleSidebar = () => {
@@ -55,7 +82,7 @@ export default function OwnerLayout({ children }: { children: React.ReactNode })
         >
           <div className="p-4 flex flex-col h-full">
             <div className={`flex items-center ${isSidebarCollapsed ? 'justify-center' : 'justify-between'} mb-10`}>
-              <Link href="/orders" className="flex items-center gap-3 no-underline group">
+              <Link href="/analytics" className="flex items-center gap-3 no-underline group">
                 <img src="/Circular-favicon.png" alt="Plater" className="w-9 h-9 transition-transform group-hover:scale-105" />
                 {!isSidebarCollapsed && (
                   <span className="text-xl font-extrabold tracking-tight font-[family-name:var(--font-manrope)] text-black">
@@ -124,7 +151,7 @@ export default function OwnerLayout({ children }: { children: React.ReactNode })
           <header className="h-16 border-b border-[#f1f3f5] w-full flex items-center bg-white/80 backdrop-blur-md flex-shrink-0">
             <div className="px-6 md:px-10 flex items-center justify-between w-full">
               <div className="md:hidden">
-                <Link href="/orders" className="flex items-center gap-2.5 no-underline">
+                <Link href="/analytics" className="flex items-center gap-2.5 no-underline">
                   <img src="/Circular-favicon.png" alt="Plater" className="w-8 h-8" />
                   <span className="text-lg font-black font-[family-name:var(--font-manrope)] text-black">Plater</span>
                 </Link>
@@ -134,16 +161,20 @@ export default function OwnerLayout({ children }: { children: React.ReactNode })
 
               <div className="flex items-center gap-4">
                 <div className="flex flex-col items-end hidden sm:flex text-right">
-                  <span className="text-sm font-bold text-black leading-none">
-                    {user?.firstName} {user?.lastName}
-                  </span>
-                  <span className="text-[0.65rem] font-semibold text-[#7c839b] uppercase tracking-wider">
+                  <span className="text-sm font-bold text-black leading-none mt-1.5">
                     {restaurant?.name || "Partner"}
+                  </span>
+                  <span className="text-[0.5rem] font-semibold text-[#7c839b] uppercase tracking-wider">
+                    {user?.firstName} {user?.lastName}
                   </span>
                 </div>
                 <Link href="/settings" className="relative group no-underline">
-                  <div className="w-10 h-10 rounded-full bg-black text-white flex items-center justify-center font-black text-xs border-2 border-white shadow-sm transition-all group-hover:scale-105">
-                    {user?.firstName?.[0] || 'U'}
+                  <div className="w-10 h-10 rounded-full bg-black text-white flex items-center justify-center font-black text-xs border-2 border-white shadow-sm transition-all group-hover:scale-105 overflow-hidden">
+                    {restaurant?.logoUrl ? (
+                      <img src={restaurant.logoUrl} alt={restaurant.name} className="w-full h-full object-cover" />
+                    ) : (
+                      restaurant?.name?.[0]?.toUpperCase() || user?.firstName?.[0]?.toUpperCase() || 'U'
+                    )}
                   </div>
                 </Link>
               </div>

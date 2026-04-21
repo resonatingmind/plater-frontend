@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from 'react'
+import Image from 'next/image'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { GripVertical, Trash2, Edit2, ImageIcon } from 'lucide-react'
@@ -139,7 +140,13 @@ export default function MenuItemRow({ item, queryClient }: { item: MenuItem, que
               onClick={() => setIsModalOpen(true)}
             >
               {item.imageUrl ? (
-                <img src={item.imageUrl} alt={item.name} className="w-full h-full object-cover" />
+                <Image 
+                  src={item.imageUrl} 
+                  alt={item.name} 
+                  fill
+                  unoptimized={true}
+                  className="w-full h-full object-cover" 
+                />
               ) : (
                 <div className="w-full h-full flex items-center justify-center text-gray-400 bg-gray-50 border border-dashed border-gray-200 rounded-xl">
                   <ImageIcon size={20} strokeWidth={1.5} />
@@ -233,7 +240,7 @@ export default function MenuItemRow({ item, queryClient }: { item: MenuItem, que
             <div className="flex items-center gap-3">
               {/* Availability Toggle */}
               <label className={`flex items-center cursor-pointer gap-2 ${updateMutation.isPending ? 'opacity-60 pointer-events-none' : ''}`}>
-                <span className="md:hidden text-[11px] font-black uppercase tracking-wider text-gray-400">Available</span>
+                <span className="text-[11px] font-black uppercase tracking-wider text-gray-400">Available</span>
                 <div className="relative">
                   <input type="checkbox" className="sr-only" checked={item.isAvailable} onChange={toggleAvailability} />
                   <div className={`block w-9 h-5 rounded-full transition-colors ${item.isAvailable ? 'bg-black' : 'bg-gray-200'}`}></div>

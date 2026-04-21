@@ -1,10 +1,26 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { useAuthStore } from "@/store/useAuthStore";
 
 export default function HomePage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const { setAuth, isAuthenticated } = useAuthStore();
+
+  // Hydrate store from localStorage
+  useEffect(() => {
+    const storedUser = localStorage.getItem("plater_user");
+    if (storedUser && !isAuthenticated) {
+      try {
+        const user = JSON.parse(storedUser);
+        // Sync with dashboard layout which defaults to 'owner' or uses Prisma enum
+        setAuth(user, user.role || 'OWNER');
+      } catch (e) {
+        console.error("Failed to parse stored user", e);
+      }
+    }
+  }, [setAuth, isAuthenticated]);
 
   return (
     <div className="home-wrapper">
@@ -27,6 +43,9 @@ export default function HomePage() {
 }
 
 function Navbar() {
+  const { isAuthenticated, role } = useAuthStore();
+  const isOwner = isAuthenticated && (role === 'OWNER' || role === 'owner');
+
   return (
     <nav>
       <Link href="/" className="nav-logo">
@@ -47,18 +66,29 @@ function Navbar() {
         </li>
       </ul>
       <div className="nav-cta">
-        <Link href="/login" className="btn-nav-ghost">
-          Sign in
-        </Link>
-        <Link href="/signup" className="btn-nav-primary">
-          Get started free →
-        </Link>
+        {isOwner ? (
+          <Link href="/analytics" className="btn-nav-primary">
+            Go to dashboard
+          </Link>
+        ) : (
+          <>
+            <Link href="/login" className="btn-nav-ghost">
+              Sign in
+            </Link>
+            <Link href="/signup" className="btn-nav-primary">
+              Get started free →
+            </Link>
+          </>
+        )}
       </div>
     </nav>
   );
 }
 
 function Hero({ onWatchDemo }: { onWatchDemo: () => void }) {
+  const { isAuthenticated, role } = useAuthStore();
+  const isOwner = isAuthenticated && (role === 'OWNER' || role === 'owner');
+
   return (
     <div className="hero">
       <div className="hero-bg"></div>
@@ -80,9 +110,15 @@ function Hero({ onWatchDemo }: { onWatchDemo: () => void }) {
       </p>
 
       <div className="hero-actions fade-up fade-up-3">
-        <Link href="/auth/signup" className="btn-primary-lg">
-          Start for free →
-        </Link>
+        {isOwner ? (
+          <Link href="/analytics" className="btn-primary-lg">
+            Go to dashboard
+          </Link>
+        ) : (
+          <Link href="/auth/signup" className="btn-primary-lg">
+            Start for free →
+          </Link>
+        )}
         <button onClick={onWatchDemo} className="btn-ghost-lg">
           <span className="play-icon">▶</span> See a live demo
         </button>
@@ -798,6 +834,9 @@ function TestimonialsSection() {
 }
 
 function PricingSection() {
+  const { isAuthenticated, role } = useAuthStore();
+  const isOwner = isAuthenticated && (role === 'OWNER' || role === 'owner');
+
   const plans = [
     {
       name: "Starter",
@@ -812,7 +851,7 @@ function PricingSection() {
       ],
       missing: ["Analytics dashboard", "WhatsApp notifications", "Coupons & loyalty"],
       btnClass: "ghost",
-      btnText: "Get started free",
+      btnText: isOwner ? "Go to dashboard" : "Get started free",
     },
     {
       name: "Growth",
@@ -830,7 +869,7 @@ function PricingSection() {
         "Staff roles & permissions",
       ],
       btnClass: "white",
-      btnText: "Start 14-day free trial",
+      btnText: isOwner ? "Go to dashboard" : "Start 14-day free trial",
     },
     {
       name: "Scale",
@@ -847,7 +886,7 @@ function PricingSection() {
         "White-label option",
       ],
       btnClass: "dark",
-      btnText: "Talk to us →",
+      btnText: isOwner ? "Go to dashboard" : "Talk to us →",
     },
   ];
 
@@ -886,7 +925,7 @@ function PricingSection() {
                 </div>
               ))}
             </div>
-            <Link href="/auth/signup" className={`plan-btn ${plan.btnClass}`}>
+            <Link href={isOwner ? "/analytics" : "/auth/signup"} className={`plan-btn ${plan.btnClass}`}>
               {plan.btnText}
             </Link>
           </div>
@@ -958,6 +997,9 @@ function FAQSection() {
 }
 
 function CTABanner() {
+  const { isAuthenticated, role } = useAuthStore();
+  const isOwner = isAuthenticated && (role === 'OWNER' || role === 'owner');
+
   return (
     <div className="cta-banner" id="contact">
       <h2>
@@ -968,9 +1010,15 @@ function CTABanner() {
       <p>Start using Plater in minutes.
 Setup takes less than 30 minutes.</p>
       <div className="cta-banner-actions">
-        <Link href="/auth/signup" className="btn-cta-accent">
-          Get started free →
-        </Link>
+        {isOwner ? (
+          <Link href="/analytics" className="btn-cta-accent">
+            Go to dashboard
+          </Link>
+        ) : (
+          <Link href="/auth/signup" className="btn-cta-accent">
+            Get started free →
+          </Link>
+        )}
         <Link href="#demo" className="btn-cta-ghost">
           Book a live demo
         </Link>

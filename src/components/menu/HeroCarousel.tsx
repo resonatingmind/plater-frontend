@@ -130,6 +130,7 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ items, restaurantId 
                 src={item.imageUrl}
                 alt={item.name}
                 fill
+                unoptimized={true}
                 className="object-cover pointer-events-none"
                 priority
                 draggable={false}

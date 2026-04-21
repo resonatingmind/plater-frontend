@@ -1,12 +1,14 @@
 import { create } from 'zustand';
 
-export type UserRole = 'customer' | 'owner' | null;
+export type UserRole = 'customer' | 'owner' | 'OWNER' | 'CUSTOMER' | null;
 
 interface User {
   id: string;
   phone?: string;
   email?: string;
-  name?: string;
+  firstName?: string;
+  lastName?: string;
+  role?: UserRole;
 }
 
 interface AuthState {

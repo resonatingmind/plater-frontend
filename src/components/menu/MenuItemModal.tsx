@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useRef, useEffect, useMemo } from 'react'
+import Image from 'next/image'
 import { X, Upload, ImageIcon, Loader2, Trash2, Link as LinkIcon } from 'lucide-react'
 import { MenuItem } from './MenuManagementUI'
 import apiClient from '@/services/apiClient'
@@ -165,7 +166,13 @@ export default function MenuItemModal({ isOpen, onClose, item, categoryId, query
                 <div className="relative w-32 h-32 bg-gray-50 rounded-2xl border-2 border-dashed border-gray-200 overflow-hidden group shrink-0">
                   {effectiveImageUrl ? (
                     <>
-                      <img src={effectiveImageUrl} className="w-full h-full object-cover" alt="Preview" />
+                      <Image 
+                        src={effectiveImageUrl} 
+                        alt="Preview"
+                        fill
+                        unoptimized={true}
+                        className="object-cover" 
+                      />
                       <button 
                         onClick={handleClearImage}
                         className="absolute top-1 right-1 p-1.5 bg-red-500 text-white rounded-lg opacity-0 group-hover:opacity-100 transition-opacity shadow-lg"
