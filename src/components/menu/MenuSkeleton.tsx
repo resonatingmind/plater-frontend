@@ -4,8 +4,8 @@ import { GripVertical, ImageIcon } from "lucide-react"
 
 export function ItemListSkeleton() {
   return (
-    <div className="flex flex-col bg-white rounded-[2rem] shadow-sm border border-[#f1f3f5] overflow-hidden">
-      <div className="p-6 border-b border-[#f1f3f5] flex flex-col gap-4 md:flex-row md:items-center justify-between">
+    <div className="flex flex-col bg-[#fafafa] rounded-[2.5rem] shadow-xl border border-[#f1f3f5] overflow-hidden">
+      <div className="p-6 border-b border-[#f1f3f5] bg-white flex flex-col gap-4 md:flex-row md:items-center justify-between">
         <div className="space-y-2">
           <div className="h-8 w-48 bg-gray-100 animate-pulse rounded-lg"></div>
           <div className="h-4 w-20 bg-gray-50 animate-pulse rounded-md"></div>
@@ -16,7 +16,7 @@ export function ItemListSkeleton() {
         </div>
       </div>
       <div className="p-4 md:p-6 bg-[#fafafa] space-y-3">
-        {Array.from({ length: 5 }).map((_, i) => (
+        {Array.from({ length: 3 }).map((_, i) => (
           <div key={i} className="bg-white rounded-2xl border border-[#f1f3f5] p-3 md:p-4 flex items-center gap-3">
             <GripVertical size={18} className="text-gray-100" />
             <div className="w-16 h-16 rounded-xl bg-gray-50 flex items-center justify-center">
