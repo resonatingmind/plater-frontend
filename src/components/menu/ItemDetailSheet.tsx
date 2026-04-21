@@ -88,14 +88,15 @@ export const ItemDetailClient: React.FC<ItemDetailClientProps> = ({
           <div className="w-10 h-1 bg-black/10 rounded-sm" />
         </div>
 
-        {/* Hero Image */}
-        <div className="relative w-full h-[240px] flex-shrink-0">
-          <Image
-            src={item.imageUrl || ""}
-            alt={item.name}
-            fill
-            className="object-cover"
-          />
+        <div className={`relative w-full ${item.imageUrl ? 'h-[240px]' : 'h-[140px] bg-[#131b2e]'} flex-shrink-0`}>
+          {item.imageUrl && (
+            <Image
+              src={item.imageUrl}
+              alt={item.name}
+              fill
+              className="object-cover"
+            />
+          )}
           <button
             onClick={() => router.back()}
             className="absolute top-4 left-4 w-10 h-10 bg-white/90 backdrop-blur-[12px] rounded-full flex items-center justify-center border-none cursor-pointer shadow-[0px_4px_12px_rgba(0,0,0,0.12)]"

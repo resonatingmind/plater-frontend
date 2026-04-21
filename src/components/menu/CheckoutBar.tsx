@@ -5,10 +5,10 @@ import { useCartStore } from "@/store/cartStore";
 import Link from "next/link";
 
 interface CheckoutBarProps {
-  restaurantSlug: string;
+  restaurantId: string;
 }
 
-export const CheckoutBar: React.FC<CheckoutBarProps> = ({ restaurantSlug }) => {
+export const CheckoutBar: React.FC<CheckoutBarProps> = ({ restaurantId }) => {
   const { getItemCount, getSubtotal } = useCartStore();
 
   const itemCount = getItemCount();

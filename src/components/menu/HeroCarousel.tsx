@@ -7,10 +7,10 @@ import { useRouter } from "next/navigation";
 
 interface HeroCarouselProps {
   items: MenuItem[];
-  restaurantSlug: string;
+  restaurantId: string;
 }
 
-export const HeroCarousel: React.FC<HeroCarouselProps> = ({ items, restaurantSlug }) => {
+export const HeroCarousel: React.FC<HeroCarouselProps> = ({ items, restaurantId }) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const router = useRouter();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -92,7 +92,7 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ items, restaurantSlu
 
   const handleItemClick = (itemId: string) => {
     if (Math.abs(touchDeltaX.current) < 5) {
-      router.push(`/menu/${restaurantSlug}/item/${itemId}`);
+      router.push(`/r/${restaurantId}/item/${itemId}`);
     }
   };
 
@@ -125,14 +125,18 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ items, restaurantSlu
             onClick={() => handleItemClick(item.id)}
             className="flex-shrink-0 w-full h-[220px] relative cursor-pointer"
           >
-            <Image
-              src={item.imageUrl || ""}
-              alt={item.name}
-              fill
-              className="object-cover pointer-events-none"
-              priority
-              draggable={false}
-            />
+            {item.imageUrl ? (
+              <Image
+                src={item.imageUrl}
+                alt={item.name}
+                fill
+                className="object-cover pointer-events-none"
+                priority
+                draggable={false}
+              />
+            ) : (
+              <div className="w-full h-full bg-[#131b2e] pointer-events-none" />
+            )}
             <div
               className="absolute inset-0"
               style={{

@@ -1,4 +1,5 @@
 import { MenuItem, MenuCategory, Restaurant } from "@/types/menu";
+import apiClient from "@/services/apiClient";
 
 export const MOCK_RESTAURANTS: Restaurant[] = [
   {
@@ -202,36 +203,113 @@ export const PIZZA_CATEGORIES: MenuCategory[] = [
   }
 ];
 
-export async function getRestaurantBySlug(slug: string): Promise<Restaurant | null> {
-  // Simulate API delay
-  await new Promise(resolve => setTimeout(resolve, 500));
-  const restaurant = MOCK_RESTAURANTS.find(r => r.slug === slug);
-  return restaurant || null;
-}
-
-export async function getMenuCategoriesWithItems(restaurantId: string): Promise<MenuCategory[]> {
-  await new Promise(resolve => setTimeout(resolve, 800));
-  
-  const restaurant = MOCK_RESTAURANTS.find(r => r.id === restaurantId);
-  if (!restaurant) return INDIAN_CATEGORIES; // Fallback
-
-  switch (restaurant.slug) {
-    case 'burger-house':
-      return BURGER_CATEGORIES;
-    case 'pizza-palace':
-      return PIZZA_CATEGORIES;
-    case 'spice-garden':
-    default:
-      return INDIAN_CATEGORIES;
+export async function getRestaurantById(publicId: string): Promise<Restaurant | null> {
+  try {
+    const response = await apiClient.get(`/guest/restaurant/${publicId}`);
+    const data = response.data.data;
+    if (!data) return null;
+    return {
+      id: data.publicId,
+      name: data.name,
+      slug: data.publicId,
+      logoUrl: data.logoUrl,
+      bannerUrl: null,
+      acceptingOrders: data.isActive,
+      currency: data.currency,
+      _originalData: data,
+    } as any;
+  } catch (error) {
+    return null;
   }
 }
 
-export async function getFeaturedItems(restaurantId: string): Promise<MenuItem[]> {
-  const categories = await getMenuCategoriesWithItems(restaurantId);
+export async function getMenuCategoriesWithItems(publicId: string): Promise<MenuCategory[]> {
+  try {
+    const response = await apiClient.get(`/guest/restaurant/${publicId}`);
+    const data = response.data.data;
+    if (!data || !data.categories) return [];
+
+    return data.categories.map((cat: any) => ({
+      id: cat.id,
+      name: cat.name,
+      sortOrder: cat.position,
+      items: cat.items.map((item: any) => ({
+        id: item.id,
+        name: item.name,
+        description: item.description,
+        price: item.price,
+        discountedPrice: null,
+        imageUrl: item.imageUrl,
+        foodType: item.foodType,
+        status: item.isAvailable ? 'AVAILABLE' : 'UNAVAILABLE',
+        isPopular: false,
+        isSpicy: false,
+        allergens: [],
+        calories: 0,
+        tags: [],
+        customizationGroups: []
+      }))
+    }));
+  } catch (error) {
+    return [];
+  }
+}
+
+export async function getFeaturedItems(publicId: string): Promise<MenuItem[]> {
+  const categories = await getMenuCategoriesWithItems(publicId);
   const allItems = categories.flatMap(c => c.items);
-  return allItems.filter(item => item.isPopular).slice(0, 5);
+  return allItems.slice(0, 5);
+}
+
+export async function getFullMenu(publicId: string) {
+  try {
+    const response = await apiClient.get(`/guest/restaurant/${publicId}`);
+    const data = response.data.data;
+    if (!data) return { restaurant: null, categories: [], featuredItems: [] };
+
+    const restaurant = {
+      id: data.publicId,
+      name: data.name,
+      slug: data.publicId,
+      logoUrl: data.logoUrl,
+      bannerUrl: null,
+      acceptingOrders: data.isActive,
+      currency: data.currency,
+      _originalData: data,
+    } as any;
+
+    const categories = (data.categories || []).map((cat: any) => ({
+      id: cat.id,
+      name: cat.name,
+      sortOrder: cat.position,
+      items: cat.items.map((item: any) => ({
+        id: item.id,
+        name: item.name,
+        description: item.description,
+        price: item.price,
+        discountedPrice: null,
+        imageUrl: item.imageUrl,
+        foodType: item.foodType,
+        status: item.isAvailable ? 'AVAILABLE' : 'UNAVAILABLE',
+        isPopular: false,
+        isSpicy: false,
+        allergens: [],
+        calories: 0,
+        tags: [],
+        customizationGroups: []
+      }))
+    }));
+
+    const allItems = categories.flatMap((c: any) => c.items);
+    const featuredItems = allItems.slice(0, 5);
+
+    return { restaurant, categories, featuredItems };
+  } catch (error) {
+    console.error("Failed to fetch full menu:", error);
+    return { restaurant: null, categories: [], featuredItems: [] };
+  }
 }
 
 export async function getTableByToken(token: string) {
-  return { id: 'table-7', name: 'Table 7' };
+  return { id: token, name: `Table ${token}` };
 }

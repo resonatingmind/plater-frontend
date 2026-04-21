@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getRestaurantBySlug, getMenuCategoriesWithItems } from "@/lib/menu";
+import { getRestaurantById, getMenuCategoriesWithItems } from "@/lib/menu";
 import { ItemDetailClient } from "@/components/menu/ItemDetailSheet";
 
 export default async function ItemPage({
@@ -9,7 +9,7 @@ export default async function ItemPage({
 }) {
   const { restaurantId, itemId } = await params;
 
-  const restaurant = await getRestaurantBySlug(restaurantId);
+  const restaurant = await getRestaurantById(restaurantId);
   if (!restaurant) notFound();
 
   const categories = await getMenuCategoriesWithItems(restaurant.id);

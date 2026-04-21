@@ -12,37 +12,79 @@ import { Restaurant, MenuCategory, MenuItem } from "@/types/menu";
 import { useCartStore } from "@/store/cartStore";
 import { useRouter } from "next/navigation";
 
+// Data fetching helper
+import { getFullMenu } from "@/lib/menu";
+
 interface MenuPageClientProps {
-  restaurant: Restaurant;
-  categories: MenuCategory[];
-  featuredItems: MenuItem[];
-  table: { name: string } | null;
-  tableToken?: string;
+  restaurantId: string;
+  tableId?: string;
 }
 
 export const MenuPageClient: React.FC<MenuPageClientProps> = ({
-  restaurant,
-  categories,
-  featuredItems,
-  table,
-  tableToken,
+  restaurantId,
+  tableId,
 }) => {
   const router = useRouter();
   const { setRestaurantAndTable } = useCartStore();
+
+  const [restaurant, setRestaurant] = useState<Restaurant | null>(null);
+  const [categories, setCategories] = useState<MenuCategory[]>([]);
+  const [featuredItems, setFeaturedItems] = useState<MenuItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+
   const [searchQuery, setSearchQuery] = useState("");
   const [activeFilters, setActiveFilters] = useState<Set<string>>(new Set());
-  const [activeCategoryId, setActiveCategoryId] = useState(categories[0]?.id || "");
+  const [activeCategoryId, setActiveCategoryId] = useState("");
 
   useEffect(() => {
-    if (restaurant.id) {
+    let isMounted = true;
+    async function fetchData() {
+      try {
+        const { restaurant: _restaurant, categories: _categories, featuredItems: _featured } = await getFullMenu(restaurantId);
+        
+        if (!_restaurant) {
+          if (isMounted) {
+            setError(true);
+            setLoading(false);
+          }
+          return;
+        }
+
+        if (isMounted) {
+          setRestaurant(_restaurant);
+          setCategories(_categories);
+          setFeaturedItems(_featured);
+          if (_categories.length > 0) {
+            setActiveCategoryId(_categories[0].id);
+          }
+          setLoading(false);
+        }
+      } catch (err) {
+        if (isMounted) {
+          setError(true);
+          setLoading(false);
+        }
+      }
+    }
+
+    fetchData();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [restaurantId]);
+
+  useEffect(() => {
+    if (restaurant?.id) {
       setRestaurantAndTable(
-        restaurant.id, 
-        restaurant.slug, 
-        tableToken || "anonymous", 
-        table?.name || "Table"
+        restaurant.id,
+        restaurant.slug,
+        tableId || "anonymous",
+        tableId ? `Table ${tableId}` : "Table"
       );
     }
-  }, [restaurant.id, tableToken, setRestaurantAndTable]);
+  }, [restaurant?.id, restaurant?.slug, tableId, setRestaurantAndTable]);
 
   const toggleFilter = (filter: string) => {
     const newFilters = new Set(activeFilters);
@@ -107,6 +149,8 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
   activeCategoryIdRef.current = activeCategoryId;
 
   useEffect(() => {
+    if (categories.length === 0) return;
+
     const observerOptions = {
       root: null,
       rootMargin: "-115px 0px -60% 0px",
@@ -131,6 +175,32 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
     return () => observer.disconnect();
   }, [categories]);
 
+  if (loading) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[100dvh] bg-[#f8f9fa] selection:bg-[#fd8b00]/20">
+        <div className="w-12 h-12 border-4 border-[#fd8b00]/20 border-t-[#fd8b00] rounded-full animate-spin"></div>
+      </div>
+    );
+  }
+
+  if (error || !restaurant) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[100dvh] bg-[#f8f9fa] p-8 text-center">
+        <h1 className="text-2xl font-bold mb-2 text-black">Menu not found</h1>
+        <p className="text-muted-foreground">The restaurant you are looking for does not exist.</p>
+      </div>
+    );
+  }
+
+  if (!restaurant.acceptingOrders) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[100dvh] bg-[#f8f9fa] p-8 text-center">
+        <h1 className="text-2xl font-bold mb-2 text-black">Kitchen is Closed</h1>
+        <p className="text-muted-foreground">This restaurant is currently not accepting orders.</p>
+      </div>
+    );
+  }
+
   const totalResultsCount = filteredCategories.reduce(
     (acc, cat) => acc + cat.items.length,
     0
@@ -146,12 +216,12 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
         .menu-main img { will-change: transform, opacity; }
       `}</style>
 
-      <Navbar restaurantName={restaurant.name} />
+      <Navbar restaurantName={restaurant.name} tableId={tableId} />
 
       <main className="max-w-[448px] md:max-w-[640px] lg:max-w-[720px] xl:max-w-[800px] mx-auto">
         {!searchQuery && activeFilters.size === 0 && (
           <div className="md:rounded-2xl md:overflow-hidden md:mx-4 md:mt-2 md:shadow-[0px_8px_24px_rgba(25,28,29,0.08)]">
-            <HeroCarousel items={featuredItems} restaurantSlug={restaurant.slug} />
+            <HeroCarousel items={featuredItems} restaurantId={restaurantId} />
           </div>
         )}
 
@@ -178,7 +248,7 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
                 key={category.id}
                 category={category}
                 onItemClick={(id) =>
-                  router.push(`/menu/${restaurant.slug}/item/${id}`)
+                  router.push(`/r/${restaurantId}/item/${id}`)
                 }
               />
             ))
@@ -201,8 +271,8 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
         <div className="h-[140px]" />
       </main>
 
-      <CheckoutBar restaurantSlug={restaurant.slug} />
-      <BottomTabBar restaurantSlug={restaurant.slug} />
+      <CheckoutBar restaurantId={restaurantId} />
+      <BottomTabBar restaurantId={restaurantId} />
     </div>
   );
 };

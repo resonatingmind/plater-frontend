@@ -12,6 +12,7 @@ export default function CartPageClient() {
   const { 
     items, 
     tableName, 
+    restaurantId, 
     restaurantSlug, 
     globalNote,
     getSubtotal,
@@ -28,8 +29,8 @@ export default function CartPageClient() {
   const total = subtotal + gst;
 
   const handleBack = () => {
-    if (restaurantSlug) {
-      router.push(`/menu/${restaurantSlug}`);
+    if (restaurantId) {
+      router.push(`/r/${restaurantId}`);
     } else {
       router.back();
     }
@@ -331,7 +332,7 @@ export default function CartPageClient() {
         </div>
       </div>
 
-      {restaurantSlug && <BottomTabBar restaurantSlug={restaurantSlug} />}
+      {restaurantId && <BottomTabBar restaurantId={restaurantId} />}
     </div>
   );
 }

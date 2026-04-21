@@ -14,6 +14,7 @@ export default function CheckoutPageClient() {
   const { 
     items, 
     tableName, 
+    restaurantId,
     restaurantSlug,
     getSubtotal,
     clearCart
@@ -78,7 +79,7 @@ export default function CheckoutPageClient() {
           Your cart is empty
         </h2>
         <button 
-          onClick={() => router.push(`/menu/${restaurantSlug}`)}
+          onClick={() => router.push(`/r/${restaurantId}`)}
           className="mt-4 text-black font-bold text-sm underline"
         >
           Return to Menu

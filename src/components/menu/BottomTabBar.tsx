@@ -5,20 +5,20 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 interface BottomTabBarProps {
-  restaurantSlug: string;
+  restaurantId: string;
 }
 
-export const BottomTabBar: React.FC<BottomTabBarProps> = ({ restaurantSlug }) => {
+export const BottomTabBar: React.FC<BottomTabBarProps> = ({ restaurantId }) => {
   const pathname = usePathname();
 
-  const isMenuActive = pathname === `/menu/${restaurantSlug}`;
-  const isOrdersActive = pathname === `/menu/${restaurantSlug}/orders`;
+  const isMenuActive = pathname === `/r/${restaurantId}`;
+  const isOrdersActive = pathname === `/r/${restaurantId}/orders`;
 
   return (
     <div className="fixed bottom-0 left-0 right-0 z-50 h-[64px] bg-white/80 backdrop-blur-xl border-t border-[#f3f4f5] flex justify-center pb-safe">
       <div className="w-full max-w-[448px] md:max-w-[640px] lg:max-w-[720px] xl:max-w-[800px] flex h-full">
         <Link
-          href={`/menu/${restaurantSlug}`}
+          href={`/r/${restaurantId}`}
           className={`flex-1 flex flex-col items-center justify-center gap-1 no-underline transition-all duration-300 ${isMenuActive ? "text-black" : "text-[#76777d]"}`}
         >
           <div className="relative">
@@ -40,7 +40,7 @@ export const BottomTabBar: React.FC<BottomTabBarProps> = ({ restaurantSlug }) =>
         </Link>
 
         <Link
-          href={`/menu/${restaurantSlug}/orders`}
+          href={`/r/${restaurantId}/orders`}
           className={`flex-1 flex flex-col items-center justify-center gap-1 no-underline transition-all duration-300 ${isOrdersActive ? "text-black" : "text-[#76777d]"}`}
         >
           <div className="relative">
