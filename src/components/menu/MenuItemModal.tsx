@@ -5,7 +5,7 @@ import { X, Upload, ImageIcon, Loader2, Trash2 } from 'lucide-react'
 import { MenuItem } from './MenuManagementUI'
 import apiClient from '@/services/apiClient'
 import toast from 'react-hot-toast'
-import { QueryClient } from '@tanstack/react-query'
+import { useMutation, QueryClient } from '@tanstack/react-query'
 
 interface MenuItemModalProps {
   isOpen: boolean
@@ -27,8 +27,6 @@ export default function MenuItemModal({ isOpen, onClose, item, categoryId, query
     imageUrl: item?.imageUrl || ''
   })
   
-  const [isUploading, setIsUploading] = useState(false)
-  const [isSaving, setIsSaving] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   // Sync with item prop if it changes while open
@@ -54,7 +52,23 @@ export default function MenuItemModal({ isOpen, onClose, item, categoryId, query
     }
   }, [item, isOpen])
 
-  if (!isOpen) return null
+  const mutation = useMutation({
+    mutationFn: async (payload: any) => {
+      if (isCreateMode) {
+        return apiClient.post('/menu/items', payload)
+      } else {
+        return apiClient.put(`/menu/items/${item.id}`, payload)
+      }
+    },
+    onSuccess: () => {
+      toast.success(isCreateMode ? 'Item added' : 'Item updated')
+      queryClient.invalidateQueries({ queryKey: ['menu'] })
+      onClose()
+    },
+    onError: () => {
+      toast.error(isCreateMode ? 'Failed to add item' : 'Failed to update item')
+    }
+  })
 
   const handleSubmit = async () => {
     if (!formData.name.trim() || !formData.price) {
@@ -62,44 +76,23 @@ export default function MenuItemModal({ isOpen, onClose, item, categoryId, query
       return
     }
 
-    setIsSaving(true)
-    try {
-      const payload = {
-        ...formData,
-        price: parseFloat(formData.price),
-        categoryId: item?.categoryId || categoryId
-      }
-
-      if (isCreateMode) {
-        await apiClient.post('/menu/items', payload)
-        toast.success('Item added')
-      } else {
-        await apiClient.put(`/menu/items/${item.id}`, payload)
-        toast.success('Item updated')
-      }
-      
-      queryClient.invalidateQueries({ queryKey: ['menu'] })
-      onClose()
-    } catch {
-      toast.error(isCreateMode ? 'Failed to add item' : 'Failed to update item')
-    } finally {
-      setIsSaving(false)
+    const payload = {
+      ...formData,
+      price: parseFloat(formData.price),
+      categoryId: item?.categoryId || categoryId
     }
+    
+    mutation.mutate(payload)
   }
 
-  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (!file) return
-
-    setIsUploading(true)
-    const fileFormData = new FormData()
-    fileFormData.append('image', file)
-
-    try {
+  const uploadMutation = useMutation({
+    mutationFn: async (fileFormData: FormData) => {
       const res = await apiClient.post('/upload/image?folder=menu-items', fileFormData, {
         headers: { 'Content-Type': 'multipart/form-data' }
       })
-      const url = res.data.url
+      return res.data.url
+    },
+    onSuccess: async (url: string) => {
       setFormData(prev => ({ ...prev, imageUrl: url }))
       
       // Auto-save image if in edit mode
@@ -108,12 +101,25 @@ export default function MenuItemModal({ isOpen, onClose, item, categoryId, query
         queryClient.invalidateQueries({ queryKey: ['menu'] })
         toast.success('Image updated')
       }
-    } catch (err) {
+    },
+    onError: () => {
       toast.error('Failed to upload image')
-    } finally {
-      setIsUploading(false)
     }
+  })
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    const fileFormData = new FormData()
+    fileFormData.append('image', file)
+    uploadMutation.mutate(fileFormData)
   }
+
+  const isSaving = mutation.isPending
+  const isUploading = uploadMutation.isPending
+
+  if (!isOpen) return null
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">

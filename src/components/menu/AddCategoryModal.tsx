@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { X, Loader2 } from 'lucide-react'
 import apiClient from '@/services/apiClient'
 import toast from 'react-hot-toast'
-import { QueryClient } from '@tanstack/react-query'
+import { useMutation, QueryClient } from '@tanstack/react-query'
 
 interface AddCategoryModalProps {
   isOpen: boolean
@@ -14,29 +14,33 @@ interface AddCategoryModalProps {
 
 export default function AddCategoryModal({ isOpen, onClose, queryClient }: AddCategoryModalProps) {
   const [name, setName] = useState('')
-  const [isSaving, setIsSaving] = useState(false)
 
-  if (!isOpen) return null
+  const mutation = useMutation({
+    mutationFn: async (name: string) => {
+      return apiClient.post('/menu/categories', { name: name.trim() })
+    },
+    onSuccess: () => {
+      toast.success('Category added')
+      queryClient.invalidateQueries({ queryKey: ['menu'] })
+      setName('')
+      onClose()
+    },
+    onError: () => {
+      toast.error('Failed to add category')
+    }
+  })
 
   const handleSubmit = async () => {
     if (!name.trim()) {
       toast.error('Please enter a category name')
       return
     }
-
-    setIsSaving(true)
-    try {
-      await apiClient.post('/menu/categories', { name: name.trim() })
-      toast.success('Category added')
-      queryClient.invalidateQueries({ queryKey: ['menu'] })
-      setName('')
-      onClose()
-    } catch {
-      toast.error('Failed to add category')
-    } finally {
-      setIsSaving(false)
-    }
+    mutation.mutate(name)
   }
+
+  const isSaving = mutation.isPending
+
+  if (!isOpen) return null
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">

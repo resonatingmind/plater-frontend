@@ -7,7 +7,7 @@ import { GripVertical, Trash2, Edit2, ImageIcon } from 'lucide-react'
 import { MenuItem } from './MenuManagementUI'
 import apiClient from '@/services/apiClient'
 import toast from 'react-hot-toast'
-import { QueryClient } from '@tanstack/react-query'
+import { useMutation, QueryClient } from '@tanstack/react-query'
 import MenuItemModal from './MenuItemModal'
 
 export default function MenuItemRow({ item, queryClient }: { item: MenuItem, queryClient: QueryClient }) {
@@ -20,6 +20,57 @@ export default function MenuItemRow({ item, queryClient }: { item: MenuItem, que
   const [price, setPrice] = useState(item.price.toString())
   const [showConfirmDelete, setShowConfirmDelete] = useState(false)
 
+  const updateMutation = useMutation({
+    mutationFn: (fields: Partial<MenuItem>) => apiClient.put(`/menu/items/${item.id}`, fields),
+    onMutate: async (newFields) => {
+      await queryClient.cancelQueries({ queryKey: ['menu'] })
+      const previousMenu = queryClient.getQueryData(['menu'])
+      queryClient.setQueryData(['menu'], (old: any[] | undefined) => 
+        old?.map((cat: any) => ({
+          ...cat,
+          items: cat.items.map((i: any) => i.id === item.id ? { ...i, ...newFields } : i)
+        }))
+      )
+      return { previousMenu }
+    },
+    onError: (err, variables, context: any) => {
+      if (context?.previousMenu) {
+        queryClient.setQueryData(['menu'], context.previousMenu)
+      }
+      toast.error('Failed to update item')
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ['menu'] })
+    }
+  })
+
+  const deleteMutation = useMutation({
+    mutationFn: () => apiClient.delete(`/menu/items/${item.id}`),
+    onMutate: async () => {
+      await queryClient.cancelQueries({ queryKey: ['menu'] })
+      const previousMenu = queryClient.getQueryData(['menu'])
+      queryClient.setQueryData(['menu'], (old: any[] | undefined) => 
+        old?.map((cat: any) => ({
+          ...cat,
+          items: cat.items.filter((i: any) => i.id !== item.id)
+        }))
+      )
+      return { previousMenu }
+    },
+    onSuccess: () => {
+      toast.success('Item deleted')
+    },
+    onError: (err, variables, context: any) => {
+      if (context?.previousMenu) {
+        queryClient.setQueryData(['menu'], context.previousMenu)
+      }
+      toast.error('Failed to delete item')
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ['menu'] })
+    }
+  })
+
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
@@ -27,14 +78,8 @@ export default function MenuItemRow({ item, queryClient }: { item: MenuItem, que
     boxShadow: isDragging ? '0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)' : 'none',
   }
 
-  const handleUpdate = async (field: Partial<MenuItem>) => {
-    try {
-      await apiClient.put(`/menu/items/${item.id}`, field)
-      queryClient.invalidateQueries({ queryKey: ['menu'] })
-    } catch {
-      toast.error('Failed to update')
-      queryClient.invalidateQueries({ queryKey: ['menu'] })
-    }
+  const handleUpdate = (field: Partial<MenuItem>) => {
+    updateMutation.mutate(field)
   }
 
   const handleNameSave = () => {
@@ -64,14 +109,8 @@ export default function MenuItemRow({ item, queryClient }: { item: MenuItem, que
     handleUpdate({ foodType: item.foodType === 'VEG' ? 'NON_VEG' : 'VEG' })
   }
 
-  const handleDelete = async () => {
-    try {
-      await apiClient.delete(`/menu/items/${item.id}`)
-      toast.success('Item deleted')
-      queryClient.invalidateQueries({ queryKey: ['menu'] })
-    } catch {
-      toast.error('Failed to delete item')
-    }
+  const handleDelete = () => {
+    deleteMutation.mutate()
   }
 
   return (
@@ -193,7 +232,7 @@ export default function MenuItemRow({ item, queryClient }: { item: MenuItem, que
           <div className="flex items-center justify-between md:justify-end gap-4 shrink-0 border-t md:border-t-0 border-[#f1f3f5] pt-3 md:pt-0 mt-1 md:mt-0">
             <div className="flex items-center gap-3">
               {/* Availability Toggle */}
-              <label className="flex items-center cursor-pointer gap-2">
+              <label className={`flex items-center cursor-pointer gap-2 ${updateMutation.isPending ? 'opacity-60 pointer-events-none' : ''}`}>
                 <span className="md:hidden text-[11px] font-black uppercase tracking-wider text-gray-400">Available</span>
                 <div className="relative">
                   <input type="checkbox" className="sr-only" checked={item.isAvailable} onChange={toggleAvailability} />
@@ -203,7 +242,7 @@ export default function MenuItemRow({ item, queryClient }: { item: MenuItem, que
               </label>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className={`flex items-center gap-2 ${deleteMutation.isPending ? 'opacity-50 pointer-events-none' : ''}`}>
               <button 
                 className="text-gray-400 hover:text-black p-2 rounded-xl hover:bg-gray-100 transition-colors"
                 onClick={() => setIsModalOpen(true)}

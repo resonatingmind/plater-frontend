@@ -1,12 +1,13 @@
 "use client"
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import apiClient from '@/services/apiClient'
 import CategoryList from './CategoryList'
 import ItemList from './ItemList'
 import AddCategoryModal from './AddCategoryModal'
-import { Loader2, Plus, UtensilsCrossed } from 'lucide-react'
+import { Plus, UtensilsCrossed } from 'lucide-react'
+import MenuSkeleton from './MenuSkeleton'
 
 export interface MenuItem {
   id: string
@@ -41,18 +42,16 @@ export default function MenuManagementUI() {
   })
 
   // Set initial active category if none selected
-  if (!activeCategoryId && categories.length > 0) {
-    setActiveCategoryId(categories[0].id)
-  }
+  useEffect(() => {
+    if (!activeCategoryId && categories && categories.length > 0) {
+      setActiveCategoryId(categories[0].id)
+    }
+  }, [categories, activeCategoryId])
 
-  const activeCategory = categories.find(c => c.id === activeCategoryId) || categories[0]
+  const activeCategory = categories?.find(c => c.id === activeCategoryId) || categories?.[0]
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-[400px] w-full">
-        <Loader2 className="w-10 h-10 animate-spin text-black" />
-      </div>
-    )
+    return <MenuSkeleton />
   }
 
   return (
