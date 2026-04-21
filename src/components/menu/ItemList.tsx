@@ -54,7 +54,7 @@ export default function ItemList({
   }
 
   return (
-    <div className="flex flex-col bg-white rounded-[2rem] shadow-sm border border-[#f1f3f5]">
+    <div className="flex flex-col bg-white">
       {/* Header & Search */}
       <div className="p-6 border-b border-[#f1f3f5] shrink-0 sticky top-0 md:relative bg-white z-10 flex flex-col gap-4 md:flex-row md:items-center justify-between">
         <div>
@@ -83,7 +83,7 @@ export default function ItemList({
       </div>
 
       {/* Items Area */}
-      <div className="w-full p-4 md:p-6 bg-[#fafafa] pb-10 md:pb-12">
+      <div className="w-full p-4 md:p-6 bg-[#fafafa]">
         
         <MenuItemModal 
           isOpen={isAdding} 
@@ -93,7 +93,7 @@ export default function ItemList({
         />
 
         {filteredItems.length === 0 && !isAdding ? (
-          <div className="flex flex-col items-center justify-center p-12 mt-12 bg-white rounded-3xl border border-dashed border-gray-200">
+          <div className="flex flex-col items-center justify-center p-8 bg-white rounded-3xl border border-dashed border-gray-200">
              <div className="bg-gray-50 rounded-full p-4 mb-4">
                <SearchIcon className="w-8 h-8 text-gray-400" />
              </div>

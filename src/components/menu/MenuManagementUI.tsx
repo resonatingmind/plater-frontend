@@ -102,14 +102,14 @@ export default function MenuManagementUI() {
         {/* RIGHT PANEL: Items */}
         <div className="flex-1 min-w-0 w-full">
           {activeCategory ? (
-            <div className="bg-white rounded-[2.5rem] shadow-xl border border-[#f1f3f5] overflow-hidden min-h-[600px] flex flex-col">
+            <div className="bg-[#fafafa] rounded-[2.5rem] shadow-xl border border-[#f1f3f5] overflow-hidden flex flex-col">
               <ItemList 
                 category={activeCategory} 
                 queryClient={queryClient} 
               />
             </div>
           ) : (
-            <div className="bg-white rounded-[2.5rem] p-12 flex flex-col items-center justify-center text-center shadow-xl border border-[#f1f3f5] h-full min-h-[400px]">
+            <div className="bg-white rounded-[2.5rem] p-12 flex flex-col items-center justify-center text-center shadow-xl border border-[#f1f3f5]">
               <div className="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mb-6">
                 <UtensilsCrossed size={40} className="text-gray-300" />
               </div>
