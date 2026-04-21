@@ -97,7 +97,7 @@ export default function AdvancedSettings({ register, errors, watch, setValue }: 
         <div className="bg-white px-6 py-6 rounded-[calc(1.5rem_-_4px)] shadow-[0px_4px_16px_rgba(25,28,29,0.04)] flex flex-col gap-6">
           <h2 className="font-[family-name:var(--font-manrope)] font-extrabold text-[1.25rem] tracking-tight">Operating Hours</h2>
           <div className="grid gap-8">
-            <div className="grid gap-6 grid-cols-2">
+            <div className="grid gap-6 grid-cols-1 md:grid-cols-2">
               <div className="flex flex-col gap-2">
                 <div className="flex items-center gap-2.5">
                   <span className="material-symbols-outlined text-[1.125rem] text-[#7c839b]">schedule</span>
@@ -123,7 +123,7 @@ export default function AdvancedSettings({ register, errors, watch, setValue }: 
                   {...register("closingTime")} 
                   className="w-full bg-[#f3f4f5] rounded-xl px-4 py-3 text-[0.9375rem] text-[#191c1d] outline-none transition-[border-color] duration-200 font-[family-name:var(--font-inter)] box-border border-2 border-transparent focus:border-[#131b2e]" 
                 />
-                <p className="text-[0.65rem] text-[#7c839b] font-medium mt-1 italic">
+                <p className="text-[0.65rem] text-[#7c839b] font-medium mt-1 italic leading-tight">
                   Shop will automatically switch to "Closed" status at this time.
                 </p>
                 {errors.closingTime && <span className="text-[#ba1a1a] text-[0.7rem] font-medium ml-1">{errors.closingTime.message}</span>}
