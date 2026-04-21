@@ -3,13 +3,16 @@
 import { useState, useEffect } from "react"
 import { Plus } from "lucide-react"
 import TableTile from "@/components/tables/TableTile"
-import OrdersPanel from "@/components/tables/OrdersPanel"
-import QRModal from "@/components/tables/QRModal"
-import AddTableModal from "@/components/tables/AddTableModal"
-import DeleteTableModal from "@/components/tables/DeleteTableModal"
 import DisabledStateOverlay from "@/components/tables/DisabledStateOverlay"
 import toast from "react-hot-toast"
 import apiClient from "@/services/apiClient"
+import dynamic from 'next/dynamic'
+import { useQuery } from '@tanstack/react-query'
+
+const OrdersPanel = dynamic(() => import("@/components/tables/OrdersPanel"), { ssr: false })
+const QRModal = dynamic(() => import("@/components/tables/QRModal"), { ssr: false })
+const AddTableModal = dynamic(() => import("@/components/tables/AddTableModal"), { ssr: false })
+const DeleteTableModal = dynamic(() => import("@/components/tables/DeleteTableModal"), { ssr: false })
 
 interface Table {
   id: string
@@ -20,49 +23,21 @@ interface Table {
   }
 }
 
-// Updated Mock orders
-const MOCK_ORDERS = [
-  { 
-    id: "782", 
-    orderNumber: "782",
-    status: "preparing" as const, 
-    amount: 450, 
-    time: "12m ago",
-    paymentStatus: "Not Paid" as const,
-    items: [
-      { name: "Butter Chicken", quantity: 1 },
-      { name: "Garlic Naan", quantity: 2 }
-    ]
-  },
-  { 
-    id: "785", 
-    orderNumber: "785",
-    status: "pending" as const, 
-    amount: 120, 
-    time: "5m ago",
-    paymentStatus: "Paid" as const,
-    items: [
-      { name: "Mango Lassi", quantity: 2 }
-    ]
-  },
-]
+// Mock orders removed as we'll fetch real ones
 
 export default function TablesPage() {
-  const [tables, setTables] = useState<Table[]>([])
-  const [loading, setLoading] = useState(true)
   const [isEnabled, setIsEnabled] = useState(true)
   const [resPublicId, setResPublicId] = useState<string>("")
-  
+
   const fetchTables = async () => {
-    try {
-      const res = await apiClient.get('/tables')
-      setTables(res.data)
-    } catch (error: any) {
-      toast.error("Failed to load tables")
-    } finally {
-      setLoading(false)
-    }
+    const res = await apiClient.get('/tables?page=1&limit=20')
+    return res.data.data // returning tables from { data: [], meta: {} }
   }
+
+  const { data: tables = [], isLoading: loading, refetch } = useQuery({
+    queryKey: ['tables'],
+    queryFn: fetchTables,
+  })
 
   useEffect(() => {
     const storedRestaurant = localStorage.getItem("plater_restaurant")
@@ -76,8 +51,7 @@ export default function TablesPage() {
       }
     }
     
-    fetchTables()
-
+    // Tables now fetched by React Query hook
     const checkStatus = () => {
       const stored = localStorage.getItem("plater_restaurant")
       if (stored) {
@@ -104,7 +78,7 @@ export default function TablesPage() {
     setIsActionLoading(true)
     try {
       const res = await apiClient.post('/tables', { name })
-      setTables([...tables, res.data])
+      refetch()
       toast.success(`${res.data.name} created!`)
       setIsAddOpen(false)
     } catch (error: any) {
@@ -119,7 +93,7 @@ export default function TablesPage() {
     setIsActionLoading(true)
     try {
       await apiClient.delete(`/tables/${selectedTable.id}`)
-      setTables(tables.filter(t => t.id !== selectedTable.id))
+      refetch()
       toast.success(`${selectedTable.name} removed`)
       setIsDeleteOpen(false)
       setSelectedTable(null)
@@ -178,7 +152,14 @@ export default function TablesPage() {
 
         {/* Tables Grid */}
         <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-          {tables.map((table) => (
+          {loading ? (
+            Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="bg-white rounded-[2rem] p-6 h-[180px] animate-pulse border border-[#f1f3f5]">
+                <div className="h-6 w-24 bg-gray-200 rounded-lg mb-8"></div>
+                <div className="h-10 w-10 bg-gray-200 rounded-full"></div>
+              </div>
+            ))
+          ) : tables.map((table: Table) => (
             <TableTile
               key={table.id}
               id={table.id}
@@ -206,35 +187,35 @@ export default function TablesPage() {
       {/* Overlays/Modals */}
       {!isEnabled && <DisabledStateOverlay />}
 
-      <OrdersPanel
+      {isOrdersOpen && <OrdersPanel
         isOpen={isOrdersOpen}
         onClose={() => setIsOrdersOpen(false)}
+        tableId={selectedTable?.id || ""}
         tableName={selectedTable?.name || ""}
-        orders={selectedTable?._count?.orders ? MOCK_ORDERS.slice(0, selectedTable._count.orders) : []}
-      />
+      />}
 
-      <QRModal
+      {isQROpen && <QRModal
         isOpen={isQROpen}
         onClose={() => setIsQROpen(false)}
         tableName={selectedTable?.name || ""}
         qrUrl={selectedTable ? `${appBaseUrl}/r/${resPublicId}/t/${selectedTable.code}` : ""}
-      />
+      />}
 
-      <AddTableModal
+      {isAddOpen && <AddTableModal
         isOpen={isAddOpen}
         onClose={() => setIsAddOpen(false)}
         onAdd={handleAddTable}
         defaultName={`Table ${nextTableNumber}`}
         isLoading={isActionLoading}
-      />
+      />}
 
-      <DeleteTableModal
+      {isDeleteOpen && <DeleteTableModal
         isOpen={isDeleteOpen}
         onClose={() => setIsDeleteOpen(false)}
         onConfirm={handleDeleteTable}
         tableName={selectedTable?.name || ""}
         isLoading={isActionLoading}
-      />
+      />}
     </div>
   )
 }

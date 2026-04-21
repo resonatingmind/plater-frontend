@@ -3,24 +3,38 @@
 import { motion, AnimatePresence } from "framer-motion"
 import { X, Clock, IndianRupee } from "lucide-react"
 
+import apiClient from "@/services/apiClient"
+import { useQuery } from '@tanstack/react-query'
+import { Loader2 } from "lucide-react"
+
 interface Order {
   id: string
-  orderNumber: string
-  items: { name: string, quantity: number }[]
-  status: 'pending' | 'preparing' | 'ready' | 'served'
-  amount: number
-  time: string
-  paymentStatus: 'Paid' | 'Not Paid'
+  orderNumber?: string // Add optional handling
+  items?: { name: string, quantity: number }[]
+  status: 'NOT_ACCEPTED' | 'ACCEPTED' | 'PREPARING' | 'SERVED' | string
+  totalAmount: number
+  createdAt: string
+  isPaid: boolean
 }
 
 interface OrdersPanelProps {
   isOpen: boolean
   onClose: () => void
+  tableId: string
   tableName: string
-  orders: Order[]
 }
 
-export default function OrdersPanel({ isOpen, onClose, tableName, orders }: OrdersPanelProps) {
+export default function OrdersPanel({ isOpen, onClose, tableId, tableName }: OrdersPanelProps) {
+  const { data: orders = [], isLoading } = useQuery({
+    queryKey: ['orders', tableId],
+    queryFn: async () => {
+      if (!tableId) return []
+      const res = await apiClient.get(`/tables/${tableId}/orders`)
+      return res.data
+    },
+    enabled: isOpen && !!tableId
+  })
+
   return (
     <AnimatePresence>
       {isOpen && (
@@ -65,22 +79,26 @@ export default function OrdersPanel({ isOpen, onClose, tableName, orders }: Orde
                 </span>
               </div>
 
-              {orders.length > 0 ? (
+              {isLoading ? (
+                <div className="flex h-40 items-center justify-center">
+                  <Loader2 className="h-8 w-8 animate-spin text-[#7c839b]" />
+                </div>
+              ) : orders.length > 0 ? (
                 <div className="space-y-4">
-                  {orders.map((order) => (
+                  {orders.map((order: Order) => (
                     <div key={order.id} className="p-5 bg-white border border-[#f1f3f5] rounded-3xl hover:border-black/10 transition-all shadow-sm">
                       {/* Top Header: Order # and Time */}
                       <div className="flex items-center justify-between mb-4 pb-3 border-b border-[#f8f9fa]">
-                        <span className="text-[0.75rem] font-black text-[#131b2e]">Order #{order.orderNumber}</span>
+                        <span className="text-[0.75rem] font-black text-[#131b2e]">Order #{order.orderNumber || order.id.slice(-4)}</span>
                         <div className="flex items-center gap-1.5 text-[0.65rem] font-bold text-[#7c839b] uppercase">
                           <Clock size={12} />
-                          {order.time}
+                          {new Date(order.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                         </div>
                       </div>
 
                       {/* Items List */}
                       <div className="space-y-2 mb-4">
-                        {order.items.map((item, idx) => (
+                        {order.items?.map((item: any, idx: number) => (
                           <div key={idx} className="flex items-center justify-between text-sm">
                             <span className="text-[#45464d] font-medium">{item.name}</span>
                             <span className="font-bold text-[#131b2e]">x{item.quantity}</span>
@@ -95,29 +113,29 @@ export default function OrdersPanel({ isOpen, onClose, tableName, orders }: Orde
                             {/* State */}
                             <div className="flex items-center gap-1.5">
                               <div className={`w-2 h-2 rounded-full ${
-                                order.status === 'pending' ? 'bg-orange-500' :
-                                order.status === 'preparing' ? 'bg-blue-500' :
-                                order.status === 'ready' ? 'bg-green-500' : 'bg-gray-400'
+                                order.status === 'NOT_ACCEPTED' ? 'bg-orange-500' :
+                                order.status === 'PREPARING' ? 'bg-blue-500' :
+                                order.status === 'SERVED' ? 'bg-green-500' : 'bg-gray-400'
                               }`}></div>
                               <span className="text-[0.7rem] font-black uppercase text-[#131b2e]">
-                                {order.status === 'pending' ? 'Not accepted' : order.status}
+                                {order.status.replace('_', ' ')}
                               </span>
                             </div>
 
                             {/* Payment Status */}
                             <div className={`px-2.5 py-1 rounded-lg text-[0.6rem] font-black uppercase ${
-                              order.paymentStatus === 'Paid' 
+                              order.isPaid 
                                 ? 'bg-green-50 text-green-600' 
                                 : 'bg-red-50 text-red-600'
                             }`}>
-                              {order.paymentStatus}
+                              {order.isPaid ? 'Paid' : 'Not Paid'}
                             </div>
                           </div>
 
                           {/* Price */}
                           <div className="flex items-center text-lg font-black text-[#131b2e]">
                             <IndianRupee size={16} strokeWidth={3} />
-                            {order.amount}
+                            {order.totalAmount}
                           </div>
                         </div>
                       </div>
