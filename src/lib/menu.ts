@@ -59,9 +59,11 @@ export async function getFeaturedItems(publicId: string): Promise<MenuItem[]> {
   return allItems.slice(0, 5);
 }
 
-export async function getFullMenu(publicId: string) {
+export async function getFullMenu(publicId: string, tableCode?: string) {
   try {
-    const response = await apiClient.get(`/guest/restaurant/${publicId}`);
+    const response = await apiClient.get(`/guest/restaurant/${publicId}`, {
+      params: { tableCode }
+    });
     const data = response.data.data;
     if (!data) return { restaurant: null, categories: [], featuredItems: [] };
 
@@ -101,7 +103,9 @@ export async function getFullMenu(publicId: string) {
     const allItems = categories.flatMap((c: any) => c.items);
     const featuredItems = allItems.slice(0, 5);
 
-    return { restaurant, categories, featuredItems };
+    const table = data.table || null;
+
+    return { restaurant, categories, featuredItems, table };
   } catch (error) {
     console.error("Failed to fetch full menu:", error);
     return { restaurant: null, categories: [], featuredItems: [] };

@@ -36,13 +36,14 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
   const { setRestaurantAndTable } = useCartStore();
 
   const { data, isLoading, isError } = useQuery({
-    queryKey: ["fullMenu", restaurantId],
-    queryFn: () => getFullMenu(restaurantId),
+    queryKey: ["fullMenu", restaurantId, tableId],
+    queryFn: () => getFullMenu(restaurantId, tableId),
     initialData: initialMenu,
     staleTime: 60 * 1000, // 1 minute
   });
 
   const restaurant: Restaurant | null = data?.restaurant || null;
+  const tableInfo = data?.table || null;
   const categories: MenuCategory[] = data?.categories?.filter((c: MenuCategory) => c.items.length > 0) || [];
   const featuredItems: MenuItem[] = data?.featuredItems || [];
 
@@ -91,14 +92,18 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
 
   useEffect(() => {
     if (restaurant?.id) {
+      // If we have table info from backend, use it. Otherwise fallback to tableId or anonymous.
+      const tableToken = tableInfo?.id || tableId || "anonymous";
+      const tableNameDisplay = tableInfo?.name || (tableId ? `Table ${tableId}` : "Table");
+      
       setRestaurantAndTable(
         restaurant.id,
         restaurant.slug,
-        tableId || "anonymous",
-        tableId ? `Table ${tableId}` : "Table"
+        tableToken,
+        tableNameDisplay
       );
     }
-  }, [restaurant?.id, restaurant?.slug, tableId, setRestaurantAndTable]);
+  }, [restaurant?.id, restaurant?.slug, tableId, tableInfo, setRestaurantAndTable]);
 
   const toggleFilter = (filter: string) => {
     const newFilters = new Set(activeFilters);
@@ -160,7 +165,7 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
     const element = document.getElementById(id);
     if (element) {
       isScrollingRef.current = true;
-      const offset = 115;
+      const offset = 131;
       const bodyRect = document.body.getBoundingClientRect().top;
       const elementRect = element.getBoundingClientRect().top;
       const elementPosition = elementRect - bodyRect;
@@ -186,7 +191,7 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
     const handleScroll = () => {
       if (isScrollingRef.current) return;
       
-      const scrollPosition = window.scrollY + 125; // 115 offset + small buffer
+      const scrollPosition = window.scrollY + 141; // 131 offset + small buffer
       let currentActiveId = activeCategoryIdRef.current;
       
       for (const category of categories) {
@@ -288,7 +293,7 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
               <div className="w-4 h-4 bg-black rounded-sm flex items-center justify-center p-[2px]">
                 <img src="/Circular-favicon.png" alt="Plater Logo" className="w-full h-full object-contain invert brightness-0" />
               </div>
-              <span className="font-[family-name:var(--font-manrope)] font-extrabold text-[0.875rem] text-black tracking-tight">
+              <span className="font-[family-name:var(--font-manrope)] font-extrabold text-[0.875rem] text-[#fd8b00] tracking-tight">
                 Plater
               </span>
             </div>
@@ -347,7 +352,11 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
         </>
       )}
 
-      <Navbar restaurantName={restaurant.name} tableId={tableId} />
+      <Navbar 
+        restaurantName={restaurant.name} 
+        logoUrl={restaurant.logoUrl} 
+        tableName={tableInfo?.name} 
+      />
 
       <main className="max-w-[448px] md:max-w-[640px] lg:max-w-[720px] xl:max-w-[800px] mx-auto">
         {/* Hide banner for now */}

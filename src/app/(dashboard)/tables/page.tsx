@@ -198,7 +198,7 @@ export default function TablesPage() {
         isOpen={isQROpen}
         onClose={() => setIsQROpen(false)}
         tableName={selectedTable?.name || ""}
-        qrUrl={selectedTable ? `${appBaseUrl}/r/${resPublicId}?tableId=${selectedTable.id}` : ""}
+        qrUrl={selectedTable ? `${appBaseUrl}/r/${resPublicId}?tableCode=${selectedTable.code}` : ""}
       />}
 
       {isAddOpen && <AddTableModal

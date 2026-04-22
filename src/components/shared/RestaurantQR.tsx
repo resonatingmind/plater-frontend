@@ -138,6 +138,7 @@ export default function RestaurantQR() {
             {qrUrl.replace(/^https?:\/\//, "")}
           </p>
           <button
+            type="button"
             onClick={handleCopyLink}
             className="shrink-0 text-[#131b2e] hover:opacity-70 transition-opacity"
             title="Copy Link"
@@ -147,6 +148,7 @@ export default function RestaurantQR() {
         </div>
 
         <button
+          type="button"
           onClick={downloadQR}
           className="flex items-center justify-center gap-2.5 px-6 py-3.5 bg-black text-white rounded-2xl text-[0.8rem] font-bold uppercase tracking-wider hover:bg-[#131b2e] transition-all active:scale-[0.98] shadow-lg shadow-black/5"
         >

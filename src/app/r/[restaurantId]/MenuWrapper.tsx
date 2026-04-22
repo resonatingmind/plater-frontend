@@ -6,7 +6,7 @@ import { Suspense } from "react";
 
 function MenuWrapperInner({ restaurantId, initialMenu }: { restaurantId: string, initialMenu: any }) {
   const searchParams = useSearchParams();
-  const tableId = searchParams.get("tableId") || undefined;
+  const tableId = searchParams.get("tableCode") || searchParams.get("tableId") || undefined;
 
   return <MenuPageClient restaurantId={restaurantId} tableId={tableId} initialMenu={initialMenu} />;
 }
