@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 
 interface NavbarProps {
   restaurantName: string;
@@ -32,11 +33,14 @@ export const Navbar: React.FC<NavbarProps> = ({ restaurantName, tableId }) => {
           </div>
         </div>
 
-        <button className="w-10 h-10 rounded-full bg-[#f3f4f5] border-none flex items-center justify-center cursor-pointer text-black hover:bg-[#e1e2e3] transition-colors">
+        <Link 
+          href="/profile"
+          className="w-10 h-10 rounded-full bg-[#f3f4f5] border-none flex items-center justify-center cursor-pointer text-black hover:bg-[#e1e2e3] transition-colors"
+        >
           <span className="material-symbols-outlined text-[1.25rem]">
             person
           </span>
-        </button>
+        </Link>
       </div>
     </div>
   );
