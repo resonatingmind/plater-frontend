@@ -21,6 +21,8 @@ export default function OwnerLayout({ children }: { children: React.ReactNode })
   const [restaurant, setRestaurant] = useState<any>(null);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
+  const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
     setIsMounted(true);
@@ -56,8 +58,32 @@ export default function OwnerLayout({ children }: { children: React.ReactNode })
       }
     };
 
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+
     fetchFreshData();
+
+    return () => window.removeEventListener('resize', checkMobile);
   }, []);
+
+  // Handle click outside for profile dropdown
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (isProfileDropdownOpen) {
+        const dropdown = document.getElementById('profile-dropdown');
+        const button = document.getElementById('profile-button');
+        if (dropdown && !dropdown.contains(event.target as Node) && !button?.contains(event.target as Node)) {
+          setIsProfileDropdownOpen(false);
+        }
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [isProfileDropdownOpen]);
 
   const toggleSidebar = () => {
     const newState = !isSidebarCollapsed;
@@ -212,15 +238,65 @@ export default function OwnerLayout({ children }: { children: React.ReactNode })
                       {user?.firstName} {user?.lastName}
                     </span>
                   </div>
-                  <Link href="/settings" className="relative group no-underline">
-                    <div className="w-10 h-10 rounded-full bg-black text-white flex items-center justify-center font-black text-xs border-2 border-white shadow-sm transition-all group-hover:scale-105 overflow-hidden">
-                      {restaurant?.logoUrl ? (
-                        <img src={restaurant.logoUrl} alt={restaurant.name} className="w-full h-full object-cover" />
-                      ) : (
-                        restaurant?.name?.[0]?.toUpperCase() || user?.firstName?.[0]?.toUpperCase() || 'U'
-                      )}
-                    </div>
-                  </Link>
+                  
+                  <div className="relative">
+                    <Link 
+                      href="/settings" 
+                      id="profile-button"
+                      onClick={(e) => {
+                        if (isMobile) {
+                          e.preventDefault();
+                          setIsProfileDropdownOpen(!isProfileDropdownOpen);
+                        }
+                      }}
+                      className="relative group no-underline block"
+                    >
+                      <div className="w-10 h-10 rounded-full bg-black text-white flex items-center justify-center font-black text-xs border-2 border-white shadow-sm transition-all group-hover:scale-105 active:scale-95 overflow-hidden">
+                        {restaurant?.logoUrl ? (
+                          <img src={restaurant.logoUrl} alt={restaurant.name} className="w-full h-full object-cover" />
+                        ) : (
+                          restaurant?.name?.[0]?.toUpperCase() || user?.firstName?.[0]?.toUpperCase() || 'U'
+                        )}
+                      </div>
+                    </Link>
+
+                    {isProfileDropdownOpen && isMobile && (
+                      <div 
+                        id="profile-dropdown"
+                        className="absolute right-0 mt-3 w-56 bg-white/95 backdrop-blur-xl rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.15)] border border-[#f1f3f5] z-[100] overflow-hidden py-2 animate-in fade-in zoom-in-95 duration-200 origin-top-right md:hidden"
+                      >
+                        <div className="px-4 py-3 border-b border-[#f1f3f5] mb-1">
+                          <p className="text-[0.65rem] font-bold text-[#7c839b] uppercase tracking-widest mb-0.5">Account</p>
+                          <p className="text-sm font-black text-black truncate">{restaurant?.name || "Partner"}</p>
+                          <p className="text-[0.7rem] text-[#7c839b] font-medium truncate">{user?.email}</p>
+                        </div>
+                        
+                        <Link 
+                          href="/settings"
+                          onClick={() => setIsProfileDropdownOpen(false)}
+                          className="flex items-center gap-3 px-4 py-3 text-black hover:bg-black/5 transition-colors no-underline group"
+                        >
+                          <div className="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center group-hover:bg-black group-hover:text-white transition-colors">
+                            <span className="material-symbols-outlined text-[1.1rem]">settings</span>
+                          </div>
+                          <span className="text-[0.9375rem] font-bold">Settings</span>
+                        </Link>
+                        
+                        <button 
+                          onClick={() => {
+                            setIsProfileDropdownOpen(false);
+                            handleLogout();
+                          }}
+                          className="w-full flex items-center gap-3 px-4 py-3 text-[#ff4d4d] hover:bg-red-50 transition-colors border-none bg-transparent cursor-pointer group text-left"
+                        >
+                          <div className="w-8 h-8 rounded-lg bg-red-50 flex items-center justify-center group-hover:bg-[#ff4d4d] group-hover:text-white transition-colors">
+                            <span className="material-symbols-outlined text-[1.1rem]">logout</span>
+                          </div>
+                          <span className="text-[0.9375rem] font-bold">Sign Out</span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>

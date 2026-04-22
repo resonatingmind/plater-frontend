@@ -26,10 +26,10 @@ export const CategoryTabs: React.FC<CategoryTabsProps> = ({
       const tabRect = activeTab.getBoundingClientRect();
 
       if (tabRect.left < parentRect.left || tabRect.right > parentRect.right) {
-        activeTab.scrollIntoView({
-          behavior: "smooth",
-          block: "nearest",
-          inline: "center",
+        const scrollLeft = activeTab.offsetLeft - parent.offsetWidth / 2 + activeTab.offsetWidth / 2;
+        parent.scrollTo({
+          left: scrollLeft,
+          behavior: "smooth"
         });
       }
     }
@@ -51,7 +51,7 @@ export const CategoryTabs: React.FC<CategoryTabsProps> = ({
               className={`h-[34px] px-4 rounded-full text-xs tracking-[0.01em] whitespace-nowrap flex-shrink-0 cursor-pointer transition-all duration-200 font-[family-name:var(--font-inter)] ${
                 isActive
                   ? "font-semibold text-white border-none"
-                  : "font-medium text-[#45464d] border border-black/10 bg-transparent"
+                  : "font-semibold text-[#45464d] border border-black/10 bg-transparent"
               }`}
               style={
                 isActive

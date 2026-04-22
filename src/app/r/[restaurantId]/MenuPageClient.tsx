@@ -13,26 +13,38 @@ import { useCartStore } from "@/store/cartStore";
 import { useRouter } from "next/navigation";
 import { ItemDetailClient } from "@/components/menu/ItemDetailSheet";
 
+import { useQuery } from "@tanstack/react-query";
+
 // Data fetching helper
 import { getFullMenu } from "@/lib/menu";
+
+// Remove MenuPageSkeleton as we will use a full-page animated splash overlay.
+
 
 interface MenuPageClientProps {
   restaurantId: string;
   tableId?: string;
+  initialMenu?: any;
 }
 
 export const MenuPageClient: React.FC<MenuPageClientProps> = ({
   restaurantId,
   tableId,
+  initialMenu,
 }) => {
   const router = useRouter();
   const { setRestaurantAndTable } = useCartStore();
 
-  const [restaurant, setRestaurant] = useState<Restaurant | null>(null);
-  const [categories, setCategories] = useState<MenuCategory[]>([]);
-  const [featuredItems, setFeaturedItems] = useState<MenuItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["fullMenu", restaurantId],
+    queryFn: () => getFullMenu(restaurantId),
+    initialData: initialMenu,
+    staleTime: 60 * 1000, // 1 minute
+  });
+
+  const restaurant: Restaurant | null = data?.restaurant || null;
+  const categories: MenuCategory[] = data?.categories?.filter((c: MenuCategory) => c.items.length > 0) || [];
+  const featuredItems: MenuItem[] = data?.featuredItems || [];
 
   const [searchQuery, setSearchQuery] = useState("");
   const [activeFilters, setActiveFilters] = useState<Set<string>>(new Set());
@@ -40,44 +52,42 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
   const [activeCategoryId, setActiveCategoryId] = useState("");
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
 
-  useEffect(() => {
-    let isMounted = true;
-    async function fetchData() {
-      try {
-        const { restaurant: _restaurant, categories: _categories, featuredItems: _featured } = await getFullMenu(restaurantId);
-        
-        if (!_restaurant) {
-          if (isMounted) {
-            setError(true);
-            setLoading(false);
-          }
-          return;
-        }
+  // Splash animation state
+  const [isSplashRendered, setIsSplashRendered] = useState(true);
+  const [isSplashHiding, setIsSplashHiding] = useState(false);
 
-        if (isMounted) {
-          setRestaurant(_restaurant);
-          const validCategories = _categories.filter((c: MenuCategory) => c.items.length > 0);
-          setCategories(validCategories);
-          setFeaturedItems(_featured);
-          if (validCategories.length > 0) {
-            setActiveCategoryId(validCategories[0].id);
-          }
-          setLoading(false);
-        }
-      } catch (err) {
-        if (isMounted) {
-          setError(true);
-          setLoading(false);
-        }
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const hasShown = sessionStorage.getItem(`splash_shown_${restaurantId}`);
+      
+      if (hasShown) {
+        setIsSplashRendered(false);
+      } else if (!isLoading) {
+        // Mark as shown
+        sessionStorage.setItem(`splash_shown_${restaurantId}`, "true");
+        
+        // Smooth entrance delay before hiding
+        const fadeTimer = setTimeout(() => {
+          setIsSplashHiding(true);
+        }, 1500);
+
+        const removeTimer = setTimeout(() => {
+          setIsSplashRendered(false);
+        }, 2200);
+
+        return () => {
+          clearTimeout(fadeTimer);
+          clearTimeout(removeTimer);
+        };
       }
     }
+  }, [isLoading, restaurantId]);
 
-    fetchData();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [restaurantId]);
+  useEffect(() => {
+    if (categories.length > 0 && !activeCategoryId) {
+      setActiveCategoryId(categories[0].id);
+    }
+  }, [categories, activeCategoryId]);
 
   useEffect(() => {
     if (restaurant?.id) {
@@ -108,8 +118,8 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
 
   const filteredCategories = useMemo(() => {
     return categories
-      .map((category) => {
-        let items = category.items.filter((item) => {
+      .map((category: MenuCategory) => {
+        let items = category.items.filter((item: MenuItem) => {
           const matchesSearch =
             !searchQuery ||
             item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -140,7 +150,7 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
 
         return { ...category, items };
       })
-      .filter((category) => category.items.length > 0);
+      .filter((category: MenuCategory) => category.items.length > 0);
   }, [categories, searchQuery, activeFilters, sortBy]);
 
   const isScrollingRef = React.useRef(false);
@@ -173,39 +183,46 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
   useEffect(() => {
     if (categories.length === 0) return;
 
-    const observerOptions = {
-      root: null,
-      rootMargin: "-115px 0px -60% 0px",
-      threshold: 0,
-    };
-
-    const observerCallback = (entries: IntersectionObserverEntry[]) => {
+    const handleScroll = () => {
       if (isScrollingRef.current) return;
-      entries.forEach((entry) => {
-        if (entry.isIntersecting && activeCategoryIdRef.current !== entry.target.id) {
-          setActiveCategoryId(entry.target.id);
+      
+      const scrollPosition = window.scrollY + 125; // 115 offset + small buffer
+      let currentActiveId = activeCategoryIdRef.current;
+      
+      for (const category of categories) {
+        const element = document.getElementById(category.id);
+        if (element) {
+          const { offsetTop, offsetHeight } = element;
+          if (
+            scrollPosition >= offsetTop &&
+            scrollPosition < offsetTop + offsetHeight
+          ) {
+            currentActiveId = category.id;
+          }
         }
-      });
+      }
+
+      if (currentActiveId && currentActiveId !== activeCategoryIdRef.current) {
+        setActiveCategoryId(currentActiveId);
+      }
     };
 
-    const observer = new IntersectionObserver(observerCallback, observerOptions);
-    categories.forEach((cat) => {
-      const element = document.getElementById(cat.id);
-      if (element) observer.observe(element);
-    });
+    let rafId: number;
+    const scrollListener = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(handleScroll);
+    };
 
-    return () => observer.disconnect();
+    window.addEventListener("scroll", scrollListener, { passive: true });
+    scrollListener(); // check initial
+
+    return () => {
+      window.removeEventListener("scroll", scrollListener);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
   }, [categories]);
 
-  if (loading) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-[100dvh] bg-[#f8f9fa] selection:bg-[#fd8b00]/20">
-        <div className="w-12 h-12 border-4 border-[#fd8b00]/20 border-t-[#fd8b00] rounded-full animate-spin"></div>
-      </div>
-    );
-  }
-
-  if (error || !restaurant) {
+  if (isError || !restaurant) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[100dvh] bg-[#f8f9fa] p-8 text-center">
         <h1 className="text-2xl font-bold mb-2 text-black">Menu not found</h1>
@@ -282,7 +299,7 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
   }
 
   const totalResultsCount = filteredCategories.reduce(
-    (acc, cat) => acc + cat.items.length,
+    (acc: number, cat: MenuCategory) => acc + cat.items.length,
     0
   );
 
@@ -296,6 +313,40 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
         .menu-main img { will-change: transform, opacity; }
       `}</style>
 
+      {/* Splash Logo Overlay */}
+      {isSplashRendered && (
+        <>
+          <div 
+            id="splash-overlay"
+            className={`fixed inset-0 bg-[#f8f9fa] flex items-center justify-center z-[100] transition-all duration-[700ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              isSplashHiding ? "opacity-0 scale-105 pointer-events-none" : "opacity-100 scale-100"
+            }`}
+          >
+            <div className="flex flex-col items-center justify-center animate-in zoom-in-95 fade-in duration-[800ms] ease-out">
+              <div className="w-[110px] h-[110px] mb-2 transform transition-transform duration-1000">
+                 <img src="/Circular-favicon.png" alt="Plater Logo" className="w-full h-full object-contain drop-shadow-2xl" />
+              </div>
+              <span className="font-[family-name:var(--font-manrope)] font-extrabold text-[1.75rem] tracking-tight text-transparent bg-clip-text bg-gradient-to-br from-[#191c1d] to-[#5a5c63]">
+                Plater
+              </span>
+              {isLoading && (
+                <div className="mt-8 flex items-center gap-2">
+                  <div className="w-2 h-2 rounded-full bg-[#191c1d]/40 animate-[bounce_1s_infinite_-0.3s]" />
+                  <div className="w-2 h-2 rounded-full bg-[#191c1d]/40 animate-[bounce_1s_infinite_-0.15s]" />
+                  <div className="w-2 h-2 rounded-full bg-[#191c1d]/40 animate-[bounce_1s_infinite_0s]" />
+                </div>
+              )}
+            </div>
+          </div>
+          <script dangerouslySetInnerHTML={{ __html: `
+            if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('splash_shown_${restaurantId}')) {
+              var el = document.getElementById('splash-overlay');
+              if (el) el.style.display = 'none';
+            }
+          `}} />
+        </>
+      )}
+
       <Navbar restaurantName={restaurant.name} tableId={tableId} />
 
       <main className="max-w-[448px] md:max-w-[640px] lg:max-w-[720px] xl:max-w-[800px] mx-auto">
@@ -307,7 +358,7 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
         )} */}
 
         <CategoryTabs
-          categories={categories.map((c) => ({ id: c.id, name: c.name }))}
+          categories={categories.map((c: MenuCategory) => ({ id: c.id, name: c.name }))}
           activeCategoryId={activeCategoryId}
           onCategoryClick={handleCategoryClick}
         />
@@ -326,7 +377,7 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
 
         <div>
           {filteredCategories.length > 0 ? (
-            filteredCategories.map((category) => (
+            filteredCategories.map((category: MenuCategory) => (
               <CategorySection
                 key={category.id}
                 category={category}
@@ -359,8 +410,8 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
         <ItemDetailClient
           item={
             categories
-              .flatMap((c) => c.items)
-              .find((i) => i.id === selectedItemId)!
+              .flatMap((c: MenuCategory) => c.items)
+              .find((i: MenuItem) => i.id === selectedItemId)!
           }
           restaurant={restaurant}
           onClose={() => setSelectedItemId(null)}

@@ -207,6 +207,11 @@ export default function CategoryList({
 
   return (
     <div className="flex flex-col gap-2">
+      {categories.length === 0 && (
+        <p className="text-[0.7rem] font-bold text-[#7c839b] px-4 py-8 italic text-center border-2 border-dashed border-[#f1f3f5] rounded-2xl">
+          Create your first category!
+        </p>
+      )}
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
         <SortableContext items={categories.map(c => c.id)} strategy={verticalListSortingStrategy}>
           {categories.map((cat) => (

@@ -114,9 +114,13 @@ export default function MenuManagementUI() {
               <div className="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mb-6">
                 <UtensilsCrossed size={40} className="text-gray-300" />
               </div>
-              <h3 className="text-xl font-bold text-[#131b2e] mb-2">No category selected</h3>
+              <h3 className="text-xl font-bold text-[#131b2e] mb-2">
+                {categories.length === 0 ? "Menu is empty" : "No category selected"}
+              </h3>
               <p className="text-[#7c839b] max-w-xs text-sm font-medium">
-                Select a category from the left to view and manage its items.
+                {categories.length === 0 
+                  ? "Start by creating a category on the left." 
+                  : "Select a category from the left to view and manage its items."}
               </p>
             </div>
           )}

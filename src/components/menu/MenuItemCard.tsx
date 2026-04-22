@@ -7,10 +7,10 @@ import { useCartStore } from "@/store/cartStore";
 
 interface MenuItemCardProps {
   item: MenuItem;
-  onClick?: () => void;
+  onClick?: (id: string) => void;
 }
 
-export const MenuItemCard: React.FC<MenuItemCardProps> = ({ item, onClick }) => {
+export const MenuItemCard: React.FC<MenuItemCardProps> = React.memo(({ item, onClick }) => {
   const { items, addItem, updateQuantity } = useCartStore();
   const allCartItemsOfThisDish = items.filter((i) => i.menuItemId === item.id);
   const qty = allCartItemsOfThisDish.reduce((acc, i) => acc + i.quantity, 0);
@@ -23,7 +23,7 @@ export const MenuItemCard: React.FC<MenuItemCardProps> = ({ item, onClick }) => 
     if (isSoldOut) return;
     
     if (hasCustomizations) {
-      onClick?.();
+      onClick?.(item.id);
       return;
     }
 
@@ -39,7 +39,7 @@ export const MenuItemCard: React.FC<MenuItemCardProps> = ({ item, onClick }) => 
   const handleUpdateQty = (e: React.MouseEvent, newQty: number) => {
     e.stopPropagation();
     if (hasCustomizations && newQty > qty) {
-      onClick?.();
+      onClick?.(item.id);
       return;
     }
     if (firstCartItemId) {
@@ -51,7 +51,7 @@ export const MenuItemCard: React.FC<MenuItemCardProps> = ({ item, onClick }) => 
 
   return (
     <div
-      onClick={onClick}
+      onClick={() => onClick?.(item.id)}
       className={`flex gap-4 py-5 px-4 bg-white transition-all cursor-pointer ${isSoldOut ? "opacity-60 grayscale" : "active:bg-[#f3f4f5]"}`}
     >
       {/* Text content */}
@@ -170,4 +170,6 @@ export const MenuItemCard: React.FC<MenuItemCardProps> = ({ item, onClick }) => 
       </div>
     </div>
   );
-};
+});
+
+MenuItemCard.displayName = "MenuItemCard";

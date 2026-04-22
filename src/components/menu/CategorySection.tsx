@@ -9,7 +9,7 @@ interface CategorySectionProps {
   onItemClick: (itemId: string) => void;
 }
 
-export const CategorySection: React.FC<CategorySectionProps> = ({
+export const CategorySection: React.FC<CategorySectionProps> = React.memo(({
   category,
   onItemClick,
 }) => {
@@ -28,13 +28,16 @@ export const CategorySection: React.FC<CategorySectionProps> = ({
       {/* Items Container */}
       <div className="flex flex-col">
         {category.items.map((item) => (
-          <MenuItemCard
-            key={item.id}
-            item={item}
-            onClick={() => onItemClick(item.id)}
-          />
+          <div key={item.id} className="animate-in fade-in duration-500 fill-mode-both">
+            <MenuItemCard
+              item={item}
+              onClick={onItemClick}
+            />
+          </div>
         ))}
       </div>
     </div>
   );
-};
+});
+
+CategorySection.displayName = "CategorySection";
