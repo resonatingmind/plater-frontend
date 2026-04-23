@@ -26,32 +26,24 @@ export const CheckoutBar: React.FC<CheckoutBarProps> = ({ restaurantId }) => {
       `}</style>
       <div className="w-full max-w-[416px] md:max-w-[608px] lg:max-w-[688px] xl:max-w-[768px]">
         <Link
-          href={`/cart`}
-          className="flex items-center justify-between h-14 rounded-2xl px-5 no-underline transition-transform duration-150"
+          href={`/r/${restaurantId}/checkout`}
+          className="flex items-center justify-between h-14 rounded-xl px-5 no-underline transition-transform duration-150"
           style={{
             background: "linear-gradient(135deg, #000000 0%, #131b2e 100%)",
             boxShadow: "0px 12px 32px rgba(19,27,46,0.25)",
           }}
         >
           <div className="flex items-center gap-3">
-            <div className="w-7 h-7 rounded-full bg-[#904d00] flex items-center justify-center">
-              <span className="font-[family-name:var(--font-inter)] text-[0.75rem] font-bold text-white">
-                {itemCount}
-              </span>
-            </div>
             <div className="flex flex-col">
-              <span className="font-[family-name:var(--font-inter)] text-[0.5625rem] font-semibold text-white/50 uppercase tracking-[0.1em]">
-                ITEMS ADDED
-              </span>
               <span className="font-[family-name:var(--font-manrope)] text-[0.9375rem] font-bold text-white">
-                ₹{subtotal}
+                {itemCount} item{itemCount !== 1 ? 's' : ''} • ₹{subtotal.toFixed(2)}
               </span>
             </div>
           </div>
 
           <div className="flex items-center gap-1.5">
             <span className="font-[family-name:var(--font-inter)] text-[0.8125rem] font-semibold text-white">
-              View cart
+              Checkout
             </span>
             <span className="material-symbols-outlined text-[1rem] text-white">arrow_forward</span>
           </div>

@@ -7,7 +7,7 @@ export async function getRestaurantById(publicId: string): Promise<Restaurant | 
     const data = response.data.data;
     if (!data) return null;
     return {
-      id: data.publicId,
+      id: data.id,
       name: data.name,
       slug: data.publicId,
       logoUrl: data.logoUrl,
@@ -68,7 +68,7 @@ export async function getFullMenu(publicId: string, tableCode?: string) {
     if (!data) return { restaurant: null, categories: [], featuredItems: [] };
 
     const restaurant = {
-      id: data.publicId,
+      id: data.id,
       name: data.name,
       slug: data.publicId,
       logoUrl: data.logoUrl,

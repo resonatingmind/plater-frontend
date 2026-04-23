@@ -5,21 +5,21 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 interface BottomTabBarProps {
-  restaurantId: string;
+  restaurantId?: string | null;
 }
 
 export const BottomTabBar: React.FC<BottomTabBarProps> = ({ restaurantId }) => {
   const pathname = usePathname();
 
-  const isMenuActive = pathname.startsWith(`/r/${restaurantId}`) && !pathname.includes('/orders');
-  const isOrdersActive = pathname === "/my-orders";
+  const isMenuActive = restaurantId ? pathname.startsWith(`/r/${restaurantId}`) && !pathname.includes('/orders') : false;
+  const isOrdersActive = pathname === "/my-orders" || pathname.startsWith("/order/");
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 h-[64px] bg-white/80 backdrop-blur-xl border-t border-[#f3f4f5] flex justify-center pb-safe">
-      <div className="w-full max-w-[448px] md:max-w-[640px] lg:max-w-[720px] xl:max-w-[800px] flex h-full">
+    <div className="fixed bottom-0 left-0 right-0 z-50 h-[64px] bg-white/80 backdrop-blur-xl border-t border-[rgba(0,0,0,0.04)] flex justify-center pb-safe">
+      <div className="w-full max-w-2xl flex h-full">
         <Link
-          href={`/r/${restaurantId}`}
-          className={`flex-1 flex flex-col items-center justify-center gap-1 no-underline transition-all duration-300 ${isMenuActive ? "text-black" : "text-[#76777d]"}`}
+          href={restaurantId ? `/r/${restaurantId}` : "/"}
+          className={`flex-1 flex flex-col items-center justify-center gap-1 no-underline transition-all duration-300 ${isMenuActive ? "text-black" : "text-[#76777d]"} ${!restaurantId && "opacity-40 pointer-events-none"}`}
         >
           <div className="relative">
             {isMenuActive && (

@@ -13,6 +13,16 @@ export interface CartItem {
   note?: string
 }
 
+interface OrderHistoryItem {
+  orderId: string;
+  restaurantId: string;
+  restaurantSlug: string;
+  restaurantName: string;
+  totalAmount: number;
+  itemCount: number;
+  createdAt: string;
+}
+
 interface CartStore {
   restaurantId: string | null
   restaurantSlug: string | null
@@ -20,6 +30,7 @@ interface CartStore {
   tableName: string | null
   items: CartItem[]
   globalNote: string
+  orderHistory: OrderHistoryItem[]
   
   addItem: (item: Omit<CartItem, 'quantity' | 'cartItemId'> & { quantity?: number }) => void
   removeItem: (cartItemId: string) => void
@@ -28,6 +39,7 @@ interface CartStore {
   updateGlobalNote: (note: string) => void
   clearCart: () => void
   setRestaurantAndTable: (restaurantId: string, restaurantSlug: string, tableToken: string, tableName: string) => void
+  addOrderToHistory: (order: OrderHistoryItem) => void
   
   // Computed (accessible through these functions)
   getItemCount: () => number
@@ -44,6 +56,7 @@ export const useCartStore = create<CartStore>()(
       tableName: null,
       items: [],
       globalNote: '',
+      orderHistory: [],
 
       setRestaurantAndTable: (restaurantId, restaurantSlug, tableToken, tableName) => {
         const currentRestaurantId = get().restaurantId
@@ -54,6 +67,10 @@ export const useCartStore = create<CartStore>()(
           set({ restaurantId, restaurantSlug, tableToken, tableName })
         }
       },
+
+      addOrderToHistory: (order) => set((state) => ({
+        orderHistory: [order, ...state.orderHistory].slice(0, 10) // Keep last 10 orders
+      })),
 
       addItem: (newItem) => set((state) => {
         const existingItemIndex = state.items.findIndex(
@@ -104,7 +121,6 @@ export const useCartStore = create<CartStore>()(
     }),
     {
       name: 'plater-cart-storage',
-      storage: createJSONStorage(() => sessionStorage),
     }
   )
 )
