@@ -239,29 +239,11 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
   if (!restaurant.acceptingOrders) {
     return (
       <div className="flex flex-col min-h-[100dvh] bg-[#f8f9fa] font-[family-name:var(--font-inter)] selection:bg-[#fd8b00]/20">
-        <header className="h-16 bg-white border-b border-[#f3f4f5]">
-          <div className="w-full max-w-[448px] md:max-w-[640px] lg:max-w-[720px] xl:max-w-[800px] mx-auto h-full flex items-center px-5">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-white shadow-[0px_4px_12px_rgba(0,0,0,0.06)] flex items-center justify-center p-1 border border-[#f3f4f5] overflow-hidden">
-                {restaurant.logoUrl ? (
-                  <img src={restaurant.logoUrl} alt={restaurant.name} className="w-full h-full object-contain" />
-                ) : (
-                  <span className="font-[family-name:var(--font-manrope)] font-bold text-black text-lg">
-                    {restaurant.name.charAt(0).toUpperCase()}
-                  </span>
-                )}
-              </div>
-              <div className="flex flex-col">
-                <h1 className="font-[family-name:var(--font-manrope)] font-extrabold text-[1rem] text-black leading-tight tracking-tight">
-                  {restaurant.name}
-                </h1>
-                <span className="font-[family-name:var(--font-inter)] font-medium text-[0.625rem] text-red-500 uppercase tracking-wider">
-                  Currently Closed
-                </span>
-              </div>
-            </div>
-          </div>
-        </header>
+        <Navbar 
+          restaurantName={restaurant.name} 
+          logoUrl={restaurant.logoUrl} 
+          tableName={tableInfo?.name} 
+        />
 
         <main className="flex-grow flex flex-col items-center justify-center p-8 text-center max-w-[448px] md:max-w-[640px] lg:max-w-[720px] xl:max-w-[800px] mx-auto w-full">
           <div className="w-24 h-24 bg-white shadow-sm border border-[#f3f4f5] rounded-full flex items-center justify-center mb-6">
@@ -284,21 +266,8 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
           </button>
         </main>
 
-        <footer className="py-6 text-center bg-white border-t border-[#f3f4f5]">
-          <div className="flex items-center justify-center gap-2">
-            <span className="font-[family-name:var(--font-inter)] font-semibold text-[0.65rem] text-[#a1a1a1] uppercase tracking-wider">
-              Powered by
-            </span>
-            <div className="flex items-center gap-1.5 focus:outline-none">
-              <div className="w-4 h-4 bg-black rounded-sm flex items-center justify-center p-[2px]">
-                <img src="/Circular-favicon.png" alt="Plater Logo" className="w-full h-full object-contain invert brightness-0" />
-              </div>
-              <span className="font-[family-name:var(--font-manrope)] font-extrabold text-[0.875rem] text-[#fd8b00] tracking-tight">
-                Plater
-              </span>
-            </div>
-          </div>
-        </footer>
+        <div className="h-[80px]" />
+        <BottomTabBar restaurantId={restaurantId} />
       </div>
     );
   }
