@@ -20,10 +20,10 @@ export default function MyOrdersClient() {
     <div className="min-h-[100dvh] bg-[#f8f9fa] font-[family-name:var(--font-inter)] select-none flex flex-col">
       {/* Branding Navbar */}
       <Navbar 
-        restaurantName={orderHistory[0]?.restaurantName || "Plater"} 
-        logoUrl={null}
         tableName={undefined}
+        showBackButton
       />
+
 
       <main className="flex-grow w-full max-w-2xl mx-auto p-5 pb-24">
         <div className="mb-6">

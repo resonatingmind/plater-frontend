@@ -22,7 +22,6 @@ export const ItemDetailClient: React.FC<ItemDetailClientProps> = ({
 
   const cartItem = items.find((i) => i.menuItemId === item.id);
   const [qty, setQty] = useState(cartItem?.quantity || 1);
-  const [note, setNote] = useState("");
 
   const totalPrice = (item.discountedPrice || item.price) * qty;
 
@@ -35,7 +34,6 @@ export const ItemDetailClient: React.FC<ItemDetailClientProps> = ({
         name: item.name,
         price: item.discountedPrice || item.price,
         imageUrl: item.imageUrl || undefined,
-        note: note || undefined,
         quantity: qty,
       });
     }
@@ -194,21 +192,8 @@ export const ItemDetailClient: React.FC<ItemDetailClientProps> = ({
             </div>
           )}
 
-          {/* Special notes */}
-          <div className="flex flex-col gap-2 mt-4">
-            <label className="font-[family-name:var(--font-manrope)] font-bold text-[0.8125rem] text-[#191c1d]">
-              Special requests? (optional)
-            </label>
-            <textarea
-              value={note}
-              onChange={(e) => setNote(e.target.value.slice(0, 140))}
-              placeholder="Ex. Make it extra spicy, no onions etc."
-              className="w-full h-20 bg-[#f3f4f5] rounded-xl p-3.5 text-[0.8125rem] border-2 border-transparent outline-none resize-none text-[#191c1d] font-[family-name:var(--font-inter)] transition-[border-color] duration-200 box-border focus:border-[rgba(19,27,46,0.15)] placeholder:text-[#a1a1a1]"
-            />
-            <div className="text-right text-[0.5625rem] text-[#76777d]">
-              {note.length}/140
-            </div>
-          </div>
+          {/* Spacer if needed */}
+          <div className="h-4" />
         </div>
 
         {/* Sticky Bottom Bar */}

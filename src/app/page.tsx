@@ -115,7 +115,7 @@ function Hero({ onWatchDemo }: { onWatchDemo: () => void }) {
             Go to dashboard
           </Link>
         ) : (
-          <Link href="/auth/signup" className="btn-primary-lg">
+          <Link href="/signup" className="btn-primary-lg">
             Start for free →
           </Link>
         )}
@@ -213,7 +213,7 @@ function HeroVisual() {
           <div className="dashboard-preview">
             <div className="dash-sidebar">
               <div className="dash-sidebar-logo">
-                Table<span>Tab</span>
+                Plater
               </div>
               <div className="sidebar-item active">
                 <span className="sidebar-icon">⚡</span> Live orders

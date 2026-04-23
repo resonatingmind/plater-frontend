@@ -6,6 +6,7 @@ import apiClient from "@/services/apiClient";
 import { useCartStore } from "@/store/cartStore";
 
 import { BottomTabBar } from "@/components/menu/BottomTabBar";
+import { Navbar } from "@/components/menu/Navbar";
 import { format } from "date-fns";
 
 const STATUS_STEPS = ["NOT_ACCEPTED", "ACCEPTED", "PREPARING", "SERVED"];
@@ -74,38 +75,10 @@ export default function OrderTrackingClient() {
 
   return (
     <div className="min-h-[100dvh] bg-[#f8f9fa] font-[family-name:var(--font-inter)] select-none flex flex-col uppercase-none">
-      {/* Premium Sticky Header */}
-      <header className="sticky top-0 z-50 h-16 bg-white/80 backdrop-blur-xl border-b border-[rgba(0,0,0,0.04)]">
-        <div className="w-full max-w-2xl mx-auto h-full flex items-center justify-between px-5">
-           <div className="flex items-center">
-              <button 
-                onClick={() => router.push(`/my-orders`)}
-                className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-[rgba(0,0,0,0.04)] transition-colors active:scale-90"
-              >
-                <span className="material-symbols-outlined text-[1.25rem] text-black font-bold">
-                  arrow_back
-                </span>
-              </button>
-              <div className="ml-3">
-                <h1 className="font-[family-name:var(--font-manrope)] font-extrabold text-[0.9375rem] text-black leading-tight">
-                  Track Order
-                </h1>
-                <span className="text-[0.625rem] font-bold text-[#76777d] uppercase tracking-wider">
-                  #{order.id.slice(-8).toUpperCase()}
-                </span>
-              </div>
-           </div>
-           
-           <div className="flex items-center gap-1.5 px-3 py-1.5 bg-[#f3f4f5] rounded-full">
-              <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
-              <span className="text-[0.625rem] font-bold text-[#191c1d] uppercase tracking-widest leading-none">
-                Live Status
-              </span>
-           </div>
-        </div>
-      </header>
+      <Navbar showBackButton />
 
       <main className="w-full max-w-2xl mx-auto p-5 pb-32">
+
         {/* Order Status Visualization */}
         <section className="bg-black text-white p-6 rounded-3xl shadow-xl shadow-black/10 mb-6 overflow-hidden relative">
           <div className="absolute top-0 right-0 p-8 opacity-10 pointer-events-none">

@@ -10,7 +10,6 @@ export interface CartItem {
   quantity: number
   imageUrl?: string
   customizations?: SelectedCustomization[]
-  note?: string
 }
 
 interface OrderHistoryItem {
@@ -29,14 +28,11 @@ interface CartStore {
   tableToken: string | null
   tableName: string | null
   items: CartItem[]
-  globalNote: string
   orderHistory: OrderHistoryItem[]
   
   addItem: (item: Omit<CartItem, 'quantity' | 'cartItemId'> & { quantity?: number }) => void
   removeItem: (cartItemId: string) => void
   updateQuantity: (cartItemId: string, qty: number) => void
-  updateNote: (cartItemId: string, note: string) => void
-  updateGlobalNote: (note: string) => void
   clearCart: () => void
   setRestaurantAndTable: (restaurantId: string, restaurantSlug: string, tableToken: string, tableName: string) => void
   addOrderToHistory: (order: OrderHistoryItem) => void
@@ -55,14 +51,13 @@ export const useCartStore = create<CartStore>()(
       tableToken: null,
       tableName: null,
       items: [],
-      globalNote: '',
       orderHistory: [],
 
       setRestaurantAndTable: (restaurantId, restaurantSlug, tableToken, tableName) => {
         const currentRestaurantId = get().restaurantId
         if (currentRestaurantId && currentRestaurantId !== restaurantId) {
           // Clear cart if switching restaurants
-          set({ restaurantId, restaurantSlug, tableToken, tableName, items: [], globalNote: '' })
+          set({ restaurantId, restaurantSlug, tableToken, tableName, items: [] })
         } else {
           set({ restaurantId, restaurantSlug, tableToken, tableName })
         }
@@ -76,7 +71,6 @@ export const useCartStore = create<CartStore>()(
         const existingItemIndex = state.items.findIndex(
           (item) => 
             item.menuItemId === newItem.menuItemId && 
-            item.note === newItem.note &&
             JSON.stringify(item.customizations) === JSON.stringify(newItem.customizations)
         )
 
@@ -104,15 +98,7 @@ export const useCartStore = create<CartStore>()(
             )
       })),
 
-      updateNote: (cartItemId, note) => set((state) => ({
-        items: state.items.map((item) => 
-          item.cartItemId === cartItemId ? { ...item, note } : item
-        )
-      })),
-
-      updateGlobalNote: (note) => set({ globalNote: note }),
-
-      clearCart: () => set({ items: [], globalNote: '' }),
+      clearCart: () => set({ items: [] }),
 
       // Computed
       getItemCount: () => get().items.reduce((acc, item) => acc + item.quantity, 0),

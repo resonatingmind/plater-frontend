@@ -6,7 +6,10 @@ import { useRouter, useParams } from "next/navigation";
 import { getRestaurantById } from "@/lib/menu";
 import apiClient from "@/services/apiClient";
 
+import { Navbar } from "@/components/menu/Navbar";
+
 export default function CheckoutPageClient() {
+
   const router = useRouter();
   const params = useParams();
   const resIdFromParams = params.restaurantId as string;
@@ -107,28 +110,8 @@ export default function CheckoutPageClient() {
 
   return (
     <div className="min-h-[100dvh] bg-[#f8f9fa] flex flex-col font-[family-name:var(--font-inter)] select-none">
-      {/* Premium Header */}
-      <header className="sticky top-0 z-50 h-16 bg-white/80 backdrop-blur-xl border-b border-[rgba(0,0,0,0.04)]">
-        <div className="w-full max-w-2xl mx-auto h-full flex items-center px-5">
-          <button 
-            onClick={() => router.push(`/r/${resIdFromParams}`)}
-            className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-[rgba(0,0,0,0.04)] transition-colors active:scale-90"
-            disabled={isProcessing}
-          >
-            <span className="material-symbols-outlined text-[1.25rem] text-black font-bold">
-              arrow_back
-            </span>
-          </button>
-          <div className="flex flex-col ml-3">
-            <h1 className="font-[family-name:var(--font-manrope)] font-extrabold text-[1.0625rem] text-black leading-tight tracking-tight">
-              Review Order
-            </h1>
-            <span className="font-[family-name:var(--font-inter)] font-semibold text-[0.625rem] text-[#76777d] uppercase tracking-[0.1em]">
-              {restaurant?.name || "Restaurant"}
-            </span>
-          </div>
-        </div>
-      </header>
+      <Navbar showBackButton />
+
 
       <main className="flex-grow w-full max-w-2xl mx-auto overflow-y-auto pb-32">
         {/* Error State */}
