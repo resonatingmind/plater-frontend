@@ -64,6 +64,9 @@ export default function OrderTrackingClient() {
       if (res.data.data) {
         setOrder(res.data.data);
         
+        // Update global history with latest status
+        useCartStore.getState().updateOrderStatus(orderId, res.data.data.status);
+        
         // Celebrate when order is served
         if (res.data.data.status === "SERVED" && prevStatusRef.current !== "SERVED") {
           celebrateDelivery();

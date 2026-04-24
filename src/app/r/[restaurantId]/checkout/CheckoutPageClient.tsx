@@ -80,6 +80,7 @@ export default function CheckoutPageClient() {
         totalAmount: subtotal,
         itemCount: items.reduce((acc, i) => acc + i.quantity, 0),
         createdAt: new Date().toISOString(),
+        status: data.status || "NOT_ACCEPTED",
       });
 
       clearCart();

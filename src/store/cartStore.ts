@@ -22,6 +22,7 @@ interface OrderHistoryItem {
   totalAmount: number;
   itemCount: number;
   createdAt: string;
+  status?: string;
 }
 
 interface CartStore {
@@ -39,6 +40,7 @@ interface CartStore {
   clearCart: () => void
   setRestaurantAndTable: (restaurantId: string, restaurantSlug: string, restaurantName: string, tableToken: string, tableName: string) => void
   addOrderToHistory: (order: OrderHistoryItem) => void
+  updateOrderStatus: (orderId: string, status: string) => void
   
   // Computed (accessible through these functions)
   getItemCount: () => number
@@ -68,7 +70,13 @@ export const useCartStore = create<CartStore>()(
       },
 
       addOrderToHistory: (order) => set((state) => ({
-        orderHistory: [order, ...state.orderHistory].slice(0, 10) // Keep last 10 orders
+        orderHistory: [order, ...state.orderHistory.filter(o => o.orderId !== order.orderId)].slice(0, 10) // Keep last 10, unique
+      })),
+
+      updateOrderStatus: (orderId, status) => set((state) => ({
+        orderHistory: state.orderHistory.map((order) => 
+          order.orderId === orderId ? { ...order, status } : order
+        )
       })),
 
       addItem: (newItem) => set((state) => {

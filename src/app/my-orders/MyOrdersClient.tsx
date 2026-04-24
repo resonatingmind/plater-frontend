@@ -8,6 +8,7 @@ import { Navbar } from "@/components/menu/Navbar";
 import { format } from "date-fns";
 import { motion, AnimatePresence } from "framer-motion";
 import { EmptyState } from "@/components/menu/EmptyState";
+import apiClient from "@/services/apiClient";
 
 export default function MyOrdersClient() {
   const router = useRouter();
@@ -47,6 +48,27 @@ export default function MyOrdersClient() {
       }
     }
   }, [restaurantId]);
+  
+  // Refresh statuses for active orders
+  React.useEffect(() => {
+    if (!isHydrated) return;
+
+    const activeOrders = orderHistory.filter(o => 
+      o.status !== "SERVED" && 
+      (new Date().getTime() - new Date(o.createdAt).getTime()) < 24 * 60 * 60 * 1000
+    );
+
+    activeOrders.forEach(async (order) => {
+      try {
+        const res = await apiClient.get(`/guest/order/${order.orderId}`);
+        if (res.data.data) {
+          useCartStore.getState().updateOrderStatus(order.orderId, res.data.data.status);
+        }
+      } catch (err) {
+        console.error("Failed to refresh status for order", order.orderId);
+      }
+    });
+  }, [isHydrated, orderHistory.length]);
 
   if (!isHydrated) {
     return (
@@ -199,12 +221,16 @@ export default function MyOrdersClient() {
                       </span>
                     </div>
                     <div 
-                      className="h-12 px-7 bg-black text-white rounded-xl flex items-center text-[0.75rem] font-extrabold uppercase tracking-[0.15em] shadow-[0px_8px_24px_rgba(0,0,0,0.12)] group-hover:bg-zinc-800 transition-all duration-300 group-hover:-translate-y-1"
-                      style={{ background: "linear-gradient(135deg, #000000 0%, #131b2e 100%)" }}
+                      className={`h-12 px-7 rounded-xl flex items-center text-[0.75rem] font-extrabold uppercase tracking-[0.15em] shadow-[0px_8px_24px_rgba(0,0,0,0.12)] transition-all duration-300 group-hover:-translate-y-1 ${
+                        order.status === "SERVED" 
+                        ? "bg-green-500 text-white group-hover:bg-green-600" 
+                        : "bg-black text-white group-hover:bg-zinc-800"
+                      }`}
+                      style={order.status !== "SERVED" ? { background: "linear-gradient(135deg, #000000 0%, #131b2e 100%)" } : {}}
                     >
-                      Track
-                      <span className="material-symbols-outlined text-[1.125rem] ml-2 animate-pulse">
-                        near_me
+                      {order.status === "SERVED" ? "Served" : "Track"}
+                      <span className={`material-symbols-outlined text-[1.125rem] ml-2 ${order.status !== "SERVED" ? "animate-pulse" : ""}`}>
+                        {order.status === "SERVED" ? "check_circle" : "near_me"}
                       </span>
                     </div>
                   </div>
