@@ -121,13 +121,13 @@ export default function MyOrdersClient() {
                       </div>
                       <div>
                         <h3 className="font-black text-lg text-black group-hover:text-[#fd8b00] transition-colors leading-tight mb-1">
-                          {order.restaurantName}
+                          {order.restaurantName === "Restaurant" ? "Restaurant" : order.restaurantName}
                         </h3>
                         <div className="flex items-center gap-2">
                           <span className="text-[0.6rem] font-bold text-[#76777d] uppercase tracking-widest bg-zinc-100 px-2 py-0.5 rounded">
                             #{order.orderNumber || order.orderId.slice(-6).toUpperCase()}
                           </span>
-                          {order.tableName && (
+                          {order.tableName && order.tableName !== "Table" && (
                             <span className="text-[0.6rem] font-bold text-zinc-900 border border-zinc-100 px-2 py-0.5 rounded">
                               {order.tableName}
                             </span>

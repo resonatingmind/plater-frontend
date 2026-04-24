@@ -40,7 +40,7 @@ export default function OrderTrackingClient() {
   const router = useRouter();
   const params = useParams();
   const orderId = params.orderId as string;
-  const { restaurantSlug: storeSlug } = useCartStore(); 
+  const { restaurantId: storeResId, restaurantSlug: storeSlug, restaurantName: storeName } = useCartStore(); 
   
   const [order, setOrder] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -208,12 +208,14 @@ export default function OrderTrackingClient() {
             </div>
             <div>
               <h1 className="font-[family-name:var(--font-manrope)] font-black text-lg text-black leading-tight">
-                {order.restaurant?.name || "Restaurant"}
+                {order.restaurant?.name || (order.restaurantId === storeResId ? storeName : null) || "Order Details"}
               </h1>
-              <div className="flex items-center gap-1.5 text-[0.65rem] text-[#76777d] font-bold uppercase tracking-widest">
-                <span className="material-symbols-outlined text-[10px]">location_on</span>
-                {order.table?.name || "Queue"}
-              </div>
+              {order.table?.name && (
+                <div className="flex items-center gap-1.5 text-[0.65rem] text-[#76777d] font-bold uppercase tracking-widest">
+                  <span className="material-symbols-outlined text-[10px]">location_on</span>
+                  {order.table.name}
+                </div>
+              )}
             </div>
           </div>
           <div className="text-right">

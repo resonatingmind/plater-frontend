@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { persist, createJSONStorage } from 'zustand/middleware'
+import { persist } from 'zustand/middleware'
 import { SelectedCustomization } from '@/types/menu'
 
 export interface CartItem {
@@ -27,6 +27,7 @@ interface OrderHistoryItem {
 interface CartStore {
   restaurantId: string | null
   restaurantSlug: string | null
+  restaurantName: string | null
   tableToken: string | null
   tableName: string | null
   items: CartItem[]
@@ -36,7 +37,7 @@ interface CartStore {
   removeItem: (cartItemId: string) => void
   updateQuantity: (cartItemId: string, qty: number) => void
   clearCart: () => void
-  setRestaurantAndTable: (restaurantId: string, restaurantSlug: string, tableToken: string, tableName: string) => void
+  setRestaurantAndTable: (restaurantId: string, restaurantSlug: string, restaurantName: string, tableToken: string, tableName: string) => void
   addOrderToHistory: (order: OrderHistoryItem) => void
   
   // Computed (accessible through these functions)
@@ -50,18 +51,19 @@ export const useCartStore = create<CartStore>()(
     (set, get) => ({
       restaurantId: null,
       restaurantSlug: null,
+      restaurantName: null,
       tableToken: null,
       tableName: null,
       items: [],
       orderHistory: [],
 
-      setRestaurantAndTable: (restaurantId, restaurantSlug, tableToken, tableName) => {
+      setRestaurantAndTable: (restaurantId, restaurantSlug, restaurantName, tableToken, tableName) => {
         const currentRestaurantId = get().restaurantId
         if (currentRestaurantId && currentRestaurantId !== restaurantId) {
           // Clear cart if switching restaurants
-          set({ restaurantId, restaurantSlug, tableToken, tableName, items: [] })
+          set({ restaurantId, restaurantSlug, restaurantName, tableToken, tableName, items: [] })
         } else {
-          set({ restaurantId, restaurantSlug, tableToken, tableName })
+          set({ restaurantId, restaurantSlug, restaurantName, tableToken, tableName })
         }
       },
 

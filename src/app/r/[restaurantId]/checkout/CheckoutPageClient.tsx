@@ -17,6 +17,7 @@ export default function CheckoutPageClient() {
   const { 
     items, 
     restaurantId,
+    restaurantName: storeRestaurantName,
     tableToken,
     tableName,
     getSubtotal,
@@ -71,8 +72,8 @@ export default function CheckoutPageClient() {
         orderNumber: data.orderNumber,
         restaurantId: restaurant?.id || restaurantId || "",
         restaurantSlug: publicId || "",
-        restaurantName: restaurant?.name || "Restaurant",
-        tableName: tableName || "",
+        restaurantName: restaurant?.name || storeRestaurantName || "Restaurant",
+        tableName: (tableName && tableName !== "Table") ? tableName : "",
         totalAmount: subtotal,
         itemCount: items.reduce((acc, i) => acc + i.quantity, 0),
         createdAt: new Date().toISOString(),
@@ -129,7 +130,7 @@ export default function CheckoutPageClient() {
 
         {/* Order Items Section */}
         <div className="px-5 pt-6 pb-2">
-          {tableName && tableName !== "anonymous" && (
+          {tableName && tableName !== "anonymous" && tableName !== "Table" && (
             <div className="flex items-center gap-3 mb-6 bg-white p-4 rounded-2xl border border-[rgba(0,0,0,0.04)] shadow-sm">
               <div className="w-10 h-10 bg-zinc-900 text-white rounded-xl flex items-center justify-center">
                 <span className="material-symbols-outlined text-[1.25rem]">nest_remote</span>
@@ -262,7 +263,7 @@ export default function CheckoutPageClient() {
           </div>
           
           <button
-            disabled={isProcessing || (restaurant && !restaurant.acceptingOrders)}
+            disabled={isProcessing || !restaurant || !restaurant.acceptingOrders}
             onClick={handlePlaceOrder}
             className="flex-1 h-14 bg-black text-white rounded-2xl font-[family-name:var(--font-manrope)] font-extrabold text-[1.0625rem] flex items-center justify-center gap-3 active:scale-[0.98] transition-all disabled:opacity-50 disabled:active:scale-100 shadow-xl shadow-black/20"
           >

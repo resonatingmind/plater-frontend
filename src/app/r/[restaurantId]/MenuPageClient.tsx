@@ -94,11 +94,12 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
     if (restaurant?.id) {
       // If we have table info from backend, use it. Otherwise fallback to tableId or anonymous.
       const tableToken = tableInfo?.id || tableId || "anonymous";
-      const tableNameDisplay = tableInfo?.name || (tableId ? `Table ${tableId}` : "Table");
+      const tableNameDisplay = tableInfo?.name || (tableId ? `Table ${tableId}` : null);
       
       setRestaurantAndTable(
         restaurant.id,
         restaurant.slug,
+        restaurant.name,
         tableToken,
         tableNameDisplay
       );
