@@ -17,6 +17,7 @@ interface OrderHistoryItem {
   restaurantId: string;
   restaurantSlug: string;
   restaurantName: string;
+  tableName?: string;
   totalAmount: number;
   itemCount: number;
   createdAt: string;

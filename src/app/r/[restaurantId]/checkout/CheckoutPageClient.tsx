@@ -18,6 +18,7 @@ export default function CheckoutPageClient() {
     items, 
     restaurantId,
     tableToken,
+    tableName,
     getSubtotal,
     clearCart,
     updateQuantity,
@@ -56,7 +57,7 @@ export default function CheckoutPageClient() {
     try {
       const payload = {
         restaurantId: restaurant?.id || restaurantId,
-        tableId: tableToken || null,
+        tableId: tableToken && tableToken !== "anonymous" ? tableToken : null,
         items: items.map(i => ({ itemId: i.menuItemId, quantity: i.quantity })),
         paymentMethod: paymentMethod,
       };
@@ -65,12 +66,12 @@ export default function CheckoutPageClient() {
       const res = await apiClient.post(`/guest/restaurant/${publicId}/order`, payload);
       const data = res.data.data;
       
-      // Save to history
       useCartStore.getState().addOrderToHistory({
         orderId: data.orderId,
         restaurantId: restaurant?.id || restaurantId || "",
         restaurantSlug: publicId || "",
         restaurantName: restaurant?.name || "Restaurant",
+        tableName: tableName || "",
         totalAmount: subtotal,
         itemCount: items.reduce((acc, i) => acc + i.quantity, 0),
         createdAt: new Date().toISOString(),
@@ -127,6 +128,18 @@ export default function CheckoutPageClient() {
 
         {/* Order Items Section */}
         <div className="px-5 pt-6 pb-2">
+          {tableName && tableName !== "anonymous" && (
+            <div className="flex items-center gap-3 mb-6 bg-white p-4 rounded-2xl border border-[rgba(0,0,0,0.04)] shadow-sm">
+              <div className="w-10 h-10 bg-zinc-900 text-white rounded-xl flex items-center justify-center">
+                <span className="material-symbols-outlined text-[1.25rem]">nest_remote</span>
+              </div>
+              <div>
+                 <span className="text-[0.625rem] font-bold text-[#76777d] uppercase tracking-widest block leading-none mb-1">Ordering for</span>
+                 <span className="text-sm font-black text-black">{tableName}</span>
+              </div>
+            </div>
+          )}
+
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-[family-name:var(--font-manrope)] font-extrabold text-[0.9375rem] text-black tracking-tight flex items-center gap-2">
               <span className="material-symbols-outlined text-[1.125rem]">shopping_bag</span>

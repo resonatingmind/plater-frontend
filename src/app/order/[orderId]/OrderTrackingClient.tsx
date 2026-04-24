@@ -1,15 +1,40 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import apiClient from "@/services/apiClient";
 import { useCartStore } from "@/store/cartStore";
+import { motion, AnimatePresence } from "framer-motion";
+import confetti from "canvas-confetti";
+import { format } from "date-fns";
 
 import { BottomTabBar } from "@/components/menu/BottomTabBar";
 import { Navbar } from "@/components/menu/Navbar";
-import { format } from "date-fns";
 
 const STATUS_STEPS = ["NOT_ACCEPTED", "ACCEPTED", "PREPARING", "SERVED"];
+
+const STEP_DETAILS: Record<string, { label: string; icon: string; description: string }> = {
+  NOT_ACCEPTED: {
+    label: "Order Placed",
+    icon: "receipt_long",
+    description: "Waiting for the restaurant to confirm your order"
+  },
+  ACCEPTED: {
+    label: "Confirmed",
+    icon: "thumb_up",
+    description: "Restaurant has accepted your order and it's in queue"
+  },
+  PREPARING: {
+    label: "Preparing",
+    icon: "cooking",
+    description: "Chef is working their magic on your meal"
+  },
+  SERVED: {
+    label: "Served",
+    icon: "restaurant",
+    description: "Your order has been served! Enjoy your meal"
+  }
+};
 
 export default function OrderTrackingClient() {
   const router = useRouter();
@@ -20,12 +45,25 @@ export default function OrderTrackingClient() {
   const [order, setOrder] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [now, setNow] = useState(new Date());
+  const prevStatusRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 30000); // Update every 30s
+    return () => clearInterval(timer);
+  }, []);
 
   const fetchOrder = async () => {
     try {
       const res = await apiClient.get(`/guest/order/${orderId}`);
       if (res.data.data) {
         setOrder(res.data.data);
+        
+        // Celebrate when order is served
+        if (res.data.data.status === "SERVED" && prevStatusRef.current !== "SERVED") {
+          celebrateDelivery();
+        }
+        prevStatusRef.current = res.data.data.status;
       }
     } catch (err) {
       setError("Failed to load order details");
@@ -34,188 +72,306 @@ export default function OrderTrackingClient() {
     }
   };
 
+  const celebrateDelivery = () => {
+    const duration = 3 * 1000;
+    const animationEnd = Date.now() + duration;
+    const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+    function randomInRange(min: number, max: number) {
+      return Math.random() * (max - min) + min;
+    }
+
+    const interval: any = setInterval(function() {
+      const timeLeft = animationEnd - Date.now();
+
+      if (timeLeft <= 0) {
+        return clearInterval(interval);
+      }
+
+      const particleCount = 50 * (timeLeft / duration);
+      confetti({ ...defaults, particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } });
+      confetti({ ...defaults, particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } });
+    }, 250);
+  };
+
   useEffect(() => {
     fetchOrder();
-    const interval = setInterval(fetchOrder, 10000);
+    const interval = setInterval(fetchOrder, 8000);
     return () => clearInterval(interval);
   }, [orderId]);
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#f8f9fa] flex flex-col p-5 pt-24 space-y-6">
-        <div className="h-40 bg-white rounded-2xl animate-pulse shadow-sm" />
-        <div className="h-64 bg-white rounded-2xl animate-pulse shadow-sm" />
-        <div className="h-32 bg-white rounded-2xl animate-pulse shadow-sm" />
+      <div className="min-h-screen bg-[#fcfcfc] flex flex-col">
+        <Navbar showBackButton />
+        <div className="w-full max-w-3xl mx-auto p-5 pt-6 space-y-8">
+          {/* Header Skeleton */}
+          <div className="flex items-center justify-between px-1">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-2xl skeleton-shimmer" />
+              <div className="space-y-2">
+                <div className="h-4 w-32 rounded-md skeleton-shimmer" />
+                <div className="h-3 w-20 rounded-md skeleton-shimmer" />
+              </div>
+            </div>
+            <div className="space-y-2 flex flex-col items-end">
+              <div className="h-3 w-12 rounded-md skeleton-shimmer" />
+              <div className="h-5 w-16 rounded-md skeleton-shimmer" />
+            </div>
+          </div>
+
+          {/* Status Card Skeleton */}
+          <div className="h-48 bg-black rounded-[2rem] shadow-lg px-7 py-8 space-y-4 relative overflow-hidden">
+             <div className="relative z-10 space-y-4">
+                <div className="h-4 w-24 rounded-full skeleton-shimmer-dark" />
+                <div className="h-8 w-48 rounded-lg skeleton-shimmer-dark" />
+                <div className="h-4 w-32 rounded-lg skeleton-shimmer-dark" />
+                <div className="h-2 w-full rounded-full mt-8 skeleton-shimmer-dark" />
+             </div>
+          </div>
+
+          {/* Stepper Skeleton */}
+          <div className="bg-white p-7 rounded-3xl border border-zinc-100 space-y-10">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="flex gap-6">
+                <div className="w-8 h-8 rounded-full skeleton-shimmer flex-shrink-0" />
+                <div className="space-y-2 flex-1">
+                  <div className="h-4 w-24 rounded-md skeleton-shimmer" />
+                  {i === 1 && <div className="h-3 w-full rounded-md skeleton-shimmer opacity-30" />}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     );
   }
 
   if (error || !order) {
     return (
-      <div className="min-h-[100dvh] bg-[#f8f9fa] flex flex-col items-center justify-center p-6 text-center">
-        <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center mb-6 shadow-sm">
-          <span className="material-symbols-outlined text-4xl text-red-500">error</span>
-        </div>
-        <h2 className="font-[family-name:var(--font-manrope)] font-bold text-xl text-black mb-2">
+      <div className="min-h-[100dvh] bg-white flex flex-col items-center justify-center p-6 text-center">
+        <motion.div 
+          initial={{ scale: 0.5, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          className="w-24 h-24 bg-red-50 rounded-full flex items-center justify-center mb-6 shadow-sm border border-red-100"
+        >
+          <span className="material-symbols-outlined text-5xl text-red-500">error</span>
+        </motion.div>
+        <h2 className="font-[family-name:var(--font-manrope)] font-black text-2xl text-black mb-2">
           Order Not Found
         </h2>
-        <p className="text-[#76777d] text-sm max-w-[240px]">{error}</p>
+        <p className="text-[#76777d] text-sm max-w-[280px] font-medium leading-relaxed">{error || "We couldn't find the order you're looking for."}</p>
         <button 
           onClick={() => router.push("/")}
-          className="mt-8 bg-black text-white px-8 py-3 rounded-xl font-bold shadow-lg active:scale-95 transition-all"
+          className="mt-10 bg-black text-white px-10 py-4 rounded-2xl font-bold shadow-xl shadow-black/10 active:scale-95 hover:bg-zinc-800 transition-all uppercase tracking-wider text-xs"
         >
-          Return Home
+          Return to Menu
         </button>
       </div>
     );
   }
 
+  const getTimeElapsed = (createdAt: string) => {
+    const start = new Date(createdAt).getTime();
+    const current = now.getTime();
+    const diffInMin = Math.floor((current - start) / (1000 * 60));
+    
+    if (diffInMin < 1) return "Just now";
+    if (diffInMin < 60) return `${diffInMin}m elapsed`;
+    const hours = Math.floor(diffInMin / 60);
+    const mins = diffInMin % 60;
+    return `${hours}h ${mins}m elapsed`;
+  };
+
   const currentStep = STATUS_STEPS.indexOf(order.status);
   const restaurantLinkSlug = storeSlug || order.restaurantId;
 
   return (
-    <div className="min-h-[100dvh] bg-[#f8f9fa] font-[family-name:var(--font-inter)] select-none flex flex-col uppercase-none">
+    <div className="min-h-[100dvh] bg-[#fcfcfc] font-[family-name:var(--font-inter)] select-none flex flex-col">
       <Navbar showBackButton />
 
-      <main className="w-full max-w-2xl mx-auto p-5 pb-32">
+      <main className="w-full max-w-3xl mx-auto p-5 pb-32">
+        
+        {/* Restaurant Header */}
+        <motion.div 
+          initial={{ y: -20, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          className="flex items-center justify-between mb-6 px-1"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 bg-white rounded-2xl shadow-sm border border-black/5 p-1.5 flex items-center justify-center overflow-hidden">
+              {order.restaurant?.logoUrl ? (
+                <img src={order.restaurant.logoUrl} alt={order.restaurant.name} className="w-full h-full object-contain" />
+              ) : (
+                <span className="text-xl font-black text-black">{order.restaurant?.name?.charAt(0) || "P"}</span>
+              )}
+            </div>
+            <div>
+              <h1 className="font-[family-name:var(--font-manrope)] font-black text-lg text-black leading-tight">
+                {order.restaurant?.name || "Restaurant"}
+              </h1>
+              <div className="flex items-center gap-1.5 text-[0.65rem] text-[#76777d] font-bold uppercase tracking-widest">
+                <span className="material-symbols-outlined text-[10px]">location_on</span>
+                {order.table?.name || "Queue"}
+              </div>
+            </div>
+          </div>
+          <div className="text-right">
+             <div className="text-[0.65rem] text-[#76777d] font-bold uppercase tracking-widest mb-0.5">Order ID</div>
+             <div className="font-mono text-[0.7rem] font-bold text-black bg-zinc-100 px-2 py-1 rounded-md">
+               #{orderId.slice(-6).toUpperCase()}
+             </div>
+          </div>
+        </motion.div>
 
-        {/* Order Status Visualization */}
-        <section className="bg-black text-white p-6 rounded-3xl shadow-xl shadow-black/10 mb-6 overflow-hidden relative">
-          <div className="absolute top-0 right-0 p-8 opacity-10 pointer-events-none">
-             <span className="material-symbols-outlined text-[120px] rotate-12">rocket_launch</span>
+        {/* Unified Order Tracking Card */}
+        <motion.section 
+          initial={{ scale: 0.95, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ delay: 0.1 }}
+          className="bg-black text-white p-7 rounded-[2rem] shadow-2xl shadow-black/20 mb-10 overflow-hidden relative"
+        >
+          {/* Background Icon */}
+          <div className="absolute top-0 right-0 p-10 opacity-10 pointer-events-none">
+             <span className="material-symbols-outlined text-[140px] rotate-12">
+               {order.status === "SERVED" ? "verified" : "speed"}
+             </span>
           </div>
           
           <div className="relative z-10">
-            <h2 className="font-[family-name:var(--font-manrope)] font-extrabold text-xl mb-1 flex items-center gap-2">
-              {order.status === "SERVED" ? "Order Delivered!" : "Preparing your meal"} 
-              <span className="animate-bounce">🍜</span>
+            <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center gap-1.5 px-3 py-1 bg-white/10 rounded-full border border-white/5 backdrop-blur-sm">
+                <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
+                <span className="text-[0.65rem] font-black uppercase tracking-widest text-white/90">
+                  {order.status === "SERVED" ? "Completed" : "Live Tracking"}
+                </span>
+              </div>
+              <div className="px-3 py-1 bg-white/5 rounded-full border border-white/5 flex items-center gap-1.5">
+                <span className="material-symbols-outlined text-[12px] text-white/40">schedule</span>
+                <span className="text-[0.65rem] font-black uppercase tracking-widest text-white/70">
+                  {getTimeElapsed(order.createdAt)}
+                </span>
+              </div>
+            </div>
+
+            <h2 className="font-[family-name:var(--font-manrope)] font-extrabold text-2xl mb-1 flex items-center gap-2">
+              {order.status === "SERVED" ? "Order Served!" : "Preparing Meal"} 
+              {order.status === "SERVED" ? "✨" : "🔥"}
             </h2>
-            <p className="text-white/60 text-[0.8125rem] font-medium mb-6">
-              {order.status === "NOT_ACCEPTED" ? "Waiting for restaurant confirmation" : 
-               order.status === "ACCEPTED" ? "Confirmed and queueing..." : 
-               order.status === "PREPARING" ? "Chef is working their magic" : 
-               "Your order has been served"}
+            <p className="text-white/50 text-[0.875rem] font-medium mb-12 leading-relaxed max-w-[280px]">
+              {STEP_DETAILS[order.status]?.description}
             </p>
 
-            {/* Micro Stepper */}
-            <div className="flex items-center gap-1">
-              {STATUS_STEPS.map((step, idx) => (
-                <div 
-                  key={step} 
-                  className={`h-1.5 rounded-full transition-all duration-500 ${
-                    idx <= currentStep ? "flex-1 bg-[#fd8b00]" : "w-3 bg-white/20"
-                  }`} 
-                />
-              ))}
+            {/* Micro Stepper Component */}
+            <div className="space-y-4">
+              <div className="flex items-center gap-1.5">
+                {STATUS_STEPS.map((step, idx) => (
+                  <div 
+                    key={step} 
+                    className={`h-2 rounded-full transition-all duration-700 ease-out ${
+                      idx <= currentStep ? "flex-1 bg-[#fd8b00]" : "w-3 bg-white/10"
+                    }`} 
+                  />
+                ))}
+              </div>
+              <div className="flex justify-between items-center text-[0.6rem] font-black uppercase tracking-[0.15em] text-white/30">
+                <span className={currentStep >= 0 ? "text-[#fd8b00]" : ""}>Placed</span>
+                <span className={currentStep >= 1 ? "text-[#fd8b00]" : ""}>Accepted</span>
+                <span className={currentStep >= 2 ? "text-[#fd8b00]" : ""}>Cooking</span>
+                <span className={currentStep >= 3 ? "text-[#fd8b00]" : ""}>Served</span>
+              </div>
             </div>
           </div>
-        </section>
-
-        {/* Detailed Status Stepper */}
-        <section className="bg-white p-6 rounded-2xl shadow-[0px_4px_24px_rgba(0,0,0,0.02)] border border-[rgba(0,0,0,0.04)] mb-6">
-           <div className="relative space-y-8 before:absolute before:left-[11px] before:top-2 before:bottom-2 before:w-[2px] before:bg-[#f3f4f5]">
-              {STATUS_STEPS.map((step, index) => {
-                const isActive = order.status === step;
-                const isPast = index <= currentStep;
-                
-                return (
-                  <div key={step} className="flex items-start gap-5 relative group">
-                    <div className={`w-[24px] h-[24px] rounded-full flex items-center justify-center z-10 transition-colors duration-500 shadow-sm ${
-                      isActive ? "bg-black scale-110" : isPast ? "bg-black" : "bg-[#f3f4f5]"
-                    }`}>
-                      {isPast ? (
-                        <span className="material-symbols-outlined text-[0.75rem] text-white font-bold">check</span>
-                      ) : (
-                        <div className="w-1.5 h-1.5 rounded-full bg-[#76777d]/30" />
-                      )}
-                    </div>
-                    
-                    <div className="flex flex-col flex-1">
-                      <h4 className={`text-[0.875rem] font-bold tracking-tight transition-colors ${
-                        isActive ? "text-black" : isPast ? "text-black/60" : "text-[#76777d]"
-                      }`}>
-                        {step.replace("_", " ").charAt(0) + step.replace("_", " ").slice(1).toLowerCase()}
-                      </h4>
-                      {isActive && (
-                        <p className="text-[0.75rem] text-[#76777d] mt-1 pr-6 leading-relaxed animate-in fade-in slide-in-from-left-2 transition-all">
-                             {step === "PREPARING" ? "Your food is being prepared. It won't be long now!" :
-                              step === "ACCEPTED" ? "Order confirmed. Our team is getting ready." :
-                              step === "SERVED" ? "Enjoy your delicious meal! Bon appétit." :
-                              "Your order is reaching the kitchen..."}
-                        </p>
-                      )}
-                    </div>
-                    {isActive && (
-                      <div className="flex-shrink-0 flex items-center justify-center p-2 bg-[#f3f4f5] rounded-xl">
-                        <div className="flex gap-0.5">
-                           <div className="w-1 h-3 bg-black/10 rounded-full animate-[bounce_1s_infinite_-0.3s]" />
-                           <div className="w-1 h-3 bg-black/10 rounded-full animate-[bounce_1s_infinite_-0.15s]" />
-                           <div className="w-1 h-3 bg-black/10 rounded-full animate-[bounce_1s_infinite_0s]" />
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-           </div>
-        </section>
+        </motion.section>
 
         {/* Items Summary Section */}
-        <section className="bg-white rounded-2xl shadow-[0px_4px_24px_rgba(0,0,0,0.02)] border border-[rgba(0,0,0,0.04)] mb-6 overflow-hidden">
-          <div className="p-5 border-b border-[rgba(0,0,0,0.04)] flex items-center justify-between">
-            <h3 className="font-[family-name:var(--font-manrope)] font-extrabold text-[0.875rem] text-black">
-              Items Summary
-            </h3>
-            <span className="text-[0.6875rem] font-bold text-[#76777d]">
-              {order.items.length} {order.items.length === 1 ? 'item' : 'items'}
-            </span>
+        <motion.section 
+          initial={{ y: 20, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ delay: 0.3 }}
+          className="bg-white rounded-3xl shadow-[0px_8px_32px_rgba(0,0,0,0.02)] border border-[rgba(0,0,0,0.04)] mb-6 overflow-hidden"
+        >
+          <div className="p-6 border-b border-zinc-50 flex items-center justify-between">
+            <div>
+              <h3 className="font-[family-name:var(--font-manrope)] font-black text-base text-black">
+                Order Summary
+              </h3>
+              <p className="text-[0.65rem] text-[#76777d] font-bold uppercase tracking-wider mt-0.5">
+                {order.items.length} {order.items.length === 1 ? 'item' : 'items'} in total
+              </p>
+            </div>
+            <div className="flex items-center gap-2 px-3 py-1.5 bg-zinc-50 rounded-xl">
+               <span className="material-symbols-outlined text-[1rem] text-[#76777d]">schedule</span>
+               <span className="text-[0.7rem] font-bold text-black">{format(new Date(order.createdAt), "h:mm a")}</span>
+            </div>
           </div>
           
-          <div className="divide-y divide-[rgba(0,0,0,0.04)]">
-            {order.items.map((item: any) => (
-              <div key={item.id} className="p-4 flex justify-between items-center bg-white">
-                 <div className="flex items-center gap-3">
-                   <div className="w-8 h-8 bg-[#f3f4f5] text-black font-black rounded-lg flex items-center justify-center text-[0.75rem]">
-                     {item.quantity}×
-                   </div>
-                   <div className="flex flex-col">
-                      <span className="text-sm font-bold text-[#191c1d] truncate max-w-[200px]">{item.name}</span>
-                      <span className="text-[0.6875rem] text-[#76777d] font-semibold">₹{item.price.toFixed(2)} / unit</span>
-                   </div>
-                 </div>
-                 <span className="text-[0.875rem] font-extrabold text-[#191c1d]">₹{(item.price * item.quantity).toFixed(2)}</span>
+          <div className="divide-y divide-zinc-50 px-2">
+            <AnimatePresence>
+              {order.items.map((item: any, idx: number) => (
+                <motion.div 
+                  key={item.id} 
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.4 + (idx * 0.05) }}
+                  className="p-5 flex justify-between items-center bg-white hover:bg-zinc-50/50 transition-colors"
+                >
+                  <div className="flex items-center gap-4">
+                    <div className="w-10 h-10 bg-zinc-100 text-black font-black rounded-2xl flex items-center justify-center text-[0.8rem] shadow-inner">
+                      {item.quantity}<span className="text-[0.6rem] ml-0.5 opacity-40">×</span>
+                    </div>
+                    <div className="flex flex-col">
+                      <span className="text-sm font-black text-[#191c1d] truncate max-w-[220px]">{item.name}</span>
+                      <span className="text-[0.65rem] text-[#76777d] font-bold mt-0.5 italic">₹{item.price.toFixed(2)} / unit</span>
+                    </div>
+                  </div>
+                  <span className="text-sm font-black text-[#191c1d]">₹{(item.price * item.quantity).toFixed(2)}</span>
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          </div>
+
+          <div className="mx-5 mb-5 p-5 bg-zinc-900 rounded-[2rem] flex justify-between items-center shadow-xl shadow-black/10">
+            <div>
+              <span className="text-[0.65rem] font-bold text-zinc-400 uppercase tracking-widest block mb-0.5">Total Paid</span>
+              <span className="text-xl font-black text-white">₹{order.totalAmount.toFixed(2)}</span>
+            </div>
+            <div className="flex flex-col items-end">
+              <div className="flex items-center gap-2 mb-1">
+                 <div className={`w-1.5 h-1.5 rounded-full ${order.isPaid ? 'bg-green-400' : 'bg-orange-400'}`} />
+                 <span className="text-[0.65rem] font-black text-white/90 uppercase tracking-widest">{order.isPaid ? 'Paid Online' : 'Pay at Counter'}</span>
               </div>
-            ))}
-          </div>
-
-          <div className="p-5 bg-[#fafbfc] flex justify-between items-center border-t border-dashed border-[rgba(0,0,0,0.1)]">
-            <span className="text-[0.9375rem] font-bold text-[#76777d]">Total Amount</span>
-            <span className="text-[1.25rem] font-black text-[#191c1d]">₹{order.totalAmount.toFixed(2)}</span>
-          </div>
-
-          <div className="px-5 py-4 flex items-center justify-between bg-white border-t border-[rgba(0,0,0,0.04)]">
-            <div className="flex items-center gap-2">
-               <span className="material-symbols-outlined text-[1.125rem] text-black/40">schedule</span>
-               <span className="text-[0.75rem] font-bold text-[#76777d]">Placed at {format(new Date(order.createdAt), "h:mm a")}</span>
-            </div>
-            <div className="flex items-center gap-2">
-               <div className={`w-2 h-2 rounded-full ${order.isPaid ? 'bg-green-500' : 'bg-orange-500'}`} />
-               <span className="text-[0.75rem] font-black text-black uppercase tracking-wider">{order.isPaid ? 'Paid' : 'Cash at Counter'}</span>
+              <span className="text-[0.6rem] font-medium text-white/40">Secure Transaction</span>
             </div>
           </div>
-        </section>
+        </motion.section>
 
         {/* Footer branding */}
-        <div className="mt-8 mb-8 flex flex-col items-center justify-center py-6 border-t border-[rgba(0,0,0,0.04)] opacity-30">
-           <div className="flex items-center gap-1.5 mb-1">
-             <img src="/Circular-favicon.png" alt="Plater Logo" className="w-4 h-4 grayscale" />
-             <span className="text-[0.6875rem] font-black tracking-tight text-black">PLATER</span>
+        <motion.div 
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.6 }}
+          className="mt-12 mb-8 flex flex-col items-center justify-center py-6 border-t border-zinc-100"
+        >
+           <div className="flex items-center gap-2 mb-1.5 opacity-20">
+             <img src="/Circular-favicon.png" alt="Plater Logo" className="w-5 h-5 grayscale" />
+             <span className="text-[0.75rem] font-black tracking-[0.2em] text-black">PLATER</span>
            </div>
-           <p className="text-[0.5rem] font-bold text-[#76777d] uppercase tracking-[0.2em]">Premium Dining Experience</p>
-        </div>
+           <p className="text-[0.55rem] font-bold text-zinc-300 uppercase tracking-[0.3em]">The New Standard of Dining</p>
+        </motion.div>
       </main>
 
-      {restaurantLinkSlug && <BottomTabBar restaurantId={restaurantLinkSlug} />}
+      <AnimatePresence>
+        {restaurantLinkSlug && (
+          <motion.div
+            initial={{ y: 100 }}
+            animate={{ y: 0 }}
+            exit={{ y: 100 }}
+          >
+            <BottomTabBar restaurantId={restaurantLinkSlug} />
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
