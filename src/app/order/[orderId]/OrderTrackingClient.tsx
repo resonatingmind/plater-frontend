@@ -10,6 +10,7 @@ import { format } from "date-fns";
 
 import { BottomTabBar } from "@/components/menu/BottomTabBar";
 import { Navbar } from "@/components/menu/Navbar";
+import { EmptyState } from "@/components/menu/EmptyState";
 
 const STATUS_STEPS = ["NOT_ACCEPTED", "ACCEPTED", "PREPARING", "SERVED"];
 
@@ -148,25 +149,22 @@ export default function OrderTrackingClient() {
   }
 
   if (error || !order) {
+    const restaurantLinkSlug = storeSlug || (params.restaurantId as string);
     return (
-      <div className="min-h-[100dvh] bg-white flex flex-col items-center justify-center p-6 text-center">
-        <motion.div 
-          initial={{ scale: 0.5, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          className="w-24 h-24 bg-red-50 rounded-full flex items-center justify-center mb-6 shadow-sm border border-red-100"
-        >
-          <span className="material-symbols-outlined text-5xl text-red-500">error</span>
-        </motion.div>
-        <h2 className="font-[family-name:var(--font-manrope)] font-black text-2xl text-black mb-2">
-          Order Not Found
-        </h2>
-        <p className="text-[#76777d] text-sm max-w-[280px] font-medium leading-relaxed">{error || "We couldn't find the order you're looking for."}</p>
-        <button 
-          onClick={() => router.push("/")}
-          className="mt-10 bg-black text-white px-10 py-4 rounded-2xl font-bold shadow-xl shadow-black/10 active:scale-95 hover:bg-zinc-800 transition-all uppercase tracking-wider text-xs"
-        >
-          Return to Menu
-        </button>
+      <div className="min-h-[100dvh] bg-white flex flex-col">
+        <Navbar showBackButton />
+        <main className="flex-grow flex items-center justify-center p-6 pb-24">
+          <EmptyState 
+            title="Order Not Found"
+            description={error || "We couldn't find the order you're looking for. It might have been cleared or the link is incorrect."}
+            icon="search_off"
+            actionLabel={restaurantLinkSlug ? "Return to Menu" : "Explore Restaurants"}
+            onAction={() => router.push(restaurantLinkSlug ? `/r/${restaurantLinkSlug}` : "/r")}
+            secondaryActionLabel="View My Orders"
+            onSecondaryAction={() => router.push("/my-orders")}
+          />
+        </main>
+        {restaurantLinkSlug && <BottomTabBar restaurantId={restaurantLinkSlug} />}
       </div>
     );
   }

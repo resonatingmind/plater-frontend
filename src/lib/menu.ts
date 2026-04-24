@@ -6,14 +6,15 @@ export async function getRestaurantById(publicId: string): Promise<Restaurant | 
     const response = await apiClient.get(`/guest/restaurant/${publicId}`);
     const data = response.data.data;
     if (!data) return null;
+    const restData = data.restaurant || data;
     return {
-      id: data.id,
-      name: data.name,
-      slug: data.publicId,
-      logoUrl: data.logoUrl,
+      id: restData.id,
+      name: restData.name,
+      slug: restData.publicId,
+      logoUrl: restData.logoUrl,
       bannerUrl: null,
-      acceptingOrders: data.isActive,
-      currency: data.currency,
+      acceptingOrders: restData.isActive,
+      currency: restData.currency,
       _originalData: data,
     } as any;
   } catch (error) {
@@ -67,14 +68,15 @@ export async function getFullMenu(publicId: string, tableCode?: string) {
     const data = response.data.data;
     if (!data) return { restaurant: null, categories: [], featuredItems: [] };
 
+    const restData = data.restaurant || data; // Fallback for safety if structure is unpredictable
     const restaurant = {
-      id: data.id,
-      name: data.name,
-      slug: data.publicId,
-      logoUrl: data.logoUrl,
+      id: restData.id,
+      name: restData.name,
+      slug: restData.publicId,
+      logoUrl: restData.logoUrl,
       bannerUrl: null,
-      acceptingOrders: data.isActive,
-      currency: data.currency,
+      acceptingOrders: restData.isActive,
+      currency: restData.currency,
       _originalData: data,
     } as any;
 
@@ -82,7 +84,7 @@ export async function getFullMenu(publicId: string, tableCode?: string) {
       id: cat.id,
       name: cat.name,
       sortOrder: cat.position,
-      items: cat.items.map((item: any) => ({
+      items: (cat.items || []).map((item: any) => ({
         id: item.id,
         name: item.name,
         description: item.description,

@@ -3,6 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { MenuPageClient } from "./MenuPageClient";
 import { Suspense } from "react";
+import MenuSkeleton from "@/components/menu/MenuSkeleton";
 
 function MenuWrapperInner({ restaurantId, initialMenu }: { restaurantId: string, initialMenu: any }) {
   const searchParams = useSearchParams();
@@ -13,7 +14,7 @@ function MenuWrapperInner({ restaurantId, initialMenu }: { restaurantId: string,
 
 export function MenuWrapper({ restaurantId, initialMenu }: { restaurantId: string, initialMenu: any }) {
   return (
-    <Suspense fallback={<div className="flex justify-center items-center h-screen">Loading menu...</div>}>
+    <Suspense fallback={<MenuSkeleton />}>
       <MenuWrapperInner restaurantId={restaurantId} initialMenu={initialMenu} />
     </Suspense>
   );

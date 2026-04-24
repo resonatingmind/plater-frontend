@@ -11,5 +11,15 @@ export default async function MenuPage({ params, searchParams }: PageProps) {
   const { tableCode, tableId } = await searchParams;
   const initialMenu = await getFullMenu(restaurantId, tableCode || tableId);
 
-  return <MenuWrapper restaurantId={restaurantId} initialMenu={initialMenu} />;
+  return (
+    <>
+      <link 
+        rel="preload" 
+        href={`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"}/guest/restaurant/${restaurantId}`} 
+        as="fetch" 
+        crossOrigin="anonymous" 
+      />
+      <MenuWrapper restaurantId={restaurantId} initialMenu={initialMenu} />
+    </>
+  );
 }

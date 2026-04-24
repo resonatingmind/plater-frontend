@@ -7,6 +7,7 @@ import { BottomTabBar } from "@/components/menu/BottomTabBar";
 import { Navbar } from "@/components/menu/Navbar";
 import { format } from "date-fns";
 import { motion, AnimatePresence } from "framer-motion";
+import { EmptyState } from "@/components/menu/EmptyState";
 
 export default function MyOrdersClient() {
   const router = useRouter();
@@ -78,31 +79,15 @@ export default function MyOrdersClient() {
 
         <AnimatePresence mode="wait">
           {orderHistory.length === 0 ? (
-            <motion.div 
-              key="empty"
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              className="flex flex-col items-center justify-center py-24 text-center border-2 border-dashed border-zinc-100 rounded-[2.5rem]"
-            >
-              <div className="w-24 h-24 bg-zinc-50 rounded-full flex items-center justify-center mb-8 shadow-inner border border-zinc-100">
-                <span className="material-symbols-outlined text-4xl text-zinc-300">
-                  receipt_long
-                </span>
-              </div>
-              <h2 className="font-[family-name:var(--font-manrope)] font-black text-xl text-black mb-2">
-                No orders yet
-              </h2>
-              <p className="text-sm text-[#76777d] max-w-[220px] font-medium leading-relaxed">
-                When you place an order, it will appear here for you to track.
-              </p>
-              <button 
-                onClick={() => router.push('/')}
-                className="mt-10 px-10 py-4 bg-black text-white rounded-2xl text-[0.7rem] font-black uppercase tracking-[0.2em] shadow-xl shadow-black/10 active:scale-95 transition-all"
-              >
-                Start Ordering
-              </button>
-            </motion.div>
+            <div className="py-20">
+              <EmptyState 
+                title="No orders yet"
+                description="When you place an order, it will appear here for you to track and manage. Ready to grab some food?"
+                icon="receipt_long"
+                actionLabel="Explore Restaurants"
+                onAction={() => router.push("/r")}
+              />
+            </div>
           ) : (
             <div className="space-y-5">
               {orderHistory.map((order, idx) => (

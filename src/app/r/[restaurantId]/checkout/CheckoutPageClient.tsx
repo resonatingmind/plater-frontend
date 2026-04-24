@@ -7,6 +7,7 @@ import { getRestaurantById } from "@/lib/menu";
 import apiClient from "@/services/apiClient";
 
 import { Navbar } from "@/components/menu/Navbar";
+import { EmptyState } from "@/components/menu/EmptyState";
 
 export default function CheckoutPageClient() {
 
@@ -89,24 +90,17 @@ export default function CheckoutPageClient() {
 
   if (items.length === 0) {
     return (
-      <div className="min-h-[100dvh] bg-[#f8f9fa] flex flex-col items-center justify-center p-6 text-center">
-        <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center mb-6 shadow-sm border border-[rgba(0,0,0,0.04)]">
-          <span className="material-symbols-outlined text-3xl text-[#76777d]">
-            shopping_cart_off
-          </span>
-        </div>
-        <h2 className="font-[family-name:var(--font-manrope)] font-bold text-xl text-[#191c1d] mb-2 tracking-tight">
-          Your cart is empty
-        </h2>
-        <p className="text-[#76777d] text-sm mb-6 max-w-[240px]">
-          Looks like you haven't added anything to your cart yet.
-        </p>
-        <button 
-          onClick={() => router.push(`/r/${resIdFromParams}`)}
-          className="bg-black text-white px-8 py-3 rounded-xl font-bold text-sm shadow-lg shadow-black/10 active:scale-95 transition-all"
-        >
-          Return to Menu
-        </button>
+      <div className="min-h-[100dvh] bg-[#f8f9fa] flex flex-col">
+        <Navbar showBackButton />
+        <main className="flex-grow flex items-center justify-center p-6">
+          <EmptyState 
+            title="Your cart is empty"
+            description="Looks like you haven't added anything to your cart yet. Discover our delicious menu items and start ordering!"
+            icon="shopping_basket"
+            actionLabel="Return to Menu"
+            onAction={() => router.push(`/r/${resIdFromParams}`)}
+          />
+        </main>
       </div>
     );
   }

@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState, useMemo, useEffect } from "react";
+import dynamic from "next/dynamic";
 import { Navbar } from "@/components/menu/Navbar";
-import { HeroCarousel } from "@/components/menu/HeroCarousel";
+const HeroCarousel = dynamic(() => import("@/components/menu/HeroCarousel").then(m => m.HeroCarousel));
 import { CategoryTabs } from "@/components/menu/CategoryTabs";
 import { SearchAndFilter } from "@/components/menu/SearchAndFilter";
 import { CategorySection } from "@/components/menu/CategorySection";
@@ -11,7 +12,8 @@ import { BottomTabBar } from "@/components/menu/BottomTabBar";
 import { Restaurant, MenuCategory, MenuItem } from "@/types/menu";
 import { useCartStore } from "@/store/cartStore";
 import { useRouter } from "next/navigation";
-import { ItemDetailClient } from "@/components/menu/ItemDetailSheet";
+const ItemDetailClient = dynamic(() => import("@/components/menu/ItemDetailSheet").then(m => m.ItemDetailClient));
+import { EmptyState } from "@/components/menu/EmptyState";
 
 import { useQuery } from "@tanstack/react-query";
 
@@ -161,7 +163,7 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
 
   const isScrollingRef = React.useRef(false);
 
-  const handleCategoryClick = (id: string) => {
+  const handleCategoryClick = React.useCallback((id: string) => {
     setActiveCategoryId(id);
     const element = document.getElementById(id);
     if (element) {
@@ -181,7 +183,16 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
         isScrollingRef.current = false;
       }, 800);
     }
-  };
+  }, []);
+
+  const handleItemClick = React.useCallback((id: string) => {
+    setSelectedItemId(id);
+  }, []);
+
+  const categoryTabsData = useMemo(() => 
+    categories.map((c: MenuCategory) => ({ id: c.id, name: c.name })),
+    [categories]
+  );
 
   const activeCategoryIdRef = React.useRef(activeCategoryId);
   activeCategoryIdRef.current = activeCategoryId;
@@ -230,9 +241,17 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
 
   if (isError || !restaurant) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[100dvh] bg-[#f8f9fa] p-8 text-center">
-        <h1 className="text-2xl font-bold mb-2 text-black">Menu not found</h1>
-        <p className="text-muted-foreground">The restaurant you are looking for does not exist.</p>
+      <div className="flex flex-col min-h-[100dvh] bg-[#f8f9fa]">
+        <Navbar />
+        <main className="flex-grow flex items-center justify-center p-8">
+          <EmptyState 
+            title="Restaurant Not Found"
+            description="The restaurant you are looking for doesn't exist or has been removed from Plater. Explore our premium selection of dining options."
+            icon="storefront_off"
+            actionLabel="Explore Restaurants"
+            onAction={() => router.push("/r")}
+          />
+        </main>
       </div>
     );
   }
@@ -337,7 +356,7 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
         )} */}
 
         <CategoryTabs
-          categories={categories.map((c: MenuCategory) => ({ id: c.id, name: c.name }))}
+          categories={categoryTabsData}
           activeCategoryId={activeCategoryId}
           onCategoryClick={handleCategoryClick}
         />
@@ -360,20 +379,21 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
               <CategorySection
                 key={category.id}
                 category={category}
-                onItemClick={(id) => setSelectedItemId(id)}
+                onItemClick={handleItemClick}
               />
             ))
           ) : (
-            <div className="flex flex-col items-center justify-center py-20 px-8 text-center">
-              <div className="w-14 h-14 bg-[#f3f4f5] rounded-full flex items-center justify-center mb-4 text-2xl">
-                🍽️
-              </div>
-              <h3 className="font-[family-name:var(--font-manrope)] font-bold text-[1rem] text-[#191c1d] mb-1">
-                Nothing found
-              </h3>
-              <p className="text-[0.8125rem] text-[#76777d]">
-                Try clearing filters or search for something else.
-              </p>
+            <div className="flex flex-col items-center justify-center py-12">
+              <EmptyState 
+                title="No items found"
+                description="We couldn't find anything matching your search or filters. Try using different keywords or clearing some filters."
+                icon="flatware"
+                secondaryActionLabel="Clear all filters"
+                onSecondaryAction={() => {
+                  setSearchQuery("");
+                  setActiveFilters(new Set());
+                }}
+              />
             </div>
           )}
         </div>

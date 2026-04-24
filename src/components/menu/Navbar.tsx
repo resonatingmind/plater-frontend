@@ -29,7 +29,7 @@ export const Navbar: React.FC<NavbarProps> = ({ tableName, showBackButton }) => 
             </button>
           )}
           
-          <Link href="/" className="flex items-center gap-3 active:scale-95 transition-transform">
+          <Link href="/r" className="flex items-center gap-3 active:scale-95 transition-transform">
             <div className="w-11 h-11 rounded-xl bg-white flex items-center justify-center overflow-hidden border border-[#f3f4f5] shadow-sm">
               <img src="/Circular-favicon.png" alt="Plater" className="w-10 h-10 object-contain" />
             </div>

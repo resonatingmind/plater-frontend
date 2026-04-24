@@ -115,8 +115,8 @@ export const MenuItemCard: React.FC<MenuItemCardProps> = React.memo(({ item, onC
             <Image 
               src={item.imageUrl} 
               alt={item.name} 
-              fill 
-              unoptimized={true}
+              width={120}
+              height={120}
               className="object-cover transition-transform duration-500 hover:scale-110" 
             />
           </div>
