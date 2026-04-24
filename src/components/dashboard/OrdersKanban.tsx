@@ -6,8 +6,6 @@ import {
   Inbox, 
   ChefHat, 
   CheckCircle2, 
-  Search,
-  Filter,
   History,
   LayoutGrid,
   CreditCard,
@@ -32,13 +30,9 @@ export const OrdersKanban: React.FC<OrdersKanbanProps> = ({
   isLoading 
 }) => {
   const [activeTab, setActiveTab] = useState<ColumnType>('NEW');
-  const [searchQuery, setSearchQuery] = useState('');
-
-  const filteredOrders = orders.filter(order => 
-    !searchQuery || 
-    (order.orderNumber?.toLowerCase().includes(searchQuery.toLowerCase())) ||
-    (order.id.toLowerCase().includes(searchQuery.toLowerCase()))
-  );
+  const getOrdersByColumn = (statuses: OrderStatus[]) => {
+    return orders.filter(order => statuses.includes(order.status));
+  };
 
   const columns: { type: ColumnType; title: string; icon: any; color: string; statuses: OrderStatus[] }[] = [
     { 
@@ -64,9 +58,7 @@ export const OrdersKanban: React.FC<OrdersKanbanProps> = ({
     },
   ];
 
-  const getOrdersByColumn = (statuses: OrderStatus[]) => {
-    return filteredOrders.filter(order => statuses.includes(order.status));
-  };
+
 
   const SkeletonCard = () => (
     <div className="bg-white border border-gray-100 rounded-2xl p-4 mb-4 animate-pulse">
@@ -101,52 +93,31 @@ export const OrdersKanban: React.FC<OrdersKanbanProps> = ({
 
   return (
     <div className="flex flex-col h-full bg-[#f8f9fa]">
-      {/* Top Controls */}
-      <div className="sticky top-0 z-10 bg-white/80 backdrop-blur-md border-b border-gray-100 p-4">
-        <div className="flex flex-col lg:flex-row gap-4 max-w-7xl mx-auto w-full">
-          {/* Tablet & Mobile Tab Control */}
-          <div className="flex lg:hidden bg-gray-100 p-1 rounded-xl">
-            {columns.map(col => {
-              const count = getOrdersByColumn(col.statuses).length;
-              return (
-                <button
-                  key={col.type}
-                  onClick={() => setActiveTab(col.type)}
-                  className={`flex-1 py-2 text-[10px] font-bold rounded-lg transition-all flex flex-col items-center gap-1 ${
-                    activeTab === col.type ? 'bg-white shadow-sm text-black' : 'text-gray-500'
-                  }`}
-                >
-                  <col.icon size={14} className={activeTab === col.type ? `text-${col.color}-600` : ''} />
-                  <div className="flex items-center gap-1">
-                    {col.title.split(' ')[0]}
-                    {count > 0 && <span className="w-4 h-4 rounded-full bg-black text-white flex items-center justify-center text-[8px]">{count}</span>}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="flex items-center gap-3 flex-1">
-            <div className="relative flex-1 group">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 transition-colors group-focus-within:text-black" size={16} />
-                <input 
-                    type="text"
-                    placeholder="Search order #..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full bg-gray-50 border border-gray-200 rounded-xl py-2.5 pl-10 pr-4 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-black/5 focus:bg-white transition-all"
-                />
-            </div>
-            <button className="p-2.5 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors text-gray-600">
-                <Filter size={18} />
-            </button>
-          </div>
+      {/* Mobile Column Switcher - Simplified */}
+      <div className="lg:hidden mb-6">
+        <div className="flex bg-white/50 backdrop-blur-sm border border-[#f1f3f5] p-1.5 rounded-2xl shadow-sm">
+          {columns.map(col => {
+            const count = getOrdersByColumn(col.statuses).length;
+            return (
+              <button
+                key={col.type}
+                onClick={() => setActiveTab(col.type)}
+                className={`flex-1 py-3 text-[10px] font-black uppercase tracking-wider rounded-xl transition-all flex items-center justify-center gap-2 ${
+                  activeTab === col.type ? 'bg-white shadow-xl shadow-black/5 text-black' : 'text-[#7c839b]'
+                }`}
+              >
+                <col.icon size={14} strokeWidth={3} className={activeTab === col.type ? `text-black` : ''} />
+                <span className="hidden sm:inline">{col.title.split(' ')[0]}</span>
+                {count > 0 && <span className="w-4 h-4 rounded-full bg-black text-white flex items-center justify-center text-[8px] font-bold">{count}</span>}
+              </button>
+            );
+          })}
         </div>
       </div>
 
       {/* Kanban Grid */}
-      <div className="flex-1 overflow-hidden p-4">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-full max-w-7xl mx-auto w-full">
+      <div className="flex-1 overflow-hidden">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 h-full max-w-7xl mx-auto w-full">
           {columns.map(col => {
             const isVisible = activeTab === col.type;
             const colOrders = getOrdersByColumn(col.statuses);
@@ -154,15 +125,21 @@ export const OrdersKanban: React.FC<OrdersKanbanProps> = ({
             return (
               <div 
                 key={col.type} 
-                className={`flex-col h-full ${isVisible ? 'flex' : 'hidden lg:flex'}`}
+                className={`flex-col h-full bg-[#fbfbfb]/80 rounded-[2.5rem] p-5 border border-[#f1f3f5] transition-all duration-300 ${isVisible ? 'flex' : 'hidden lg:flex'}`}
               >
-                <div className="flex items-center justify-between mb-4 px-1">
-                  <div className="flex items-center gap-2">
-                    <div className={`w-8 h-8 rounded-lg bg-${col.color}-50 flex items-center justify-center`}>
-                        <col.icon size={18} className={`text-${col.color}-600`} />
+                {/* Column Header */}
+                <div className="flex items-center justify-between mb-8 px-2 pt-1">
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-2xl bg-white shadow-sm border border-[#f1f3f5] flex items-center justify-center">
+                        <col.icon size={22} className="text-[#131b2e]" strokeWidth={2.5} />
                     </div>
-                    <h2 className="text-sm font-black text-gray-900 tracking-tight">{col.title}</h2>
-                    <span className="text-[10px] font-bold py-0.5 px-2 bg-gray-100 text-gray-600 rounded-full">{colOrders.length}</span>
+                    <div>
+                      <h2 className="text-[13px] font-black text-[#131b2e] tracking-tight uppercase tracking-widest">{col.title}</h2>
+                      <div className="flex items-center gap-1.5 mt-0.5">
+                        <span className={`w-1.5 h-1.5 rounded-full ${colOrders.length > 0 ? (col.type === 'NEW' ? 'bg-blue-500' : col.type === 'PREPARING' ? 'bg-orange-500' : 'bg-green-500') : 'bg-gray-300'}`} />
+                        <span className="text-[10px] font-black text-[#7c839b] uppercase tracking-tighter">{colOrders.length} {colOrders.length === 1 ? 'order' : 'orders'}</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
 

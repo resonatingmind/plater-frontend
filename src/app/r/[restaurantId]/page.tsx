@@ -15,7 +15,7 @@ export default async function MenuPage({ params, searchParams }: PageProps) {
     <>
       <link 
         rel="preload" 
-        href={`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"}/guest/restaurant/${restaurantId}`} 
+        href={`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api"}/guest/restaurant/${restaurantId}`} 
         as="fetch" 
         crossOrigin="anonymous" 
       />

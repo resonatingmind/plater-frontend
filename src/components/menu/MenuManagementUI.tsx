@@ -7,7 +7,7 @@ import CategoryList from './CategoryList'
 import ItemList from './ItemList'
 import AddCategoryModal from './AddCategoryModal'
 import { Plus, UtensilsCrossed } from 'lucide-react'
-import MenuSkeleton from './MenuSkeleton'
+import MenuManagementSkeleton from './MenuManagementSkeleton'
 
 export interface MenuItem {
   id: string
@@ -52,7 +52,7 @@ export default function MenuManagementUI() {
   const activeCategory = categories?.find(c => c.id === activeCategoryId) || categories?.[0]
 
   if (isLoading) {
-    return <MenuSkeleton />
+    return <MenuManagementSkeleton />
   }
 
   return (

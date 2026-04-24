@@ -17,7 +17,7 @@ const nextConfig: NextConfig = {
     return [
       {
         source: '/api/:path*',
-        destination: 'https://plater-backend-1.onrender.com/api/:path*',
+        destination: `${process.env.BACKEND_API_URL || 'http://localhost:8000'}/api/:path*`,
       },
     ];
   },

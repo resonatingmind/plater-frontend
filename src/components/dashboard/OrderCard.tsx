@@ -53,9 +53,9 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onStatusUpdate, onP
           <button
             onClick={() => handleAction('ACCEPTED')}
             disabled={isLoading}
-            className="flex-1 bg-black text-white py-2.5 rounded-xl text-sm font-bold flex items-center justify-center gap-2 hover:opacity-90 disabled:opacity-50 transition-all shadow-sm"
+            className="flex-[2] bg-black text-white py-3 rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-[#131b2e] disabled:opacity-50 transition-all shadow-xl shadow-black/10 active:scale-95"
           >
-            {isLoading ? <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <Check size={18} />}
+            {isLoading ? <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <Check size={18} strokeWidth={3} />}
             Accept Order
           </button>
         );
@@ -65,9 +65,9 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onStatusUpdate, onP
           <button
             onClick={() => handleAction('SERVED')}
             disabled={isLoading}
-            className="flex-1 bg-green-600 text-white py-2.5 rounded-xl text-sm font-bold flex items-center justify-center gap-2 hover:bg-green-700 disabled:opacity-50 transition-all shadow-sm"
+            className="flex-[2] bg-green-600 text-white py-3 rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-green-700 disabled:opacity-50 transition-all shadow-xl shadow-green-600/10 active:scale-95"
           >
-            {isLoading ? <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <HandPlatter size={18} />}
+            {isLoading ? <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <HandPlatter size={18} strokeWidth={2.5} />}
             Mark as Served
           </button>
         );
@@ -81,43 +81,45 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onStatusUpdate, onP
       layout
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="bg-white border border-gray-100 rounded-2xl shadow-sm hover:shadow-md transition-shadow overflow-hidden mb-4"
+      className="bg-white border border-[#f1f3f5] rounded-[1.5rem] shadow-sm hover:shadow-md transition-all overflow-hidden mb-4 group"
     >
       {/* Header (Always Visible) */}
       <div 
-        className="p-4 cursor-pointer select-none"
+        className="p-5 cursor-pointer select-none"
         onClick={() => setIsExpanded(!isExpanded)}
       >
-        <div className="flex justify-between items-start mb-3">
+        <div className="flex justify-between items-start mb-4">
           <div>
-            <div className="flex items-center gap-2 mb-1">
-              <span className="text-sm font-bold text-gray-900">#{order.orderNumber || order.id.slice(0, 4)}</span>
-              <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold uppercase tracking-wider ${
-                order.table ? 'bg-orange-50 text-orange-600 border border-orange-100' : 'bg-blue-50 text-blue-600 border border-blue-100'
+            <div className="flex items-center gap-2.5 mb-1.5">
+              <span className="text-sm font-black text-[#131b2e]">#{order.orderNumber || order.id.slice(0, 4)}</span>
+              <span className={`text-[9px] px-2 py-0.5 rounded-md font-black uppercase tracking-wider ${
+                order.table ? 'bg-orange-50 text-[#904d00]' : 'bg-blue-50 text-blue-700'
               }`}>
                 {order.table?.name || 'Direct Order'}
               </span>
             </div>
-            <div className="flex items-center gap-1.5 text-xs text-gray-500">
-              <Clock size={12} />
+            <div className="flex items-center gap-1.5 text-[10px] font-bold text-[#7c839b] uppercase tracking-wide">
+              <Clock size={12} strokeWidth={2.5} />
               {timeAgo}
             </div>
           </div>
           <div className="text-right">
-            <div className="text-sm font-bold text-gray-900 flex items-center justify-end">
-              <IndianRupee size={12} className="mr-0.5" />
+            <div className="text-base font-black text-[#131b2e] flex items-center justify-end">
+              <span className="text-xs font-bold mr-0.5 text-gray-400">₹</span>
               {order.totalAmount}
             </div>
-            <div className={`text-[10px] font-medium flex items-center justify-end gap-1 ${order.isPaid ? 'text-green-600' : 'text-orange-600'}`}>
-              <div className={`w-1.5 h-1.5 rounded-full ${order.isPaid ? 'bg-green-500' : 'bg-orange-500'}`} />
-              {order.isPaid ? 'Paid' : 'Pay at Counter'}
+            <div className={`text-[10px] font-black flex items-center justify-end gap-1.5 uppercase tracking-tight mt-0.5 ${order.isPaid ? 'text-green-600' : 'text-orange-600'}`}>
+              <div className={`w-1.5 h-1.5 rounded-full ${order.isPaid ? 'bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.4)]' : 'bg-orange-500 shadow-[0_0_8px_rgba(249,115,22,0.4)]'}`} />
+              {order.isPaid ? 'Paid' : 'Unpaid'}
             </div>
           </div>
         </div>
 
-        <div className="flex items-center justify-between mt-2 pt-2 border-t border-gray-50">
-          <span className="text-xs text-gray-600 font-medium">{order.items.length} {order.items.length === 1 ? 'item' : 'items'}</span>
-          {isExpanded ? <ChevronUp size={16} className="text-gray-400" /> : <ChevronDown size={16} className="text-gray-400" />}
+        <div className="flex items-center justify-between mt-3 pt-3 border-t border-[#f1f3f5]">
+          <span className="text-[11px] text-[#7c839b] font-black uppercase tracking-wider">{order.items.length} {order.items.length === 1 ? 'item' : 'items'}</span>
+          <div className={`p-1 rounded-lg bg-gray-50 text-[#7c839b] transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}>
+            <ChevronDown size={14} strokeWidth={3} />
+          </div>
         </div>
       </div>
 
@@ -128,32 +130,35 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onStatusUpdate, onP
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            className="border-t border-gray-50 bg-gray-50/30"
+            className="border-t border-[#f1f3f5] bg-[#fafafa]/30"
           >
-            <div className="p-4 space-y-3">
-              <div className="space-y-2">
+            <div className="p-5 space-y-4">
+              <div className="space-y-3">
                 {order.items.map((item, idx) => (
-                  <div key={idx} className="flex justify-between items-start text-sm">
-                    <div className="flex gap-2">
-                      <span className="font-bold text-gray-700 min-w-[20px]">{item.quantity}x</span>
+                  <div key={idx} className="flex justify-between items-start text-[13px] group/item">
+                    <div className="flex gap-3">
+                      <span className="font-extrabold text-[#131b2e] min-w-[20px] ring-1 ring-[#f1f3f5] bg-white rounded-md flex items-center justify-center h-6 w-6 text-[10px]">{item.quantity}x</span>
                       <div>
-                        <div className="font-semibold text-gray-900">{item.name}</div>
-                        {item.notes && <div className="text-xs text-gray-500 italic mt-1 font-medium">Note: {item.notes}</div>}
+                        <div className="font-bold text-[#131b2e]">{item.name}</div>
+                        {item.notes && <div className="text-[11px] text-[#7c839b] italic mt-1 font-medium bg-white/50 p-2 rounded-lg border border-dashed border-[#f1f3f5]">Note: {item.notes}</div>}
                       </div>
                     </div>
-                    <div className="text-gray-600 font-medium">₹{item.price * item.quantity}</div>
+                    <div className="text-[#131b2e] font-black">₹{item.price * item.quantity}</div>
                   </div>
                 ))}
               </div>
 
               {order.specialInstructions && (
-                <div className="bg-orange-50 border border-orange-100 p-3 rounded-xl">
-                  <div className="text-[10px] text-orange-600 font-bold uppercase tracking-wider mb-1">Special Instructions</div>
-                  <p className="text-xs text-orange-900 font-medium">{order.specialInstructions}</p>
+                <div className="bg-[#fff4ec] border border-[#ffdcc3] p-4 rounded-2xl">
+                  <div className="text-[10px] text-[#904d00] font-black uppercase tracking-widest mb-1.5 flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#904d00]" />
+                    Special Instructions
+                  </div>
+                  <p className="text-[12px] text-[#6e3900] font-medium leading-relaxed">{order.specialInstructions}</p>
                 </div>
               )}
 
-              <div className="flex gap-2 pt-2">
+              <div className="flex gap-3 pt-2">
                 {getStatusButton()}
                 {!order.isPaid && (
                   <button
@@ -162,9 +167,9 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onStatusUpdate, onP
                       handlePayment();
                     }}
                     disabled={isLoading}
-                    className="flex-1 border border-gray-200 bg-white text-gray-700 py-2.5 rounded-xl text-sm font-bold flex items-center justify-center gap-2 hover:bg-gray-50 disabled:opacity-50 transition-all"
+                    className="flex-1 border border-[#f1f3f5] bg-white text-[#131b2e] py-3 rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-gray-50 disabled:opacity-50 transition-all shadow-sm active:scale-95"
                   >
-                    {isLoading ? <div className="w-4 h-4 border-2 border-gray-300 border-t-gray-600 rounded-full animate-spin" /> : <IndianRupee size={16} />}
+                    {isLoading ? <div className="w-4 h-4 border-2 border-gray-300 border-t-black rounded-full animate-spin" /> : <IndianRupee size={14} strokeWidth={3} />}
                     Paid
                   </button>
                 )}

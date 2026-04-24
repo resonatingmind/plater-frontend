@@ -2,64 +2,53 @@
 
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { OrdersKanban } from '@/components/dashboard/OrdersKanban';
+import OrdersSkeleton from '@/components/dashboard/OrdersSkeleton';
 import { ordersService } from '@/services/orders.service';
 import { Order, OrderStatus } from '@/types/orders';
 import { socket, connectSocket, disconnectSocket } from '@/lib/socket';
 import apiClient from '@/services/apiClient';
 import { toast } from 'react-hot-toast';
-import { Bell, BellOff, RefreshCw, Inbox } from 'lucide-react';
+import { Bell, BellOff, RefreshCw, Inbox, Search } from 'lucide-react';
+
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 export default function OrdersPage() {
-  const [orders, setOrders] = useState<Order[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const queryClient = useQueryClient();
   const [restaurantId, setRestaurantId] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  const fetchRestaurant = useCallback(async () => {
-    try {
-      const response = await apiClient.get('/restaurant/me');
-      setRestaurantId(response.data.id);
-      return response.data.id;
-    } catch (error) {
-      toast.error('Failed to fetch restaurant info');
-      return null;
-    }
-  }, []);
-
-  const fetchOrders = useCallback(async () => {
-    setIsLoading(true);
-    try {
-      const data = await ordersService.getOrders();
-      setOrders(data);
-    } catch (error) {
-      toast.error('Failed to load orders');
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
+  // Fetch restaurant and connect socket once
   useEffect(() => {
     const init = async () => {
-      const id = await fetchRestaurant();
-      if (id) {
+      try {
+        const response = await apiClient.get('/restaurant/me');
+        const id = response.data.id;
+        setRestaurantId(id);
         connectSocket(id);
-        await fetchOrders();
+      } catch (error) {
+        toast.error('Failed to fetch restaurant info');
       }
     };
-
     init();
+    return () => disconnectSocket();
+  }, []);
 
-    return () => {
-      disconnectSocket();
-    };
-  }, [fetchRestaurant, fetchOrders]);
+  // Use React Query for orders
+  const { data: orders = [], isLoading } = useQuery({
+    queryKey: ['orders'],
+    queryFn: () => ordersService.getOrders(),
+    staleTime: 60 * 1000, // Consider data fresh for 1 minute
+  });
 
-
+  // Socket synchronization
   useEffect(() => {
     if (!socket) return;
 
     socket.on('order:new', (newOrder: Order) => {
-      setOrders(prev => [newOrder, ...prev]);
+      queryClient.setQueryData(['orders'], (old: Order[] | undefined) => {
+        if (!old) return [newOrder];
+        return [newOrder, ...old];
+      });
       toast.success(`New Order #${newOrder.orderNumber || '!!!'}`, {
         icon: '🔔',
         duration: 5000,
@@ -67,11 +56,17 @@ export default function OrdersPage() {
     });
 
     socket.on('order:status_updated', (updatedOrder: Order) => {
-      setOrders(prev => prev.map(o => o.id === updatedOrder.id ? updatedOrder : o));
+      queryClient.setQueryData(['orders'], (old: Order[] | undefined) => {
+        if (!old) return [updatedOrder];
+        return old.map(o => o.id === updatedOrder.id ? updatedOrder : o);
+      });
     });
 
     socket.on('order:payment_updated', (updatedOrder: Order) => {
-      setOrders(prev => prev.map(o => o.id === updatedOrder.id ? updatedOrder : o));
+      queryClient.setQueryData(['orders'], (old: Order[] | undefined) => {
+        if (!old) return [updatedOrder];
+        return old.map(o => o.id === updatedOrder.id ? updatedOrder : o);
+      });
     });
 
     return () => {
@@ -79,12 +74,15 @@ export default function OrdersPage() {
       socket.off('order:status_updated');
       socket.off('order:payment_updated');
     };
-  }, []);
+  }, [queryClient]);
 
   const handleStatusUpdate = async (id: string, status: OrderStatus) => {
     try {
       const updatedOrder = await ordersService.updateStatus(id, status);
-      setOrders(prev => prev.map(o => o.id === id ? updatedOrder : o));
+      queryClient.setQueryData(['orders'], (old: Order[] | undefined) => {
+        if (!old) return [updatedOrder];
+        return old.map(o => o.id === id ? updatedOrder : o);
+      });
     } catch (error) {
       toast.error('Failed to update status');
     }
@@ -93,7 +91,10 @@ export default function OrdersPage() {
   const handlePaymentUpdate = async (id: string, isPaid: boolean) => {
     try {
       const updatedOrder = await ordersService.updatePayment(id, isPaid);
-      setOrders(prev => prev.map(o => o.id === id ? updatedOrder : o));
+      queryClient.setQueryData(['orders'], (old: Order[] | undefined) => {
+        if (!old) return [updatedOrder];
+        return old.map(o => o.id === id ? updatedOrder : o);
+      });
       toast.success('Payment status updated');
     } catch (error) {
       toast.error('Failed to update payment');
@@ -101,7 +102,8 @@ export default function OrdersPage() {
   };
 
   const [isMuted, setIsMuted] = useState(false);
-  const newOrdersCount = orders.filter(o => o.status === 'NOT_ACCEPTED').length;
+  const [searchQuery, setSearchQuery] = useState('');
+  const newOrdersCount = orders?.filter(o => o.status === 'NOT_ACCEPTED').length || 0;
 
   useEffect(() => {
     if (audioRef.current) {
@@ -117,8 +119,23 @@ export default function OrdersPage() {
     }
   }, [newOrdersCount, isMuted]);
 
+  if (isLoading && orders.length === 0) {
+    return <OrdersSkeleton />;
+  }
+
+  // Filter orders based on search query
+  const filteredOrders = (orders || []).filter(order => {
+    const query = searchQuery.toLowerCase();
+    return (
+      order.orderNumber?.toLowerCase().includes(query) ||
+      order.id.toLowerCase().includes(query) ||
+      order.items.some(item => item.name.toLowerCase().includes(query)) ||
+      order.table?.name.toLowerCase().includes(query)
+    );
+  });
+
   return (
-    <div className="h-[calc(100vh-64px)] overflow-hidden flex flex-col">
+    <div className="relative min-h-[calc(100vh-160px)]">
       {/* Audio element for notifications */}
       <audio 
         ref={audioRef} 
@@ -126,49 +143,55 @@ export default function OrdersPage() {
         preload="auto"
       />
 
-      <div className="bg-white px-6 py-4 flex items-center justify-between border-b border-gray-100">
-        <div>
-          <h1 className="text-xl font-black text-gray-900 tracking-tight flex items-center gap-2">
-            Order Management
-            <div className={`w-2 h-2 rounded-full ${newOrdersCount > 0 ? 'bg-orange-500 animate-pulse' : 'bg-green-500'}`} />
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+        <div className="flex-1 min-w-0">
+          <h1 className="font-[family-name:var(--font-manrope)] font-black text-3xl md:text-4xl text-[#131b2e] tracking-tight mb-2 truncate flex items-center gap-3">
+            Orders
+            <div className={`w-3 h-3 rounded-full mt-1 ${newOrdersCount > 0 ? 'bg-orange-500 animate-pulse' : 'bg-green-500 shadow-[0_0_12px_rgba(34,197,94,0.4)]'}`} />
           </h1>
-          <p className="text-xs text-gray-500 font-medium mt-0.5">Real-time order tracking & processing</p>
+          <p className="text-sm font-medium text-[#7c839b] truncate">
+            {isMuted ? 'Notifications are currently muted' : 'Real-time kitchen management and tracking.'}
+          </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3 w-full md:w-auto">
+            <div className="relative flex-1 md:w-64 group">
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 transition-colors group-focus-within:text-black" size={18} />
+                <input 
+                    type="text"
+                    placeholder="Search orders..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full bg-white rounded-2xl py-3.5 pl-12 pr-4 text-sm font-semibold outline-none border border-[#f1f3f5] focus:border-black/10 focus:bg-white transition-all shadow-sm"
+                />
+            </div>
+
             <button 
-                onClick={fetchOrders}
-                className="p-2 text-gray-400 hover:text-black hover:bg-gray-50 rounded-xl transition-all"
+                onClick={() => queryClient.invalidateQueries({ queryKey: ['orders'] })}
+                className="p-3.5 text-gray-400 hover:text-black hover:bg-white bg-white rounded-2xl border border-[#f1f3f5] shadow-sm transition-all hover:shadow-md"
                 title="Refresh Orders"
             >
-                <RefreshCw size={18} className={isLoading ? 'animate-spin' : ''} />
+                <RefreshCw size={20} className={isLoading ? 'animate-spin' : ''} />
             </button>
-            <div className="h-6 w-[1px] bg-gray-100 mx-2" />
-            <div className="flex items-center gap-3">
-                <div className="text-right hidden sm:block">
-                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">{isMuted ? 'System (Muted)' : 'Live System'}</p>
-                    <p className={`text-xs font-bold ${newOrdersCount > 0 && !isMuted ? 'text-orange-600' : 'text-gray-900'}`}>
-                        {newOrdersCount > 0 ? `${newOrdersCount} New` : 'Active'}
-                    </p>
-                </div>
-                <button 
-                  onClick={() => setIsMuted(!isMuted)}
-                  className={`w-10 h-10 rounded-full flex items-center justify-center text-white transition-all hover:scale-105 active:scale-95 ${
-                    isMuted 
-                      ? 'bg-gray-300' 
-                      : (newOrdersCount > 0 ? 'bg-orange-500 shadow-lg shadow-orange-200 animate-bounce' : 'bg-black')
-                  }`}
-                  title={isMuted ? "Unmute Notifications" : "Mute Notifications"}
-                >
-                    {isMuted ? <BellOff size={20} /> : (newOrdersCount > 0 ? <Inbox size={20} /> : <Bell size={20} />)}
-                </button>
-            </div>
+
+            <button 
+              onClick={() => setIsMuted(!isMuted)}
+              className={`flex items-center gap-2.5 px-6 py-3.5 rounded-2xl text-[0.85rem] font-black uppercase tracking-wider transition-all active:scale-[0.98] shadow-xl ${
+                isMuted 
+                  ? 'bg-gray-100 text-gray-500 shadow-none grayscale' 
+                  : (newOrdersCount > 0 ? 'bg-orange-500 text-white shadow-orange-500/20' : 'bg-black text-white shadow-black/10')
+              }`}
+              title={isMuted ? "Unmute Notifications" : "Mute Notifications"}
+            >
+                {isMuted ? <BellOff size={18} /> : <Bell size={18} />}
+                <span className="hidden lg:inline">{isMuted ? 'Muted' : 'Live'}</span>
+            </button>
         </div>
       </div>
 
-      <div className="flex-1 overflow-hidden">
+      <div className="flex-1 min-h-[600px]">
         <OrdersKanban 
-          orders={orders}
+          orders={filteredOrders}
           isLoading={isLoading}
           onStatusUpdate={handleStatusUpdate}
           onPaymentUpdate={handlePaymentUpdate}
