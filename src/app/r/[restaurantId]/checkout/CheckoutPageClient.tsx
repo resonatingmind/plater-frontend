@@ -8,6 +8,7 @@ import apiClient from "@/services/apiClient";
 
 import { Navbar } from "@/components/menu/Navbar";
 import { EmptyState } from "@/components/menu/EmptyState";
+import { BottomTabBar } from "@/components/menu/BottomTabBar";
 
 export default function CheckoutPageClient() {
 
@@ -47,6 +48,7 @@ export default function CheckoutPageClient() {
   const subtotal = getSubtotal();
 
   const handlePlaceOrder = async () => {
+    if (isProcessing) return;
     setIsProcessing(true);
     setError(null);
 
@@ -106,18 +108,18 @@ export default function CheckoutPageClient() {
   }
 
   return (
-    <div className="min-h-[100dvh] bg-[#f8f9fa] flex flex-col font-[family-name:var(--font-inter)] select-none">
+    <div className="min-h-[100dvh] bg-[#f8f9fa] flex flex-col font-[family-name:var(--font-inter)] select-none selection:bg-[#fd8b00]/20">
       <Navbar showBackButton />
 
 
-      <main className="flex-grow w-full max-w-2xl mx-auto overflow-y-auto pb-32">
+      <main className="flex-grow w-full max-w-[448px] md:max-w-[640px] lg:max-w-[720px] xl:max-w-[800px] mx-auto overflow-y-auto pb-32">
         {/* Error State */}
         {error && (
           <div className="mx-5 mt-4 p-4 bg-red-50 border border-red-100 rounded-2xl flex items-start gap-3 animate-in fade-in slide-in-from-top-2 duration-300">
             <span className="material-symbols-outlined text-[1.25rem] text-red-600">error</span>
             <div className="flex-1">
-              <h4 className="text-sm font-bold text-red-900 mb-0.5">Order Error</h4>
-              <p className="text-xs text-red-700 leading-relaxed">{error}</p>
+              <h4 className="text-sm font-[family-name:var(--font-manrope)] font-bold text-red-900 mb-0.5">Order Error</h4>
+              <p className="text-xs text-red-700 leading-relaxed font-[family-name:var(--font-inter)]">{error}</p>
             </div>
           </div>
         )}
@@ -130,18 +132,17 @@ export default function CheckoutPageClient() {
                 <span className="material-symbols-outlined text-[1.25rem]">nest_remote</span>
               </div>
               <div>
-                 <span className="text-[0.625rem] font-bold text-[#76777d] uppercase tracking-widest block leading-none mb-1">Ordering for</span>
-                 <span className="text-sm font-black text-black">{tableName}</span>
+                 <span className="text-[0.625rem] font-bold text-[#76777d] uppercase tracking-widest block leading-none mb-1 font-[family-name:var(--font-inter)]">Ordering for</span>
+                 <span className="text-sm font-black text-black font-[family-name:var(--font-manrope)]">{tableName}</span>
               </div>
             </div>
           )}
 
           <div className="flex items-center justify-between mb-4">
-            <h2 className="font-[family-name:var(--font-manrope)] font-extrabold text-[0.9375rem] text-black tracking-tight flex items-center gap-2">
-              <span className="material-symbols-outlined text-[1.125rem]">shopping_bag</span>
+            <h2 className="font-[family-name:var(--font-manrope)] font-extrabold text-[1.125rem] text-black tracking-tight flex items-center gap-2 uppercase">
               Order Summary
             </h2>
-            <span className="text-[0.6875rem] font-bold text-[#76777d] uppercase tracking-wider bg-[#f3f4f5] px-2 py-1 rounded-md">
+            <span className="font-bold text-[0.625rem] text-[#76777d] tracking-[0.05em] uppercase bg-[#f3f4f5] px-2 py-1 rounded-md">
               {items.length} {items.length === 1 ? 'item' : 'items'}
             </span>
           </div>
@@ -152,12 +153,12 @@ export default function CheckoutPageClient() {
                 <div key={item.cartItemId} className="p-4 flex items-start justify-between gap-4">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-0.5">
-                      <h3 className="text-sm font-bold text-[#191c1d] truncate">{item.name}</h3>
+                      <h3 className="text-sm font-bold text-[#191c1d] truncate font-[family-name:var(--font-manrope)]">{item.name}</h3>
                     </div>
-                    <p className="text-[0.8125rem] font-semibold text-black/40">₹{item.price.toFixed(2)}</p>
+                    <p className="text-[0.8125rem] font-semibold text-black/40 font-[family-name:var(--font-inter)]">₹{item.price.toFixed(2)}</p>
                     <button 
                       onClick={() => removeItem(item.cartItemId)} 
-                      className="text-[0.6875rem] text-red-500 font-bold mt-2 uppercase tracking-wider hover:opacity-70 transition-opacity"
+                      className="text-[0.6875rem] text-red-500 font-bold mt-2 uppercase tracking-wider hover:opacity-70 transition-opacity font-[family-name:var(--font-inter)]"
                     >
                       Remove
                     </button>
@@ -168,14 +169,14 @@ export default function CheckoutPageClient() {
                       onClick={() => updateQuantity(item.cartItemId, item.quantity - 1)} 
                       className="w-8 h-8 flex items-center justify-center bg-white rounded-lg shadow-sm border border-[rgba(0,0,0,0.05)] active:scale-90 transition-transform"
                     >
-                      <span className="material-symbols-outlined text-[1.125rem] text-black font-bold">remove</span>
+                      <span className="material-symbols-outlined text-[1rem] text-black font-bold">remove</span>
                     </button>
-                    <span className="text-[0.875rem] font-extrabold w-5 text-center text-black">{item.quantity}</span>
+                    <span className="text-[0.875rem] font-extrabold w-5 text-center text-black font-[family-name:var(--font-manrope)]">{item.quantity}</span>
                     <button 
                       onClick={() => updateQuantity(item.cartItemId, item.quantity + 1)} 
                       className="w-8 h-8 flex items-center justify-center bg-white rounded-lg shadow-sm border border-[rgba(0,0,0,0.05)] active:scale-90 transition-transform"
                     >
-                      <span className="material-symbols-outlined text-[1.125rem] text-black font-bold">add</span>
+                      <span className="material-symbols-outlined text-[1rem] text-black font-bold">add</span>
                     </button>
                   </div>
                 </div>
@@ -183,8 +184,8 @@ export default function CheckoutPageClient() {
             </div>
 
             <div className="bg-[#fafbfc] px-4 py-4 flex items-center justify-between border-t border-[rgba(0,0,0,0.04)]">
-              <span className="text-sm font-semibold text-[#76777d]">Total Amount</span>
-              <span className="text-[1.125rem] font-black text-black">₹{subtotal.toFixed(2)}</span>
+              <span className="text-sm font-semibold text-[#76777d] font-[family-name:var(--font-inter)]">Total Amount</span>
+              <span className="text-[1.125rem] font-black text-black font-[family-name:var(--font-manrope)]">₹{subtotal.toFixed(2)}</span>
             </div>
           </div>
         </div>
@@ -193,7 +194,7 @@ export default function CheckoutPageClient() {
         <div className="px-5 mt-2">
           <button 
             onClick={() => router.push(`/r/${resIdFromParams}`)}
-            className="w-full group bg-white border border-[rgba(0,0,0,0.08)] text-black font-bold text-sm py-3.5 rounded-2xl shadow-sm flex items-center gap-2 justify-center active:scale-[0.98] transition-all hover:bg-[#f8f9fa]"
+            className="w-full group bg-white border border-[rgba(0,0,0,0.08)] text-black font-bold text-sm py-3.5 rounded-2xl shadow-sm flex items-center gap-2 justify-center active:scale-[0.98] transition-all hover:bg-[#f8f9fa] font-[family-name:var(--font-manrope)]"
           >
             <span className="material-symbols-outlined text-[1.125rem] group-hover:rotate-90 transition-transform">add</span>
             Add more items
@@ -202,8 +203,7 @@ export default function CheckoutPageClient() {
 
         {/* Payment Methods Section */}
         <div className="px-5 mt-8">
-          <h2 className="font-[family-name:var(--font-manrope)] font-extrabold text-[0.9375rem] text-black tracking-tight mb-4 flex items-center gap-2">
-            <span className="material-symbols-outlined text-[1.125rem]">payments</span>
+          <h2 className="font-[family-name:var(--font-manrope)] font-extrabold text-[1.125rem] text-black tracking-tight mb-4 flex items-center gap-2 uppercase">
             Select Payment Method
           </h2>
           
@@ -221,8 +221,8 @@ export default function CheckoutPageClient() {
                   <span className="material-symbols-outlined text-[1.25rem]">payments</span>
                 </div>
                 <div className="text-left">
-                  <span className="block text-sm font-bold text-[#191c1d]">Pay at Counter</span>
-                  <span className="block text-[0.6875rem] font-semibold text-[#76777d]">Cash or Card at restaurant</span>
+                  <span className="block text-sm font-bold text-[#191c1d] font-[family-name:var(--font-manrope)]">Pay at Counter</span>
+                  <span className="block text-[0.6875rem] font-semibold text-[#76777d] font-[family-name:var(--font-inter)]">Cash or Card at restaurant</span>
                 </div>
               </div>
               {paymentMethod === "CASH" && (
@@ -238,8 +238,8 @@ export default function CheckoutPageClient() {
                   <span className="material-symbols-outlined text-[1.25rem]">qr_code_scanner</span>
                 </div>
                 <div className="text-left">
-                  <span className="block text-sm font-bold text-[#76777d]">Online Payment (UPI)</span>
-                  <span className="block text-[0.625rem] font-bold text-black/30 uppercase tracking-widest mt-0.5">Coming Soon</span>
+                  <span className="block text-sm font-bold text-[#76777d] font-[family-name:var(--font-manrope)]">Online Payment (UPI)</span>
+                  <span className="block text-[0.625rem] font-bold text-black/30 uppercase tracking-widest mt-0.5 font-[family-name:var(--font-inter)]">Coming Soon</span>
                 </div>
               </div>
               <div className="w-6 h-6 rounded-full border-2 border-[rgba(0,0,0,0.1)]"></div>
@@ -250,16 +250,17 @@ export default function CheckoutPageClient() {
 
       {/* Primary Sticky Bottom */}
       <div className="fixed bottom-0 left-0 right-0 p-5 bg-white/95 backdrop-blur-md border-t border-[rgba(0,0,0,0.04)] z-50 shadow-[0px_-12px_32px_rgba(0,0,0,0.08)]">
-        <div className="max-w-2xl mx-auto flex items-center gap-4">
+        <div className="max-w-[448px] md:max-w-[640px] lg:max-w-[720px] xl:max-w-[800px] mx-auto flex items-center gap-4">
           <div className="flex flex-col flex-shrink-0">
-             <span className="text-[0.625rem] font-bold text-[#76777d] uppercase tracking-wider">Total Payable</span>
-             <span className="text-[1.25rem] font-black text-black leading-none">₹{subtotal.toFixed(2)}</span>
+             <span className="text-[0.625rem] font-bold text-[#76777d] uppercase tracking-wider font-[family-name:var(--font-inter)]">Total Payable</span>
+             <span className="text-[1.25rem] font-black text-black leading-none font-[family-name:var(--font-manrope)]">₹{subtotal.toFixed(2)}</span>
           </div>
           
           <button
             disabled={isProcessing || !restaurant || !restaurant.acceptingOrders}
             onClick={handlePlaceOrder}
-            className="flex-1 h-14 bg-black text-white rounded-2xl font-[family-name:var(--font-manrope)] font-extrabold text-[1.0625rem] flex items-center justify-center gap-3 active:scale-[0.98] transition-all disabled:opacity-50 disabled:active:scale-100 shadow-xl shadow-black/20"
+            className="flex-1 h-14 bg-black text-white rounded-2xl font-[family-name:var(--font-manrope)] font-extrabold text-[1.0625rem] flex items-center justify-center gap-3 active:scale-[0.98] transition-all disabled:opacity-50 disabled:active:scale-100 shadow-xl shadow-black/20 cursor-pointer disabled:cursor-not-allowed"
+            style={{ background: "linear-gradient(135deg, #000000 0%, #131b2e 100%)" }}
           >
             {isProcessing ? (
               <>
@@ -275,6 +276,8 @@ export default function CheckoutPageClient() {
           </button>
         </div>
       </div>
+      
+      <div className="h-[80px]" />
     </div>
   );
 }

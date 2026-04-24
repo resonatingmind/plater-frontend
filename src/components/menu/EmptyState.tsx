@@ -93,20 +93,6 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
           </button>
         )}
       </motion.div>
-
-      {showFooter && (
-        <motion.div 
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 0.2 }}
-          transition={{ delay: 0.6 }}
-          className="mt-16 flex flex-col items-center justify-center py-6 grayscale"
-        >
-           <div className="flex items-center gap-1.5 mb-1.5">
-             <img src="/Circular-favicon.png" alt="Plater Logo" className="w-4 h-4" />
-             <span className="text-[0.65rem] font-black tracking-[0.2em] text-black uppercase">Powered by Plater</span>
-           </div>
-        </motion.div>
-      )}
     </div>
   );
 };

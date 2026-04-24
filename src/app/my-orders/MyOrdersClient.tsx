@@ -11,41 +11,71 @@ import { EmptyState } from "@/components/menu/EmptyState";
 
 export default function MyOrdersClient() {
   const router = useRouter();
-  const { orderHistory, restaurantSlug } = useCartStore();
+  const { orderHistory, restaurantSlug, restaurantId } = useCartStore();
   const [isHydrated, setIsHydrated] = React.useState(false);
+
+  // Splash animation state (consistent with MenuPageClient)
+  const [isSplashRendered, setIsSplashRendered] = React.useState(true);
+  const [isSplashHiding, setIsSplashHiding] = React.useState(false);
 
   React.useEffect(() => {
     setIsHydrated(true);
-  }, []);
+
+    if (typeof window !== "undefined") {
+      const splashKey = restaurantId ? `splash_shown_${restaurantId}` : 'splash_shown_global';
+      const hasShown = sessionStorage.getItem(splashKey);
+      
+      if (hasShown) {
+        setIsSplashRendered(false);
+      } else {
+        // Mark as shown
+        sessionStorage.setItem(splashKey, "true");
+        
+        // Smooth entrance delay before hiding
+        const fadeTimer = setTimeout(() => {
+          setIsSplashHiding(true);
+        }, 1200);
+
+        const removeTimer = setTimeout(() => {
+          setIsSplashRendered(false);
+        }, 1800);
+
+        return () => {
+          clearTimeout(fadeTimer);
+          clearTimeout(removeTimer);
+        };
+      }
+    }
+  }, [restaurantId]);
 
   if (!isHydrated) {
     return (
-      <div className="min-h-[100dvh] bg-[#fcfcfc] flex flex-col">
+      <div className="min-h-[100dvh] bg-[#f8f9fa] flex flex-col">
         <Navbar showBackButton />
-        <main className="flex-grow w-full max-w-3xl mx-auto p-5 pb-32 space-y-8">
-          <div className="space-y-2 px-1">
-            <div className="h-8 w-40 rounded-lg skeleton-shimmer" />
-            <div className="h-4 w-64 rounded-md skeleton-shimmer" />
+        <main className="flex-grow w-full max-w-[448px] md:max-w-[640px] lg:max-w-[720px] xl:max-w-[800px] mx-auto p-5 pb-32 space-y-8 animate-in fade-in duration-500">
+          <div className="space-y-2">
+            <div className="h-8 w-40 rounded-lg bg-gray-100" />
+            <div className="h-4 w-64 rounded-md bg-gray-50" />
           </div>
           <div className="space-y-4">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-40 bg-white rounded-[2rem] border border-zinc-50 shadow-sm p-6 space-y-6 overflow-hidden">
+              <div key={i} className="h-40 bg-white rounded-3xl border border-[rgba(0,0,0,0.04)] shadow-sm p-6 space-y-6 overflow-hidden">
                 <div className="flex justify-between">
                   <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-2xl skeleton-shimmer" />
+                    <div className="w-12 h-12 rounded-2xl bg-gray-100" />
                     <div className="space-y-2">
-                      <div className="h-5 w-32 rounded-md skeleton-shimmer" />
-                      <div className="h-3 w-16 rounded-md skeleton-shimmer" />
+                      <div className="h-5 w-32 rounded-md bg-gray-100" />
+                      <div className="h-3 w-16 rounded-md bg-gray-50" />
                     </div>
                   </div>
-                  <div className="h-4 w-12 rounded-md skeleton-shimmer" />
+                  <div className="h-4 w-12 rounded-md bg-gray-100" />
                 </div>
-                <div className="flex justify-between items-end pt-5 border-t border-zinc-50 border-dashed">
+                <div className="flex justify-between items-end pt-5 border-t border-[rgba(0,0,0,0.04)] border-dashed">
                   <div className="space-y-2">
-                    <div className="h-3 w-12 rounded-md skeleton-shimmer" />
-                    <div className="h-8 w-24 rounded-md skeleton-shimmer" />
+                    <div className="h-3 w-12 bg-gray-50 mb-1" />
+                    <div className="h-8 w-24 rounded-lg bg-gray-100" />
                   </div>
-                  <div className="h-11 w-24 rounded-2xl skeleton-shimmer" />
+                  <div className="h-11 w-24 rounded-2xl bg-gray-100" />
                 </div>
               </div>
             ))}
@@ -60,19 +90,48 @@ export default function MyOrdersClient() {
   };
 
   return (
-    <div className="min-h-[100dvh] bg-[#fcfcfc] font-[family-name:var(--font-inter)] select-none flex flex-col">
+    <div className="min-h-[100dvh] bg-[#f8f9fa] font-[family-name:var(--font-inter)] selection:bg-[#fd8b00]/20 select-none flex flex-col">
+      <style>{`
+        html, body { 
+          -webkit-overflow-scrolling: touch !important; 
+          scroll-behavior: auto !important;
+        }
+      `}</style>
+
+      {/* Splash Logo Overlay (consistent with MenuPageClient) */}
+      <AnimatePresence>
+        {isSplashRendered && (
+          <motion.div 
+            id="splash-overlay"
+            initial={{ opacity: 1 }}
+            animate={{ opacity: isSplashHiding ? 0 : 1, scale: isSplashHiding ? 1.05 : 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-[#f8f9fa] flex items-center justify-center z-[100] pointer-events-none"
+          >
+            <div className="flex flex-col items-center justify-center">
+              <div className="w-[110px] h-[110px] mb-2">
+                 <img src="/Circular-favicon.png" alt="Plater Logo" className="w-full h-full object-contain drop-shadow-2xl" />
+              </div>
+              <span className="font-[family-name:var(--font-manrope)] font-extrabold text-[1.75rem] tracking-tight text-transparent bg-clip-text bg-gradient-to-br from-[#191c1d] to-[#5a5c63]">
+                Plater
+              </span>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <Navbar showBackButton />
 
-      <main className="flex-grow w-full max-w-3xl mx-auto p-5 pb-32">
+      <main className="flex-grow w-full max-w-[448px] md:max-w-[640px] lg:max-w-[720px] xl:max-w-[800px] mx-auto p-5 pb-32">
         <motion.div 
           initial={{ y: -20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          className="mb-8 px-1"
+          className="mb-10"
         >
-           <h2 className="font-[family-name:var(--font-manrope)] font-black text-2xl text-black tracking-tight leading-none mb-2">
+           <h2 className="font-[family-name:var(--font-manrope)] font-extrabold text-3xl text-black tracking-tight leading-none mb-3 uppercase">
              My Orders
            </h2>
-           <p className="text-[#76777d] text-sm font-medium tracking-tight">
+           <p className="text-[#76777d] text-[0.9375rem] font-medium tracking-tight">
              Your recent dining experiences with Plater
            </p>
         </motion.div>
@@ -89,31 +148,31 @@ export default function MyOrdersClient() {
               />
             </div>
           ) : (
-            <div className="space-y-5">
+            <div className="grid grid-cols-1 gap-6">
               {orderHistory.map((order, idx) => (
                 <motion.div
                   key={order.orderId}
-                  initial={{ x: -20, opacity: 0 }}
-                  animate={{ x: 0, opacity: 1 }}
+                  initial={{ y: 20, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
                   transition={{ delay: idx * 0.05 }}
                   onClick={() => handleOrderClick(order.orderId)}
-                  className="bg-white p-6 rounded-[2rem] shadow-[0px_4px_32px_rgba(0,0,0,0.03)] border border-[rgba(0,0,0,0.04)] active:scale-[0.98] transition-all cursor-pointer group relative overflow-hidden"
+                  className="bg-white p-7 rounded-[2rem] shadow-[0px_8px_32px_rgba(0,0,0,0.02)] border border-[rgba(0,0,0,0.04)] active:scale-[0.98] active:bg-[#f8f9fa] transition-all cursor-pointer group relative overflow-hidden"
                 >
-                  <div className="flex justify-between items-start mb-6 font-[family-name:var(--font-manrope)]">
-                    <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 rounded-2xl bg-zinc-50 border border-zinc-100 flex items-center justify-center font-black text-black shadow-inner">
+                  <div className="flex justify-between items-start mb-8 font-[family-name:var(--font-manrope)]">
+                    <div className="flex items-center gap-5">
+                      <div className="w-14 h-14 rounded-2xl bg-[#f8f9fa] border border-[rgba(0,0,0,0.04)] flex items-center justify-center font-extrabold text-black shadow-sm group-hover:scale-105 transition-transform duration-300">
                         {order.restaurantName.charAt(0)}
                       </div>
                       <div>
-                        <h3 className="font-black text-lg text-black group-hover:text-[#fd8b00] transition-colors leading-tight mb-1">
-                          {order.restaurantName === "Restaurant" ? "Restaurant" : order.restaurantName}
+                        <h3 className="font-extrabold text-xl text-black group-hover:text-[#F15E22] transition-colors leading-tight mb-1.5 truncate max-w-[160px] md:max-w-none">
+                          {order.restaurantName}
                         </h3>
-                        <div className="flex items-center gap-2">
-                          <span className="text-[0.6rem] font-bold text-[#76777d] uppercase tracking-widest bg-zinc-100 px-2 py-0.5 rounded">
+                        <div className="flex items-center gap-2.5">
+                          <span className="text-[0.625rem] font-extrabold text-[#76777d] uppercase tracking-[0.1em] bg-[#f8f9fa] px-2.5 py-1 rounded-md border border-[rgba(0,0,0,0.02)]">
                             #{order.orderNumber || order.orderId.slice(-6).toUpperCase()}
                           </span>
                           {order.tableName && order.tableName !== "Table" && (
-                            <span className="text-[0.6rem] font-bold text-zinc-900 border border-zinc-100 px-2 py-0.5 rounded">
+                            <span className="text-[0.625rem] font-extrabold text-black/40 border border-[rgba(0,0,0,0.04)] px-2.5 py-1 rounded-md">
                               {order.tableName}
                             </span>
                           )}
@@ -121,27 +180,30 @@ export default function MyOrdersClient() {
                       </div>
                     </div>
                     <div className="flex flex-col items-end">
-                      <span className="text-[0.65rem] font-bold text-[#76777d] uppercase tracking-wider">
-                        {format(new Date(order.createdAt), "MMM d")}
+                      <span className="text-[0.7rem] font-extrabold text-[#76777d] uppercase tracking-[0.05em]">
+                        {format(new Date(order.createdAt), "MMM d, yyyy")}
                       </span>
-                      <span className="text-[0.65rem] font-bold text-zinc-300 uppercase tracking-wider">
+                      <span className="text-[0.65rem] font-bold text-[#76777d]/50 uppercase tracking-[0.05em]">
                         {format(new Date(order.createdAt), "h:mm a")}
                       </span>
                     </div>
                   </div>
 
-                  <div className="flex justify-between items-end pt-5 border-t border-zinc-50 border-dashed">
+                  <div className="flex justify-between items-end pt-6 border-t border-[rgba(0,0,0,0.04)] border-dashed">
                     <div className="flex flex-col">
-                      <span className="text-[0.65rem] text-[#76777d] font-bold uppercase tracking-widest mb-1">
-                        {order.itemCount} {order.itemCount === 1 ? 'item' : 'items'}
+                      <span className="text-[0.625rem] text-[#76777d] font-extrabold uppercase tracking-[0.15em] mb-1.5">
+                        {order.itemCount} {order.itemCount === 1 ? 'UNIT' : 'UNITS'}
                       </span>
-                      <span className="text-2xl font-black text-black">
-                        ₹{order.totalAmount.toFixed(2)}
+                      <span className="text-[1.75rem] font-[family-name:var(--font-manrope)] font-black text-black leading-none">
+                        ₹{order.totalAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                       </span>
                     </div>
-                    <div className="h-11 px-6 bg-black text-white rounded-2xl flex items-center text-[0.7rem] font-black uppercase tracking-[0.2em] shadow-xl shadow-black/20 group-hover:bg-zinc-800 transition-colors">
+                    <div 
+                      className="h-12 px-7 bg-black text-white rounded-xl flex items-center text-[0.75rem] font-extrabold uppercase tracking-[0.15em] shadow-[0px_8px_24px_rgba(0,0,0,0.12)] group-hover:bg-zinc-800 transition-all duration-300 group-hover:-translate-y-1"
+                      style={{ background: "linear-gradient(135deg, #000000 0%, #131b2e 100%)" }}
+                    >
                       Track
-                      <span className="material-symbols-outlined text-[1.1rem] ml-1.5 animate-pulse">
+                      <span className="material-symbols-outlined text-[1.125rem] ml-2 animate-pulse">
                         near_me
                       </span>
                     </div>
@@ -151,23 +213,19 @@ export default function MyOrdersClient() {
             </div>
           )}
         </AnimatePresence>
-
-        {/* Footer branding */}
-        <motion.div 
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.5 }}
-          className="mt-16 flex flex-col items-center justify-center py-6 opacity-20 grayscale"
-        >
-           <div className="flex items-center gap-1.5 mb-1.5">
-             <img src="/Circular-favicon.png" alt="Plater Logo" className="w-5 h-5" />
-             <span className="text-[0.75rem] font-black tracking-[0.2em] text-black">PLATER</span>
-           </div>
-           <p className="text-[0.55rem] font-bold text-[#76777d] uppercase tracking-[0.3em]">Redefining the Dining Standard</p>
-        </motion.div>
       </main>
 
-      {restaurantSlug && <BottomTabBar restaurantId={restaurantSlug} />}
+      <AnimatePresence>
+        {restaurantSlug && (
+           <motion.div
+            initial={{ y: 100 }}
+            animate={{ y: 0 }}
+            exit={{ y: 100 }}
+          >
+            <BottomTabBar restaurantId={restaurantSlug} />
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
