@@ -104,6 +104,7 @@ export default function OrdersPage() {
   const [isMuted, setIsMuted] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const newOrdersCount = orders?.filter(o => o.status === 'NOT_ACCEPTED').length || 0;
+  const isSyncing = isLoading || (queryClient.isFetching({ queryKey: ['orders'] }) > 0);
 
   useEffect(() => {
     if (audioRef.current) {
@@ -118,10 +119,6 @@ export default function OrdersPage() {
         }
     }
   }, [newOrdersCount, isMuted]);
-
-  if (isLoading && orders.length === 0) {
-    return <OrdersSkeleton />;
-  }
 
   // Filter orders based on search query
   const filteredOrders = (orders || []).filter(order => {
@@ -145,12 +142,14 @@ export default function OrdersPage() {
 
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
         <div className="flex-1 min-w-0">
-          <h1 className="font-[family-name:var(--font-manrope)] font-black text-3xl md:text-4xl text-[#131b2e] tracking-tight mb-2 truncate flex items-center gap-3">
-            Orders
-            <div className={`w-3 h-3 rounded-full mt-1 ${newOrdersCount > 0 ? 'bg-orange-500 animate-pulse' : 'bg-green-500 shadow-[0_0_12px_rgba(34,197,94,0.4)]'}`} />
-          </h1>
+          <div className="flex items-center gap-3 mb-2">
+            <h1 className="font-[family-name:var(--font-manrope)] font-black text-3xl md:text-4xl text-[#131b2e] tracking-tight mb-0 truncate flex items-center gap-3">
+              Orders
+            </h1>
+            <div className={`w-3 h-3 rounded-full mt-1 ${isSyncing ? 'bg-blue-500 animate-bounce' : (newOrdersCount > 0 ? 'bg-orange-500 animate-pulse' : 'bg-green-500 shadow-[0_0_12px_rgba(34,197,94,0.4)]')}`} />
+          </div>
           <p className="text-sm font-medium text-[#7c839b] truncate">
-            {isMuted ? 'Notifications are currently muted' : 'Real-time kitchen management and tracking.'}
+            {isSyncing ? 'Synchronizing live orders...' : (isMuted ? 'Notifications are currently muted' : 'Real-time kitchen management.')}
           </p>
         </div>
 
@@ -171,7 +170,7 @@ export default function OrdersPage() {
                 className="p-3.5 text-gray-400 hover:text-black hover:bg-white bg-white rounded-2xl border border-[#f1f3f5] shadow-sm transition-all hover:shadow-md"
                 title="Refresh Orders"
             >
-                <RefreshCw size={20} className={isLoading ? 'animate-spin' : ''} />
+                <RefreshCw size={20} className={isSyncing ? 'animate-spin' : ''} />
             </button>
 
             <button 

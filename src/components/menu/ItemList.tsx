@@ -9,25 +9,40 @@ import MenuItemRow from './MenuItemRow'
 import apiClient from '@/services/apiClient'
 import toast from 'react-hot-toast'
 import { QueryClient } from '@tanstack/react-query'
-import MenuItemModal from './MenuItemModal'
-
 export default function ItemList({ 
   category,
-  queryClient
+  queryClient,
+  isLoading = false
 }: {
   category: MenuCategory
   queryClient: QueryClient
+  isLoading?: boolean
 }) {
   const [search, setSearch] = useState('')
-  const [isAdding, setIsAdding] = useState(false)
-
-  const filteredItems = category.items.filter(item => 
-    item.name.toLowerCase().includes(search.toLowerCase())
-  )
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+  )
+
+  if (isLoading && category.items.length === 0) {
+    return (
+      <div className="flex flex-col bg-white">
+        <div className="p-6 border-b border-[#f1f3f5] flex justify-between items-center">
+            <div className="h-8 w-48 bg-gray-100 rounded-lg animate-pulse" />
+            <div className="h-10 w-48 bg-gray-100 rounded-xl animate-pulse" />
+        </div>
+        <div className="p-6 space-y-4 bg-[#fafafa]">
+            {[1,2,3,4].map(i => (
+                <div key={i} className="h-16 w-full bg-white rounded-2xl animate-pulse shadow-sm" />
+            ))}
+        </div>
+      </div>
+    )
+  }
+
+  const filteredItems = category.items.filter(item => 
+    item.name.toLowerCase().includes(search.toLowerCase())
   )
 
   const handleDragEnd = async (event: DragEndEvent) => {
@@ -72,40 +87,17 @@ export default function ItemList({
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
-          <button 
-            className="shrink-0 flex items-center justify-center bg-black text-white w-10 h-10 rounded-xl hover:bg-[#131b2e] transition-colors active:scale-95"
-            onClick={() => setIsAdding(true)}
-            title="Add Item"
-          >
-            <Plus size={20} strokeWidth={3} />
-          </button>
         </div>
       </div>
 
       {/* Items Area */}
       <div className="w-full p-4 md:p-6 bg-[#fafafa]">
-        
-        <MenuItemModal 
-          isOpen={isAdding} 
-          onClose={() => setIsAdding(false)} 
-          categoryId={category.id}
-          queryClient={queryClient} 
-        />
-
-        {filteredItems.length === 0 && !isAdding ? (
+        {filteredItems.length === 0 ? (
           <div className="flex flex-col items-center justify-center p-8 bg-white rounded-3xl border border-dashed border-gray-200">
              <div className="bg-gray-50 rounded-full p-4 mb-4">
                <SearchIcon className="w-8 h-8 text-gray-400" />
              </div>
              <p className="text-gray-500 font-medium">No items found.</p>
-             {!search && (
-               <button 
-                onClick={() => setIsAdding(true)} 
-                className="mt-4 text-sm font-bold flex flex-col items-center gap-2 text-black hover:opacity-70 transition-opacity"
-               >
-                 <span>Add your first item here.</span>
-               </button>
-             )}
           </div>
         ) : (
           <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>

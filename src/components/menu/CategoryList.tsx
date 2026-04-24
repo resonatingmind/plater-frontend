@@ -147,17 +147,29 @@ export default function CategoryList({
   categories, 
   activeCategoryId, 
   onSelectCategory,
-  queryClient
+  queryClient,
+  isLoading = false
 }: {
   categories: MenuCategory[],
   activeCategoryId: string | null,
   onSelectCategory: (id: string) => void,
-  queryClient: QueryClient
+  queryClient: QueryClient,
+  isLoading?: boolean
 }) {
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   )
+
+  if (isLoading && categories.length === 0) {
+    return (
+       <div className="flex flex-col gap-2">
+         {[1,2,3,4].map(i => (
+           <div key={i} className="h-12 w-full bg-gray-50 rounded-xl animate-pulse" />
+         ))}
+       </div>
+    )
+  }
 
   const handleDragEnd = async (event: DragEndEvent) => {
     const { active, over } = event
