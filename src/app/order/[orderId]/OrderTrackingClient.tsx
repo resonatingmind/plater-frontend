@@ -217,9 +217,9 @@ export default function OrderTrackingClient() {
             </div>
           </div>
           <div className="text-right">
-             <div className="text-[0.65rem] text-[#76777d] font-bold uppercase tracking-widest mb-0.5">Order ID</div>
-             <div className="font-mono text-[0.7rem] font-bold text-black bg-zinc-100 px-2 py-1 rounded-md">
-               #{orderId.slice(-6).toUpperCase()}
+             <div className="text-[0.65rem] text-[#76777d] font-bold uppercase tracking-widest mb-0.5">Order No</div>
+             <div className="font-mono text-[0.75rem] font-black text-black bg-zinc-100 px-3 py-1.5 rounded-lg border border-black/5">
+               #{order.orderNumber || orderId.slice(-6).toUpperCase()}
              </div>
           </div>
         </motion.div>

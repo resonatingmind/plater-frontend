@@ -14,6 +14,7 @@ export interface CartItem {
 
 interface OrderHistoryItem {
   orderId: string;
+  orderNumber?: string;
   restaurantId: string;
   restaurantSlug: string;
   restaurantName: string;

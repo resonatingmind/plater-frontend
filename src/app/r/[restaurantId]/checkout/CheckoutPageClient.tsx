@@ -68,6 +68,7 @@ export default function CheckoutPageClient() {
       
       useCartStore.getState().addOrderToHistory({
         orderId: data.orderId,
+        orderNumber: data.orderNumber,
         restaurantId: restaurant?.id || restaurantId || "",
         restaurantSlug: publicId || "",
         restaurantName: restaurant?.name || "Restaurant",
