@@ -1,7 +1,11 @@
 import axios from 'axios';
 
+const baseURL = typeof window === 'undefined'
+  ? (process.env.BACKEND_API_URL ? `${process.env.BACKEND_API_URL}/api` : 'http://127.0.0.1:8000/api')
+  : (process.env.NEXT_PUBLIC_API_URL || '/api');
+
 const apiClient = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000/api',
+  baseURL,
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json',

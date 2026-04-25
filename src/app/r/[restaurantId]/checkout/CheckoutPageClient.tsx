@@ -9,6 +9,7 @@ import apiClient from "@/services/apiClient";
 import { Navbar } from "@/components/menu/Navbar";
 import { EmptyState } from "@/components/menu/EmptyState";
 import { BottomTabBar } from "@/components/menu/BottomTabBar";
+import { loadRazorpayScript } from "@/lib/razorpay";
 
 export default function CheckoutPageClient() {
 
@@ -82,6 +83,69 @@ export default function CheckoutPageClient() {
         createdAt: new Date().toISOString(),
         status: data.status || "NOT_ACCEPTED",
       });
+      
+      if (paymentMethod === "UPI") {
+        try {
+          const rzpLoading = await loadRazorpayScript();
+          if (!rzpLoading) {
+            setError("Failed to load payment gateway. Please check your connection.");
+            setIsProcessing(false);
+            return;
+          }
+
+          // Create Razorpay order
+          const paymentRes = await apiClient.post('/payment/create-order', { orderId: data.orderId });
+          const { razorpayOrderId, amount, currency, keyId } = paymentRes.data;
+
+          const options = {
+            key: keyId,
+            amount: amount,
+            currency: currency,
+            name: restaurant?.name || storeRestaurantName || "Plater",
+            description: "Order Payment",
+            order_id: razorpayOrderId,
+            handler: async function (response: any) {
+              try {
+                setIsProcessing(true);
+                await apiClient.post('/payment/verify', {
+                  razorpay_order_id: response.razorpay_order_id,
+                  razorpay_payment_id: response.razorpay_payment_id,
+                  razorpay_signature: response.razorpay_signature,
+                  internalOrderId: data.orderId
+                });
+                
+                clearCart();
+                router.push(`/order/${data.orderId}`);
+              } catch (verifyErr) {
+                setError("Payment verification failed. Please contact the restaurant.");
+                setIsProcessing(false);
+              }
+            },
+            modal: {
+              ondismiss: function() {
+                setIsProcessing(false);
+              }
+            },
+            theme: {
+              color: "#000000"
+            },
+            method: {
+              upi: true,
+              card: false,
+              netbanking: false,
+              wallet: false
+            }
+          };
+
+          const rzp = new (window as any).Razorpay(options);
+          rzp.open();
+          return;
+        } catch (rzpErr: any) {
+          setError(rzpErr?.response?.data?.message || "Failed to initiate payment.");
+          setIsProcessing(false);
+          return;
+        }
+      }
 
       clearCart();
       router.push(`/order/${data.orderId}`);
@@ -233,18 +297,23 @@ export default function CheckoutPageClient() {
               )}
             </button>
 
-            <div className="flex items-center justify-between p-4 rounded-2xl border border-[rgba(0,0,0,0.04)] bg-[#f8f9fa] opacity-60">
+            <button 
+              disabled={true}
+              className={`flex items-center justify-between p-4 rounded-2xl border-2 transition-all duration-200 border-[rgba(0,0,0,0.04)] bg-white opacity-50 cursor-not-allowed`}
+            >
               <div className="flex items-center gap-4">
-                <div className="w-10 h-10 rounded-full bg-[#f3f4f5] text-[#76777d] flex items-center justify-center">
+                <div className={`w-10 h-10 rounded-full flex items-center justify-center ${paymentMethod === "UPI" ? "bg-black text-white" : "bg-[#f3f4f5] text-[#76777d]"}`}>
                   <span className="material-symbols-outlined text-[1.25rem]">qr_code_scanner</span>
                 </div>
                 <div className="text-left">
-                  <span className="block text-sm font-bold text-[#76777d] font-[family-name:var(--font-manrope)]">Online Payment (UPI)</span>
-                  <span className="block text-[0.625rem] font-bold text-black/30 uppercase tracking-widest mt-0.5 font-[family-name:var(--font-inter)]">Coming Soon</span>
+                  <span className="block text-sm font-bold text-[#191c1d] font-[family-name:var(--font-manrope)]">Online Payment (UPI)</span>
+                  <span className="block text-[0.6875rem] font-semibold text-[#76777d] font-[family-name:var(--font-inter)]">Coming Soon</span>
                 </div>
               </div>
-              <div className="w-6 h-6 rounded-full border-2 border-[rgba(0,0,0,0.1)]"></div>
-            </div>
+              <div className="px-2 py-0.5 rounded bg-zinc-100 text-[10px] font-bold text-zinc-500 uppercase tracking-wider">
+                Soon
+              </div>
+            </button>
           </div>
         </div>
       </main>
