@@ -10,11 +10,16 @@ interface CheckoutBarProps {
 
 export const CheckoutBar: React.FC<CheckoutBarProps> = ({ restaurantId }) => {
   const { getItemCount, getSubtotal } = useCartStore();
+  const [mounted, setMounted] = React.useState(false);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const itemCount = getItemCount();
   const subtotal = getSubtotal();
 
-  if (itemCount === 0) return null;
+  if (!mounted || itemCount === 0) return null;
 
   return (
     <div className="fixed bottom-[68px] left-4 right-4 z-[45] flex justify-center animate-[slideUp_0.3s_cubic-bezier(0.34,1.56,0.64,1)]">

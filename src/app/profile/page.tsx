@@ -1,5 +1,6 @@
 "use client"
 
+import React, { useState, useEffect } from "react";
 import { Navbar } from "@/components/menu/Navbar";
 import { BottomTabBar } from "@/components/menu/BottomTabBar";
 import { useCartStore } from "@/store/cartStore";
@@ -9,6 +10,19 @@ import { useRouter } from "next/navigation";
 export default function ProfilePage() {
     const router = useRouter();
     const { restaurantSlug } = useCartStore();
+    const [mounted, setMounted] = useState(false);
+
+    useEffect(() => {
+        setMounted(true);
+    }, []);
+
+    if (!mounted) {
+        return (
+            <div className="min-h-[100dvh] bg-[#f8f9fa] flex flex-col items-center justify-center">
+                <div className="w-8 h-8 border-4 border-zinc-200 border-t-black rounded-full animate-spin" />
+            </div>
+        );
+    }
 
     return (
         <div className="min-h-[100dvh] bg-[#f8f9fa] font-[family-name:var(--font-inter)] select-none flex flex-col">
@@ -30,4 +44,3 @@ export default function ProfilePage() {
         </div>
     )
 }
-

@@ -35,7 +35,12 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
   initialMenu,
 }) => {
   const router = useRouter();
-  const { setRestaurantAndTable } = useCartStore();
+  const { setRestaurantAndTable, getItemCount, getSubtotal } = useCartStore();
+  const [mounted, setMounted] = React.useState(false);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ["fullMenu", restaurantId, tableId],
@@ -107,6 +112,15 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
       );
     }
   }, [restaurant?.id, restaurant?.slug, tableId, tableInfo, setRestaurantAndTable]);
+
+  // Splash overlay immediate suppression if already shown
+  useEffect(() => {
+    if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem(`splash_shown_${restaurantId}`)) {
+      const el = document.getElementById('splash-overlay');
+      if (el) el.style.display = 'none';
+      setIsSplashRendered(false);
+    }
+  }, [restaurantId]);
 
   const toggleFilter = (filter: string) => {
     const newFilters = new Set(activeFilters);
@@ -292,6 +306,14 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
     );
   }
 
+  if (!mounted) {
+    return (
+      <div className="min-h-[100dvh] bg-[#f8f9fa] flex flex-col items-center justify-center">
+        <div className="w-12 h-12 border-4 border-zinc-200 border-t-black rounded-full animate-spin" />
+      </div>
+    );
+  }
+
   const totalResultsCount = filteredCategories.reduce(
     (acc: number, cat: MenuCategory) => acc + cat.items.length,
     0
@@ -332,12 +354,6 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
               )}
             </div>
           </div>
-          <script dangerouslySetInnerHTML={{ __html: `
-            if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('splash_shown_${restaurantId}')) {
-              var el = document.getElementById('splash-overlay');
-              if (el) el.style.display = 'none';
-            }
-          `}} />
         </>
       )}
 
@@ -348,13 +364,6 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
       />
 
       <main className="max-w-[448px] md:max-w-[640px] lg:max-w-[720px] xl:max-w-[800px] mx-auto">
-        {/* Hide banner for now */}
-        {/* {!searchQuery && activeFilters.size === 0 && (
-          <div className="md:rounded-2xl md:overflow-hidden md:mx-4 md:mt-2 md:shadow-[0px_8px_24px_rgba(25,28,29,0.08)]">
-            <HeroCarousel items={featuredItems} restaurantId={restaurantId} />
-          </div>
-        )} */}
-
         <CategoryTabs
           categories={categoryTabsData}
           activeCategoryId={activeCategoryId}

@@ -43,6 +43,7 @@ export default function OrderTrackingClient() {
   const orderId = params.orderId as string;
   const { restaurantId: storeResId, restaurantSlug: storeSlug, restaurantName: storeName } = useCartStore(); 
   
+  const [mounted, setMounted] = useState(false);
   const [order, setOrder] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -54,6 +55,7 @@ export default function OrderTrackingClient() {
   const [isSplashHiding, setIsSplashHiding] = React.useState(false);
 
   useEffect(() => {
+    setMounted(true);
     const timer = setInterval(() => setNow(new Date()), 30000); // Update every 30s
     return () => clearInterval(timer);
   }, []);
@@ -135,7 +137,7 @@ export default function OrderTrackingClient() {
     return () => clearInterval(interval);
   }, [orderId]);
 
-  if (loading) {
+  if (!mounted || loading) {
     return (
       <div className="min-h-screen bg-[#f8f9fa] flex flex-col">
         <Navbar showBackButton />

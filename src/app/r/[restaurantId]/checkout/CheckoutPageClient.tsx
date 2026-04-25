@@ -33,8 +33,14 @@ export default function CheckoutPageClient() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [restaurant, setRestaurant] = useState<any>(null);
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!mounted) return;
     const idToUse = resIdFromParams || restaurantId;
     if (idToUse) {
       getRestaurantById(idToUse).then(data => {
@@ -44,7 +50,15 @@ export default function CheckoutPageClient() {
         }
       });
     }
-  }, [resIdFromParams, restaurantId]);
+  }, [resIdFromParams, restaurantId, mounted]);
+
+  if (!mounted) {
+    return (
+      <div className="min-h-[100dvh] bg-[#f8f9fa] flex flex-col items-center justify-center">
+        <div className="w-8 h-8 border-4 border-zinc-200 border-t-black rounded-full animate-spin" />
+      </div>
+    );
+  }
 
   const subtotal = getSubtotal();
 
