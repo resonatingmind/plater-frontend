@@ -15,5 +15,10 @@ export const ordersService = {
   async updatePayment(id: string, isPaid: boolean): Promise<Order> {
     const response = await apiClient.patch(`/orders/${id}/payment`, { isPaid });
     return response.data;
+  },
+  
+  async createOrder(payload: any): Promise<Order> {
+    const response = await apiClient.post('/orders', payload);
+    return response.data;
   }
 };

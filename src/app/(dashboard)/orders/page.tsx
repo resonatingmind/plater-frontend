@@ -8,13 +8,15 @@ import { Order, OrderStatus } from '@/types/orders';
 import { socket, connectSocket, disconnectSocket } from '@/lib/socket';
 import apiClient from '@/services/apiClient';
 import { toast } from 'react-hot-toast';
-import { Bell, BellOff, RefreshCw, Inbox, Search } from 'lucide-react';
+import { Bell, BellOff, RefreshCw, Inbox, Search, Plus } from 'lucide-react';
+import { CreateOrderModal } from '@/components/dashboard/CreateOrderModal';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 export default function OrdersPage() {
   const queryClient = useQueryClient();
   const [restaurantId, setRestaurantId] = useState<string | null>(null);
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   // Fetch restaurant and connect socket once
@@ -140,6 +142,12 @@ export default function OrdersPage() {
         preload="auto"
       />
 
+      <CreateOrderModal 
+        isOpen={isCreateModalOpen} 
+        onClose={() => setIsCreateModalOpen(false)}
+        onSuccess={() => queryClient.invalidateQueries({ queryKey: ['orders'] })}
+      />
+
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-3 mb-2">
@@ -184,6 +192,15 @@ export default function OrdersPage() {
             >
                 {isMuted ? <BellOff size={18} /> : <Bell size={18} />}
                 <span className="hidden lg:inline">{isMuted ? 'Muted' : 'Live'}</span>
+            </button>
+
+            <button 
+              onClick={() => setIsCreateModalOpen(true)}
+              className="flex items-center gap-2.5 px-6 py-3.5 rounded-2xl text-[0.85rem] font-black uppercase tracking-wider transition-all active:scale-[0.98] shadow-xl bg-black text-white shadow-black/10 hover:bg-[#131b2e]"
+              title="Create New Order"
+            >
+                <Plus size={18} strokeWidth={3} />
+                <span className="hidden lg:inline">Create Order</span>
             </button>
         </div>
       </div>
