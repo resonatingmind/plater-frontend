@@ -45,8 +45,8 @@ const RecentOrdersTable: React.FC<RecentOrdersTableProps> = ({ orders, isLoading
   }
 
   return (
-    <div className="w-full">
-      <table className="w-full text-left border-separate border-spacing-y-2 table-auto">
+    <div className="w-full overflow-x-auto custom-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
+      <table className="w-full text-left border-separate border-spacing-y-2 table-auto min-w-[500px] sm:min-w-0">
         <thead>
           <tr>
             <th className="pb-4 px-4 font-black text-[10px] uppercase tracking-[0.2em] text-[#7c839b] hidden sm:table-cell">Order ID</th>
@@ -61,7 +61,7 @@ const RecentOrdersTable: React.FC<RecentOrdersTableProps> = ({ orders, isLoading
             const status = statusMap[order.status] || { label: order.status, color: 'bg-gray-100 text-gray-700 border-gray-200' };
             return (
               <tr key={order.id} className="group hover:translate-x-1 transition-all">
-                <td className="py-5 px-4 font-black text-sm text-[#131b2e] bg-white border-y border-l border-[#f1f3f5] rounded-l-[1.25rem] truncate max-w-[80px] sm:max-w-none">
+                <td className="py-5 px-4 font-black text-sm text-[#131b2e] bg-white border-y border-l border-[#f1f3f5] rounded-l-[1.25rem] whitespace-nowrap">
                     #{order.orderNumber || order.id.slice(-3)}
                 </td>
                 <td className="py-5 px-4 font-black text-sm text-[#131b2e] bg-white border-y border-[#f1f3f5]">

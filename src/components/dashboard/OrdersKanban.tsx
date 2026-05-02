@@ -107,7 +107,7 @@ export const OrdersKanban: React.FC<OrdersKanbanProps> = ({
                 }`}
               >
                 <col.icon size={14} strokeWidth={3} className={activeTab === col.type ? `text-black` : ''} />
-                <span className="hidden sm:inline">{col.title.split(' ')[0]}</span>
+                <span className="text-[9px] sm:text-[10px]">{col.title.split(' ')[0]}</span>
                 {count > 0 && <span className="w-4 h-4 rounded-full bg-black text-white flex items-center justify-center text-[8px] font-bold">{count}</span>}
               </button>
             );

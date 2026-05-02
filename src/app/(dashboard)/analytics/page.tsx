@@ -198,7 +198,7 @@ export default function AnalyticsPage() {
       </div>
 
       {/* Recent Orders Bottom Table */}
-      <div className="bg-[#fafafa] border border-[#f1f3f5] rounded-[2.5rem] p-8 shadow-xl">
+      <div className="bg-[#fafafa] border border-[#f1f3f5] rounded-[2.5rem] p-5 md:p-8 shadow-xl">
         <div className="flex items-center justify-between mb-8 px-2">
           <div>
             <h3 className="text-xl font-black text-[#131b2e] tracking-tight">Recent Activity</h3>
