@@ -22,6 +22,7 @@ export interface Order {
   status: OrderStatus;
   totalAmount: number;
   isPaid: boolean;
+  paymentMethod: 'CASH' | 'UPI';
   specialInstructions?: string | null;
   items: OrderItem[];
   createdAt: string;

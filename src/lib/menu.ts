@@ -14,6 +14,7 @@ export async function getRestaurantById(publicId: string): Promise<Restaurant | 
       logoUrl: restData.logoUrl,
       bannerUrl: null,
       acceptingOrders: restData.isActive,
+      acceptUPI: restData.acceptUPI,
       currency: restData.currency,
       _originalData: data,
     } as any;
@@ -76,6 +77,7 @@ export async function getFullMenu(publicId: string, tableCode?: string) {
       logoUrl: restData.logoUrl,
       bannerUrl: null,
       acceptingOrders: restData.isActive,
+      acceptUPI: restData.acceptUPI,
       currency: restData.currency,
       _originalData: data,
     } as any;

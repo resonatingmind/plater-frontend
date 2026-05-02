@@ -97,6 +97,11 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onStatusUpdate, onP
               }`}>
                 {order.table?.name || 'Direct Order'}
               </span>
+              <span className={`text-[9px] px-2 py-0.5 rounded-md font-black uppercase tracking-wider ${
+                order.paymentMethod === 'UPI' ? 'bg-purple-50 text-purple-700' : 'bg-gray-50 text-gray-700'
+              }`}>
+                {order.paymentMethod || 'CASH'}
+              </span>
             </div>
             <div className="flex items-center gap-1.5 text-[10px] font-bold text-[#7c839b] uppercase tracking-wide">
               <Clock size={12} strokeWidth={2.5} />
