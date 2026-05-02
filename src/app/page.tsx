@@ -26,8 +26,29 @@ export default function HomePage() {
     }
   }, [setAuth, isAuthenticated]);
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "Plater",
+    "url": "https://www.plater.live",
+    "logo": "https://www.plater.live/Circular-favicon.png",
+    "description": "QR-powered ordering and payments for modern Indian restaurants.",
+    "address": {
+      "@type": "PostalAddress",
+      "addressCountry": "IN"
+    },
+    "sameAs": [
+      "https://twitter.com/plater_live",
+      "https://www.instagram.com/plater.live"
+    ]
+  };
+
   return (
     <div className="home-wrapper">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <Navbar />
       <div>
         <Hero onWatchDemo={() => setIsModalOpen(true)} />

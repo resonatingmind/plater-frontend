@@ -13,17 +13,51 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
-  title: "Plater — QR Ordering for Modern Restaurants",
-  description: "QR-powered ordering and payments for modern Indian restaurants. No hardware. No chaos.",
+  title: {
+    default: "Plater — QR Ordering for Modern Restaurants",
+    template: "%s | Plater"
+  },
+  description: "Plater is the ultimate restaurant operating system. QR-powered ordering, real-time analytics, and seamless payments for modern Indian restaurants.",
+  keywords: ["restaurant management", "QR code ordering", "restaurant POS", "digital menu", "Indian restaurants", "Plater"],
+  authors: [{ name: "Plater Team" }],
+  creator: "Plater",
+  publisher: "Plater",
+  formatDetection: {
+    email: false,
+    address: false,
+    telephone: false,
+  },
+  metadataBase: new URL(process.env.FRONTEND_URL || 'https://www.plater.live'),
+  alternates: {
+    canonical: '/',
+  },
+  openGraph: {
+    title: "Plater — QR Ordering for Modern Restaurants",
+    description: "QR-powered ordering and payments for modern Indian restaurants. No hardware. No chaos.",
+    url: 'https://www.plater.live',
+    siteName: 'Plater',
+    images: [
+      {
+        url: '/og-image.png', // User should provide this
+        width: 1200,
+        height: 630,
+        alt: 'Plater - Modern Restaurant OS',
+      },
+    ],
+    locale: 'en_IN',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: "Plater — QR Ordering for Modern Restaurants",
+    description: "QR-powered ordering and payments for modern Indian restaurants. No hardware. No chaos.",
+    images: ['/og-image.png'],
+    creator: '@plater_live',
+  },
   icons: {
     icon: '/Circular-favicon.png',
     shortcut: '/Circular-favicon.png',
     apple: '/Circular-favicon.png',
-    // You can even add specific sizes
-    other: {
-      rel: 'apple-touch-icon-precomposed',
-      url: '/Circular-favicon.png',
-    },
   },
   verification: {
     other: {

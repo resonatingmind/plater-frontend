@@ -364,6 +364,14 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
       />
 
       <main className="max-w-[448px] md:max-w-[640px] lg:max-w-[720px] xl:max-w-[800px] mx-auto">
+        <div className="px-5 pt-4 pb-2">
+          <h1 className="font-[family-name:var(--font-manrope)] font-black text-3xl text-black tracking-tight">
+            {restaurant.name}
+          </h1>
+          <p className="text-[#76777d] text-sm mt-1">
+            Browse our menu and order online
+          </p>
+        </div>
         <CategoryTabs
           categories={categoryTabsData}
           activeCategoryId={activeCategoryId}
