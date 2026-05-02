@@ -3,6 +3,10 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useAuthStore } from "@/store/useAuthStore";
+import { useQuery } from "@tanstack/react-query";
+import apiClient from "@/services/apiClient";
+import { Navbar } from "@/components/layout/Navbar";
+import { Footer } from "@/components/layout/Footer";
 
 export default function HomePage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -42,52 +46,21 @@ export default function HomePage() {
   );
 }
 
-function Navbar() {
-  const { isAuthenticated, role } = useAuthStore();
-  const isOwner = isAuthenticated && (role === 'OWNER' || role === 'owner');
-
-  return (
-    <nav>
-      <Link href="/" className="nav-logo">
-        <img src="/Text-logo-cropped-transparent.png" alt="Plater" width={80} height={30} />
-      </Link>
-      <ul className="nav-links">
-        <li>
-          <Link href="#how">How it works</Link>
-        </li>
-        <li>
-          <Link href="#features">Features</Link>
-        </li>
-        <li>
-          <Link href="#faq">FAQ</Link>
-        </li>
-        <li>
-          <Link href="#contact">Contact</Link>
-        </li>
-      </ul>
-      <div className="nav-cta">
-        {isOwner ? (
-          <Link href="/analytics" className="btn-nav-primary">
-            Go to dashboard
-          </Link>
-        ) : (
-          <>
-            <Link href="/login" className="btn-nav-ghost">
-              Sign in
-            </Link>
-            <Link href="/signup" className="btn-nav-primary">
-              Get started free →
-            </Link>
-          </>
-        )}
-      </div>
-    </nav>
-  );
-}
 
 function Hero({ onWatchDemo }: { onWatchDemo: () => void }) {
   const { isAuthenticated, role } = useAuthStore();
   const isOwner = isAuthenticated && (role === 'OWNER' || role === 'owner');
+
+  const { data: restaurants } = useQuery({
+    queryKey: ["guest-restaurants"],
+    queryFn: async () => {
+      const res = await apiClient.get("/guest/restaurants");
+      return res.data.data;
+    },
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const displayRestaurants = restaurants?.slice(0, 4) || [];
 
   return (
     <div className="hero">
@@ -115,7 +88,7 @@ function Hero({ onWatchDemo }: { onWatchDemo: () => void }) {
             Go to dashboard
           </Link>
         ) : (
-          <Link href="/signup" className="btn-primary-lg">
+          <Link href="/auth/signup" className="btn-primary-lg">
             Start for free →
           </Link>
         )}
@@ -126,25 +99,36 @@ function Hero({ onWatchDemo }: { onWatchDemo: () => void }) {
 
       <div className="hero-social-proof fade-up fade-up-4">
         <div className="avatar-stack">
-          <div className="avatar" style={{ background: "#C8533A" }}>
-            RK
-          </div>
-          <div className="avatar" style={{ background: "#2D6A4F" }}>
-            AM
-          </div>
-          <div className="avatar" style={{ background: "#131b2e" }}>
-            PS
-          </div>
-          <div className="avatar" style={{ background: "#B07D12" }}>
-            VN
-          </div>
+          {displayRestaurants.length > 0 ? (
+            displayRestaurants.map((r: any, i: number) => (
+              <div key={i} className="avatar" style={{ background: "white", overflow: 'hidden' }}>
+                {r.logoUrl ? (
+                  <img src={r.logoUrl} alt={r.name} className="w-full h-full object-cover" />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center bg-gray-100 text-gray-400">
+                    <span className="material-symbols-outlined text-xs">storefront</span>
+                  </div>
+                )}
+              </div>
+            ))
+          ) : (
+            <>
+              <div className="avatar" style={{ background: "#C8533A" }}>RK</div>
+              <div className="avatar" style={{ background: "#2D6A4F" }}>AM</div>
+              <div className="avatar" style={{ background: "#131b2e" }}>PS</div>
+              <div className="avatar" style={{ background: "#B07D12" }}>VN</div>
+            </>
+          )}
           <div className="avatar" style={{ background: "#6B6B6B" }}>
             +
           </div>
         </div>
         <span className="proof-text">
-          <strong>Early access</strong>  now open for restaurants across India
+          <strong>Early access</strong> now open for restaurants across India
         </span>
+        <Link href="/r" className="ml-4 w-10 h-10 rounded-full bg-black text-white flex items-center justify-center hover:bg-orange-500 transition-colors shadow-lg">
+          <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>arrow_forward</span>
+        </Link>
       </div>
     </div>
   );
@@ -1027,57 +1011,3 @@ Setup takes less than 30 minutes.</p>
   );
 }
 
-function Footer() {
-  return (
-    <footer>
-      <div className="footer-inner">
-        <div>
-          <div className="footer-brand">
-            Table<span>Tab</span>
-          </div>
-          <div className="footer-tagline">
-            QR-powered ordering and payments for modern Indian restaurants. No
-            hardware. No chaos.
-          </div>
-        </div>
-        <div>
-          <div className="footer-col-title">Product</div>
-          <div className="footer-links">
-            <Link href="#how">How it works</Link>
-            <Link href="#features">Features</Link>
-            <Link href="#pricing">Pricing</Link>
-            <Link href="#">Changelog</Link>
-            <Link href="#">Status</Link>
-          </div>
-        </div>
-        <div>
-          <div className="footer-col-title">Company</div>
-          <div className="footer-links">
-            <Link href="#">About</Link>
-            <Link href="#">Blog</Link>
-            <Link href="#">Careers</Link>
-            <Link href="#">Press kit</Link>
-            <Link href="#">Contact</Link>
-          </div>
-        </div>
-        <div>
-          <div className="footer-col-title">Legal</div>
-          <div className="footer-links">
-            <Link href="#">Privacy policy</Link>
-            <Link href="#">Terms of service</Link>
-            <Link href="#">Refund policy</Link>
-            <Link href="#">GST information</Link>
-          </div>
-        </div>
-      </div>
-      <div className="footer-bottom">
-        <div className="footer-copy">
-          © 2026 Plater Technologies Pvt. Ltd. · CIN: U74999MH2026PTC000000
-        </div>
-        <div className="footer-flags">
-          🇮🇳 Made in India · Payments by Razorpay · Hosted on Vercel
-        </div>
-      </div>
-    </footer>
-  );
-}
