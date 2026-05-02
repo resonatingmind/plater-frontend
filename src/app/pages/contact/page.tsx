@@ -1,9 +1,48 @@
 "use client";
 
-import React from "react";
+import React, { useState, useRef } from "react";
 import { StaticPageWrapper } from "@/components/layout/StaticPageWrapper";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import apiClient from "@/services/apiClient";
+import { toast } from "react-hot-toast";
+
+const contactSchema = z.object({
+  name: z.string().min(2, "Name must be at least 2 characters"),
+  email: z.string().email("Invalid email address"),
+  message: z.string().min(10, "Message must be at least 10 characters"),
+});
+
+type ContactFormData = z.infer<typeof contactSchema>;
 
 export default function ContactPage() {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<ContactFormData>({
+    resolver: zodResolver(contactSchema),
+  });
+
+  const onSubmit = async (data: ContactFormData) => {
+    setIsSubmitting(true);
+    try {
+      await apiClient.post("/contact", data);
+
+      toast.success("Message sent successfully!");
+      reset();
+    } catch (error: any) {
+      console.error("Contact submission error:", error);
+      toast.error(error.response?.data?.message || "Failed to send message. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
     <StaticPageWrapper 
       title="Contact Us" 
@@ -39,21 +78,51 @@ export default function ContactPage() {
         </div>
 
         <div className="bg-gray-50 p-8 rounded-[2rem] border border-gray-100">
-          <form className="space-y-4">
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div>
               <label className="block text-sm font-bold text-black mb-1">Name</label>
-              <input type="text" className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500" placeholder="Your Name" />
+              <input 
+                type="text" 
+                {...register("name")}
+                className={`w-full px-4 py-3 rounded-xl border ${errors.name ? 'border-red-500' : 'border-gray-200'} focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500`} 
+                placeholder="Your Name" 
+              />
+              {errors.name && <p className="text-red-500 text-xs mt-1">{errors.name.message}</p>}
             </div>
             <div>
               <label className="block text-sm font-bold text-black mb-1">Email</label>
-              <input type="email" className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500" placeholder="you@example.com" />
+              <input 
+                type="email" 
+                {...register("email")}
+                className={`w-full px-4 py-3 rounded-xl border ${errors.email ? 'border-red-500' : 'border-gray-200'} focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500`} 
+                placeholder="you@example.com" 
+              />
+              {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email.message}</p>}
             </div>
             <div>
               <label className="block text-sm font-bold text-black mb-1">Message</label>
-              <textarea rows={4} className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500" placeholder="How can we help?"></textarea>
+              <textarea 
+                rows={4} 
+                {...register("message")}
+                className={`w-full px-4 py-3 rounded-xl border ${errors.message ? 'border-red-500' : 'border-gray-200'} focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500`} 
+                placeholder="How can we help?"
+              ></textarea>
+              {errors.message && <p className="text-red-500 text-xs mt-1">{errors.message.message}</p>}
             </div>
-            <button type="submit" className="w-full py-4 bg-black text-white font-bold rounded-xl hover:bg-gray-900 transition-colors">
-              Send Message
+            
+            <button 
+              type="submit" 
+              disabled={isSubmitting}
+              className="w-full py-4 bg-black text-white font-bold rounded-xl hover:bg-gray-900 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            >
+              {isSubmitting ? (
+                <>
+                  <span className="animate-spin material-symbols-outlined">sync</span>
+                  Sending...
+                </>
+              ) : (
+                "Send Message"
+              )}
             </button>
           </form>
         </div>
@@ -61,3 +130,4 @@ export default function ContactPage() {
     </StaticPageWrapper>
   );
 }
+

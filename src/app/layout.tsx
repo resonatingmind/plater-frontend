@@ -23,6 +23,7 @@ export const metadata: Metadata = {
     other: {
       rel: 'apple-touch-icon-precomposed',
       url: '/Circular-favicon.png',
+      
     },
   }
 };
