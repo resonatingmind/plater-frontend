@@ -5,6 +5,7 @@ import { format } from 'date-fns';
 
 interface Order {
   id: string;
+  orderNumber?: string | null;
   amount: number;
   status: string;
   time: string;
@@ -61,7 +62,7 @@ const RecentOrdersTable: React.FC<RecentOrdersTableProps> = ({ orders, isLoading
             return (
               <tr key={order.id} className="group hover:translate-x-1 transition-all">
                 <td className="py-5 px-4 font-black text-sm text-[#131b2e] bg-white border-y border-l border-[#f1f3f5] rounded-l-[1.25rem] truncate max-w-[80px] sm:max-w-none">
-                    #{order.id}
+                    #{order.orderNumber || order.id.slice(-3)}
                 </td>
                 <td className="py-5 px-4 font-black text-sm text-[#131b2e] bg-white border-y border-[#f1f3f5]">
                     ₹{order.amount.toLocaleString()}

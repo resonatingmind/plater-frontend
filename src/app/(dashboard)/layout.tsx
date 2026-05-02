@@ -175,7 +175,7 @@ export default function OwnerLayout({ children }: { children: React.ReactNode })
 
         <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
           {/* Top Header */}
-          <header className="h-16 border-b border-[#f1f3f5] w-full flex items-center bg-white/80 backdrop-blur-md flex-shrink-0">
+          <header className="h-16 border-b border-[#f1f3f5] w-full flex items-center bg-white/80 backdrop-blur-md flex-shrink-0 relative z-50">
             <div className="px-6 md:px-10 flex items-center justify-between w-full">
               <div className="md:hidden">
                 <Link href="/analytics" className="flex items-center gap-2.5 no-underline">
@@ -263,7 +263,7 @@ export default function OwnerLayout({ children }: { children: React.ReactNode })
                     {isProfileDropdownOpen && isMobile && (
                       <div 
                         id="profile-dropdown"
-                        className="absolute right-0 mt-3 w-56 bg-white/95 backdrop-blur-xl rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.15)] border border-[#f1f3f5] z-[100] overflow-hidden py-2 animate-in fade-in zoom-in-95 duration-200 origin-top-right md:hidden"
+                        className="absolute right-0 mt-3 w-56 bg-white/95 backdrop-blur-xl rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.15)] border border-[#f1f3f5] z-[150] overflow-hidden py-2 animate-in fade-in zoom-in-95 duration-200 origin-top-right md:hidden"
                       >
                         <div className="px-4 py-3 border-b border-[#f1f3f5] mb-1">
                           <p className="text-[0.65rem] font-bold text-[#7c839b] uppercase tracking-widest mb-0.5">Account</p>
