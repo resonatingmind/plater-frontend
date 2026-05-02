@@ -36,7 +36,7 @@ export const CategoryTabs: React.FC<CategoryTabsProps> = ({
   }, [activeCategoryId]);
 
   return (
-    <div className="sticky top-[80px] z-40 bg-white/80 backdrop-blur-md border-b border-[#f3f4f5] py-3 px-5">
+    <div className="sticky top-[80px] z-40 bg-white/95 backdrop-blur-md border-b border-[#f3f4f5] py-3 px-5">
       <div
         ref={scrollRef}
         className="flex gap-2 overflow-x-auto scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"

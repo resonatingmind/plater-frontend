@@ -15,7 +15,7 @@ export const BottomTabBar: React.FC<BottomTabBarProps> = ({ restaurantId }) => {
   const isOrdersActive = pathname === "/my-orders" || pathname.startsWith("/order/");
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 h-[64px] bg-white/80 backdrop-blur-xl border-t border-[rgba(0,0,0,0.04)] flex justify-center pb-safe">
+    <div className="fixed bottom-0 left-0 right-0 z-50 h-[64px] bg-white/95 backdrop-blur-xl border-t border-[rgba(0,0,0,0.04)] flex justify-center pb-safe">
       <div className="w-full max-w-2xl flex h-full">
         <Link
           href={restaurantId ? `/r/${restaurantId}` : "/"}

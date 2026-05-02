@@ -23,9 +23,13 @@ export const metadata: Metadata = {
     other: {
       rel: 'apple-touch-icon-precomposed',
       url: '/Circular-favicon.png',
-      
     },
-  }
+  },
+  verification: {
+    other: {
+      "google-adsense-account": "ca-pub-7186985412565997",
+    },
+  },
 };
 
 import ToastProvider from "@/components/providers/ToastProvider";

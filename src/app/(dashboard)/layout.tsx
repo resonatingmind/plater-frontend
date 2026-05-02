@@ -175,7 +175,7 @@ export default function OwnerLayout({ children }: { children: React.ReactNode })
 
         <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
           {/* Top Header */}
-          <header className="h-16 border-b border-[#f1f3f5] w-full flex items-center bg-white/80 backdrop-blur-md flex-shrink-0 relative z-50">
+          <header className="h-16 border-b border-[#f1f3f5] w-full flex items-center bg-white/95 backdrop-blur-md flex-shrink-0 relative z-50">
             <div className="px-6 md:px-10 flex items-center justify-between w-full">
               <div className="md:hidden">
                 <Link href="/analytics" className="flex items-center gap-2.5 no-underline">

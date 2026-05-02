@@ -254,10 +254,11 @@ nav {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  background: rgba(248,249,250,0.72);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background: rgba(248, 249, 250, 0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--outline-ghost);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04);
 }
 .nav-logo {
   justify-self: start;
