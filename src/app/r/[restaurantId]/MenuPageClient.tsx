@@ -182,7 +182,7 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
     const element = document.getElementById(id);
     if (element) {
       isScrollingRef.current = true;
-      const offset = 131;
+      const offset = 194;
       const bodyRect = document.body.getBoundingClientRect().top;
       const elementRect = element.getBoundingClientRect().top;
       const elementPosition = elementRect - bodyRect;
@@ -217,7 +217,7 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
     const handleScroll = () => {
       if (isScrollingRef.current) return;
       
-      const scrollPosition = window.scrollY + 141; // 131 offset + small buffer
+      const scrollPosition = window.scrollY + 204; // 194 offset + small buffer
       let currentActiveId = activeCategoryIdRef.current;
       
       for (const category of categories) {
@@ -363,32 +363,35 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
         tableName={tableInfo?.name} 
       />
 
-      <main className="max-w-[448px] md:max-w-[640px] lg:max-w-[720px] xl:max-w-[800px] mx-auto">
-        <div className="px-5 pt-4 pb-2">
+      <main className="max-w-[1200px] mx-auto pb-8">
+        <div className="px-5 md:px-10 lg:px-16 pt-6 pb-2">
           <h1 className="font-[family-name:var(--font-manrope)] font-black text-3xl text-black tracking-tight">
             {restaurant.name}
           </h1>
-          <p className="text-[#76777d] text-sm mt-1">
+          <p className="text-[#76777d] text-xs mt-0.5">
             Browse our menu and order online
           </p>
         </div>
-        <CategoryTabs
-          categories={categoryTabsData}
-          activeCategoryId={activeCategoryId}
-          onCategoryClick={handleCategoryClick}
-        />
 
-        <SearchAndFilter
-          searchQuery={searchQuery}
-          setSearchQuery={setSearchQuery}
-          activeFilters={activeFilters}
-          toggleFilter={toggleFilter}
-          sortBy={sortBy}
-          setSortBy={setSortBy}
-          resultsCount={
-            searchQuery || activeFilters.size > 0 ? totalResultsCount : undefined
-          }
-        />
+        <div className="sticky top-[80px] z-40 bg-white/95 backdrop-blur-md border-b border-[#f3f4f5] shadow-sm">
+          <CategoryTabs
+            categories={categoryTabsData}
+            activeCategoryId={activeCategoryId}
+            onCategoryClick={handleCategoryClick}
+          />
+
+          <SearchAndFilter
+            searchQuery={searchQuery}
+            setSearchQuery={setSearchQuery}
+            activeFilters={activeFilters}
+            toggleFilter={toggleFilter}
+            sortBy={sortBy}
+            setSortBy={setSortBy}
+            resultsCount={
+              searchQuery || activeFilters.size > 0 ? totalResultsCount : undefined
+            }
+          />
+        </div>
 
         <div>
           {filteredCategories.length > 0 ? (

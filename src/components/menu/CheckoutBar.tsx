@@ -29,7 +29,7 @@ export const CheckoutBar: React.FC<CheckoutBarProps> = ({ restaurantId }) => {
           to { transform: translateY(0); opacity: 1; }
         }
       `}</style>
-      <div className="w-full max-w-[416px] md:max-w-[608px] lg:max-w-[688px] xl:max-w-[768px]">
+      <div className="w-full max-w-[1100px]">
         <Link
           href={`/r/${restaurantId}/checkout`}
           className="flex items-center justify-between h-14 rounded-xl px-5 no-underline transition-transform duration-150"

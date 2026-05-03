@@ -16,7 +16,7 @@ export const CategorySection: React.FC<CategorySectionProps> = React.memo(({
   return (
     <div id={category.id} className="pt-6">
       {/* Sticky header */}
-      <div className="flex items-center justify-between px-5 py-3 sticky top-[122px] bg-[#f8f9fa]/80 backdrop-blur-md z-30">
+      <div className="flex items-center justify-between px-5 md:px-10 lg:px-16 py-3.5 sticky top-[194px] bg-[#f8f9fa]/95 backdrop-blur-md z-30 border-y border-[#f3f4f5]/60">
         <h2 className="font-[family-name:var(--font-manrope)] font-extrabold text-[1.125rem] text-black tracking-tight m-0 uppercase">
           {category.name}
         </h2>

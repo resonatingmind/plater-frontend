@@ -52,7 +52,7 @@ export const MenuItemCard: React.FC<MenuItemCardProps> = React.memo(({ item, onC
   return (
     <div
       onClick={() => onClick?.(item.id)}
-      className={`flex gap-4 py-5 px-4 bg-white transition-all cursor-pointer ${isSoldOut ? "opacity-60 grayscale" : "active:bg-[#f3f4f5]"}`}
+      className={`flex gap-6 py-6 px-5 md:px-10 lg:px-16 bg-white transition-all cursor-pointer border-b border-[#f3f4f5]/60 ${isSoldOut ? "opacity-60 grayscale" : "hover:bg-[#f8f9fa] active:bg-[#f3f4f5]"}`}
     >
       {/* Text content */}
       <div className="flex-1 flex flex-col min-w-0">

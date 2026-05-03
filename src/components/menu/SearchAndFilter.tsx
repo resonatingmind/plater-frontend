@@ -42,82 +42,87 @@ export const SearchAndFilter: React.FC<SearchAndFilterProps> = ({
   ] as const;
 
   return (
-    <div className="px-5 py-4 flex flex-col gap-4">
-      {/* Search Bar */}
-      <div className="relative group">
-        <span
-          className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[1.25rem] text-black/40 group-focus-within:text-black transition-colors"
-        >
-          search
-        </span>
-        <input
-          type="text"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Search for something delicious..."
-          className="w-full h-12 pl-11 pr-4 bg-[#f3f4f5] rounded-2xl border-none text-[0.9375rem] text-black font-[family-name:var(--font-inter)] outline-none transition-all duration-300 focus:bg-white focus:ring-1 focus:ring-black placeholder:text-[#a1a1a1]"
-        />
-      </div>
-
-      <div className="flex items-center justify-between">
-        {/* Left: Sort Dropdown */}
-        <div className="relative" ref={dropdownRef}>
-          <button
-            onClick={() => setIsSortOpen(!isSortOpen)}
-            className={`h-10 w-10 flex items-center justify-center rounded-xl transition-all duration-200 border ${
-              sortBy !== "default"
-                ? "bg-black border-black text-white"
-                : "bg-white border-black/10 text-black hover:bg-black/5"
-            }`}
+    <div className="px-5 md:px-10 lg:px-16 py-2.5 flex flex-col gap-2">
+      <div className="flex items-center gap-3">
+        {/* Search Bar */}
+        <div className="relative group flex-1">
+          <span
+            className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[1.125rem] text-black/40 group-focus-within:text-black transition-colors"
           >
-            <span className="material-symbols-outlined text-[1.25rem]">sort</span>
-          </button>
-
-          {isSortOpen && (
-            <div className="absolute left-0 mt-2 w-48 bg-white rounded-2xl shadow-[0px_8px_24px_rgba(0,0,0,0.12)] border border-black/5 z-[60] overflow-hidden py-1 animate-in fade-in zoom-in duration-200 origin-top-left">
-              {sortOptions.map((opt) => (
-                <button
-                  key={opt.value}
-                  onClick={() => {
-                    setSortBy(opt.value);
-                    setIsSortOpen(false);
-                  }}
-                  className={`w-full flex items-center gap-3 px-4 py-3 text-[0.8125rem] font-bold transition-colors ${
-                    sortBy === opt.value
-                      ? "bg-black text-white"
-                      : "text-[#45464d] hover:bg-[#f3f4f5]"
-                  }`}
-                >
-                  <span className="material-symbols-outlined text-[1.125rem]">{opt.icon}</span>
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-          )}
+            search
+          </span>
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search menu..."
+            className="w-full h-10 pl-10 pr-3 bg-[#f3f4f5] rounded-xl border-none text-[0.875rem] text-black font-[family-name:var(--font-inter)] outline-none transition-all duration-300 focus:bg-white focus:ring-1 focus:ring-black placeholder:text-[#a1a1a1]"
+          />
         </div>
 
-        {/* Right: Diet Filters */}
-        <div className="flex gap-2">
-          <IconFilterPill 
-            active={activeFilters.has("veg")} 
-            onClick={() => toggleFilter("veg")} 
-            type="veg" 
-          />
-          <IconFilterPill 
-            active={activeFilters.has("nonveg")} 
-            onClick={() => toggleFilter("nonveg")} 
-            type="nonveg" 
-          />
-          <IconFilterPill 
-            active={activeFilters.has("bestseller")} 
-            onClick={() => toggleFilter("bestseller")} 
-            type="bestseller" 
-          />
+        {/* Right Actions: Sort + Filters */}
+        <div className="flex items-center gap-2">
+          {/* Sort Dropdown */}
+          <div className="relative" ref={dropdownRef}>
+            <button
+              onClick={() => setIsSortOpen(!isSortOpen)}
+              className={`h-10 w-10 flex items-center justify-center rounded-xl transition-all duration-200 border ${
+                sortBy !== "default"
+                  ? "bg-black border-black text-white"
+                  : "bg-white border-black/10 text-black hover:bg-black/5"
+              }`}
+            >
+              <span className="material-symbols-outlined text-[1.125rem]">sort</span>
+            </button>
+
+            {isSortOpen && (
+              <div className="absolute right-0 mt-2 w-48 bg-white rounded-2xl shadow-[0px_8px_24px_rgba(0,0,0,0.12)] border border-black/5 z-[60] overflow-hidden py-1 animate-in fade-in zoom-in duration-200 origin-top-right">
+                {sortOptions.map((opt) => (
+                  <button
+                    key={opt.value}
+                    onClick={() => {
+                      setSortBy(opt.value);
+                      setIsSortOpen(false);
+                    }}
+                    className={`w-full flex items-center gap-3 px-4 py-3 text-[0.8125rem] font-bold transition-colors ${
+                      sortBy === opt.value
+                        ? "bg-black text-white"
+                        : "text-[#45464d] hover:bg-[#f3f4f5]"
+                    }`}
+                  >
+                    <span className="material-symbols-outlined text-[1.125rem]">{opt.icon}</span>
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="h-6 w-[1px] bg-black/5 mx-1 hidden sm:block" />
+
+          {/* Diet Filters */}
+          <div className="flex gap-1.5">
+            <IconFilterPill 
+              active={activeFilters.has("veg")} 
+              onClick={() => toggleFilter("veg")} 
+              type="veg" 
+            />
+            <IconFilterPill 
+              active={activeFilters.has("nonveg")} 
+              onClick={() => toggleFilter("nonveg")} 
+              type="nonveg" 
+            />
+            <IconFilterPill 
+              active={activeFilters.has("bestseller")} 
+              onClick={() => toggleFilter("bestseller")} 
+              type="bestseller" 
+            />
+          </div>
         </div>
       </div>
 
       {isFilterActive && resultsCount !== undefined && (
-        <p className="text-[0.75rem] text-[#76777d] font-bold uppercase tracking-wider ml-1 -mt-1">
+        <p className="text-[0.65rem] text-[#76777d] font-bold uppercase tracking-wider ml-1">
           {resultsCount} results found
         </p>
       )}
