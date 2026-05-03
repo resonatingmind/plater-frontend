@@ -7,6 +7,7 @@ interface SearchAndFilterProps {
   setSearchQuery: (query: string) => void;
   activeFilters: Set<string>;
   toggleFilter: (filter: string) => void;
+  clearFilters: () => void;
   sortBy: "default" | "price" | "name";
   setSortBy: (sort: "default" | "price" | "name") => void;
   resultsCount?: number;
@@ -17,6 +18,7 @@ export const SearchAndFilter: React.FC<SearchAndFilterProps> = ({
   setSearchQuery,
   activeFilters,
   toggleFilter,
+  clearFilters,
   sortBy,
   setSortBy,
   resultsCount,
@@ -61,33 +63,40 @@ export const SearchAndFilter: React.FC<SearchAndFilterProps> = ({
         </div>
 
         {/* Right Actions: Sort + Filters */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 md:gap-2">
           {/* Sort Dropdown */}
           <div className="relative" ref={dropdownRef}>
             <button
-              onClick={() => setIsSortOpen(!isSortOpen)}
-              className={`h-10 w-10 flex items-center justify-center rounded-xl transition-all duration-200 border ${
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsSortOpen(!isSortOpen);
+              }}
+              className={`h-10 px-3 flex items-center gap-2 rounded-xl transition-all duration-200 border ${
                 sortBy !== "default"
-                  ? "bg-black border-black text-white"
-                  : "bg-white border-black/10 text-black hover:bg-black/5"
+                  ? "bg-[var(--primary)] border-[var(--primary)] text-white shadow-md"
+                  : "bg-white border-[var(--outline-ghost)] text-[var(--on-surface)] hover:bg-[var(--surface-low)]"
               }`}
             >
               <span className="material-symbols-outlined text-[1.125rem]">sort</span>
+              <span className="text-[0.7rem] font-bold uppercase tracking-wider hidden sm:block">Sort</span>
             </button>
 
             {isSortOpen && (
-              <div className="absolute right-0 mt-2 w-48 bg-white rounded-2xl shadow-[0px_8px_24px_rgba(0,0,0,0.12)] border border-black/5 z-[60] overflow-hidden py-1 animate-in fade-in zoom-in duration-200 origin-top-right">
+              <div className="absolute right-0 mt-1 w-48 bg-white rounded-xl shadow-[0px_12px_48px_rgba(0,0,0,0.15)] border border-[var(--outline-ghost)] z-[100] overflow-hidden animate-in fade-in zoom-in duration-200 origin-top-right">
                 {sortOptions.map((opt) => (
                   <button
                     key={opt.value}
-                    onClick={() => {
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
                       setSortBy(opt.value);
                       setIsSortOpen(false);
                     }}
                     className={`w-full flex items-center gap-3 px-4 py-3 text-[0.8125rem] font-bold transition-colors ${
                       sortBy === opt.value
-                        ? "bg-black text-white"
-                        : "text-[#45464d] hover:bg-[#f3f4f5]"
+                        ? "bg-[var(--primary)] text-white"
+                        : "text-[var(--on-surface-variant)] hover:bg-[var(--surface-low)]"
                     }`}
                   >
                     <span className="material-symbols-outlined text-[1.125rem]">{opt.icon}</span>
@@ -98,48 +107,60 @@ export const SearchAndFilter: React.FC<SearchAndFilterProps> = ({
             )}
           </div>
 
-          <div className="h-6 w-[1px] bg-black/5 mx-1 hidden sm:block" />
+          <div className="h-6 w-[1px] bg-[var(--outline-ghost)] mx-0.5" />
 
           {/* Diet Filters */}
           <div className="flex gap-1.5">
             <IconFilterPill 
               active={activeFilters.has("veg")} 
-              onClick={() => toggleFilter("veg")} 
+              onClick={(e) => { e.stopPropagation(); toggleFilter("veg"); }} 
               type="veg" 
             />
             <IconFilterPill 
               active={activeFilters.has("nonveg")} 
-              onClick={() => toggleFilter("nonveg")} 
+              onClick={(e) => { e.stopPropagation(); toggleFilter("nonveg"); }} 
               type="nonveg" 
             />
             <IconFilterPill 
               active={activeFilters.has("bestseller")} 
-              onClick={() => toggleFilter("bestseller")} 
+              onClick={(e) => { e.stopPropagation(); toggleFilter("bestseller"); }} 
               type="bestseller" 
             />
           </div>
         </div>
       </div>
 
-      {isFilterActive && resultsCount !== undefined && (
-        <p className="text-[0.65rem] text-[#76777d] font-bold uppercase tracking-wider ml-1">
-          {resultsCount} results found
-        </p>
-      )}
+      {/* {isFilterActive && resultsCount !== undefined && (
+        <div className="flex items-center justify-between ml-1">
+          <p className="text-[0.65rem] text-[var(--on-surface-muted)] font-bold uppercase tracking-wider">
+            {resultsCount} results found
+          </p>
+          <button 
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              clearFilters();
+            }}
+            className="text-[0.65rem] text-[var(--accent)] font-bold uppercase tracking-wider hover:underline"
+          >
+            Clear All
+          </button>
+        </div>
+      )} */}
     </div>
   );
 };
 
 interface IconFilterPillProps {
   active: boolean;
-  onClick: () => void;
+  onClick: (e: React.MouseEvent) => void;
   type: "veg" | "nonveg" | "bestseller";
 }
 
 const FILTER_COLORS = {
   veg: { bg: "#eaf4ef", text: "#2D6A4F", dot: "#2D6A4F" },
   nonveg: { bg: "#fef0ef", text: "#C0392B", dot: "#C0392B" },
-  bestseller: { bg: "#fff4ec", text: "#904d00", dot: "#904d00" },
+  bestseller: { bg: "var(--accent-container)", text: "var(--on-secondary-container)", dot: "var(--accent)" },
 };
 
 const IconFilterPill: React.FC<IconFilterPillProps> = ({ active, onClick, type }) => {
@@ -147,12 +168,13 @@ const IconFilterPill: React.FC<IconFilterPillProps> = ({ active, onClick, type }
 
   return (
     <button
+      type="button"
       onClick={onClick}
-      className="h-10 w-10 flex items-center justify-center rounded-xl transition-all duration-200"
+      className="h-10 w-10 flex items-center justify-center rounded-xl transition-all duration-200 active:scale-90"
       style={{
-        border: active ? `1.5px solid ${colors.dot}` : "1px solid rgba(0,0,0,0.08)",
+        border: active ? `1.5px solid ${colors.dot}` : "1px solid var(--outline-ghost)",
         background: active ? colors.bg : "white",
-        color: active ? colors.text : "#76777d",
+        color: active ? colors.text : "var(--on-surface-variant)",
       }}
     >
       {type === "veg" && (

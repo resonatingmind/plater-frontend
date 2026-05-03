@@ -60,6 +60,14 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
   const [activeCategoryId, setActiveCategoryId] = useState("");
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
 
+  // Scroll visibility state
+  const [isNavbarVisible, setIsNavbarVisible] = useState(true);
+  const [isSearchVisible, setIsSearchVisible] = useState(true);
+  const isNavbarVisibleRef = React.useRef(true);
+  const isSearchVisibleRef = React.useRef(true);
+  const lastScrollY = React.useRef(0);
+  const lastToggleTime = React.useRef(0);
+
   // Splash animation state
   const [isSplashRendered, setIsSplashRendered] = useState(true);
   const [isSplashHiding, setIsSplashHiding] = useState(false);
@@ -138,6 +146,12 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
     setActiveFilters(newFilters);
   };
 
+  const clearFilters = () => {
+    setActiveFilters(new Set());
+    setSearchQuery("");
+    setSortBy("default");
+  };
+
   const filteredCategories = useMemo(() => {
     return categories
       .map((category: MenuCategory) => {
@@ -182,7 +196,7 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
     const element = document.getElementById(id);
     if (element) {
       isScrollingRef.current = true;
-      const offset = 194;
+      const offset = (isNavbarVisible ? 64 : 0) + (isSearchVisible ? 114 : 54);
       const bodyRect = document.body.getBoundingClientRect().top;
       const elementRect = element.getBoundingClientRect().top;
       const elementPosition = elementRect - bodyRect;
@@ -197,7 +211,7 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
         isScrollingRef.current = false;
       }, 800);
     }
-  }, []);
+  }, [isNavbarVisible, isSearchVisible]);
 
   const handleItemClick = React.useCallback((id: string) => {
     setSelectedItemId(id);
@@ -215,9 +229,38 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
     if (categories.length === 0) return;
 
     const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+      const now = Date.now();
+      const diff = currentScrollY - lastScrollY.current;
+      
+      // Throttle toggles to prevent oscillation (300ms lock)
+      if (now - lastToggleTime.current > 300) {
+        if (currentScrollY > lastScrollY.current && currentScrollY > 150) {
+          // Scrolling down - Hide
+          if (isNavbarVisibleRef.current) {
+            setIsNavbarVisible(false);
+            setIsSearchVisible(false);
+            isNavbarVisibleRef.current = false;
+            isSearchVisibleRef.current = false;
+            lastToggleTime.current = now;
+          }
+        } else if (currentScrollY < lastScrollY.current - 25 || currentScrollY < 50) {
+          // Scrolling up - Show (larger threshold)
+          if (!isNavbarVisibleRef.current) {
+            setIsNavbarVisible(true);
+            setIsSearchVisible(true);
+            isNavbarVisibleRef.current = true;
+            isSearchVisibleRef.current = true;
+            lastToggleTime.current = now;
+          }
+        }
+      }
+      
+      lastScrollY.current = currentScrollY;
+
       if (isScrollingRef.current) return;
       
-      const scrollPosition = window.scrollY + 204; // 194 offset + small buffer
+      const scrollPosition = currentScrollY + (isNavbarVisibleRef.current ? 178 : 114) + 10;
       let currentActiveId = activeCategoryIdRef.current;
       
       for (const category of categories) {
@@ -357,13 +400,23 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
         </>
       )}
 
-      <Navbar 
-        restaurantName={restaurant.name} 
-        logoUrl={restaurant.logoUrl} 
-        tableName={tableInfo?.name} 
-      />
+      <div className={`transition-transform duration-300 fixed top-0 left-0 right-0 z-50 ${isNavbarVisible ? "translate-y-0" : "-translate-y-full"}`}>
+        <Navbar 
+          restaurantName={restaurant.name} 
+          logoUrl={restaurant.logoUrl} 
+          tableName={tableInfo?.name} 
+        />
+      </div>
 
-      <main className="max-w-[1200px] mx-auto pb-8">
+      {/* Spacer to prevent layout shift since Navbar is now fixed */}
+      <div className="h-16" />
+
+      <main 
+        className="max-w-[1200px] mx-auto pb-8"
+        style={{ 
+          "--sticky-offset": isNavbarVisible ? (isSearchVisible ? "178px" : "118px") : (isSearchVisible ? "114px" : "54px") 
+        } as any}
+      >
         <div className="px-5 md:px-10 lg:px-16 pt-6 pb-2">
           <h1 className="font-[family-name:var(--font-manrope)] font-black text-3xl text-black tracking-tight">
             {restaurant.name}
@@ -373,24 +426,30 @@ export const MenuPageClient: React.FC<MenuPageClientProps> = ({
           </p>
         </div>
 
-        <div className="sticky top-[80px] z-40 bg-white/95 backdrop-blur-md border-b border-[#f3f4f5] shadow-sm">
+        <div 
+          className="sticky z-40 bg-white/95 backdrop-blur-md border-b border-[#f3f4f5] shadow-sm transition-all duration-300"
+          style={{ top: isNavbarVisible ? "64px" : "0px" }}
+        >
           <CategoryTabs
             categories={categoryTabsData}
             activeCategoryId={activeCategoryId}
             onCategoryClick={handleCategoryClick}
           />
 
-          <SearchAndFilter
-            searchQuery={searchQuery}
-            setSearchQuery={setSearchQuery}
-            activeFilters={activeFilters}
-            toggleFilter={toggleFilter}
-            sortBy={sortBy}
-            setSortBy={setSortBy}
-            resultsCount={
-              searchQuery || activeFilters.size > 0 ? totalResultsCount : undefined
-            }
-          />
+          <div className={`transition-all duration-300 ${isSearchVisible ? "max-h-[160px] opacity-100 overflow-visible" : "max-h-0 opacity-0 overflow-hidden"}`}>
+            <SearchAndFilter
+              searchQuery={searchQuery}
+              setSearchQuery={setSearchQuery}
+              activeFilters={activeFilters}
+              toggleFilter={toggleFilter}
+              clearFilters={clearFilters}
+              sortBy={sortBy}
+              setSortBy={setSortBy}
+              resultsCount={
+                searchQuery || activeFilters.size > 0 ? totalResultsCount : undefined
+              }
+            />
+          </div>
         </div>
 
         <div>

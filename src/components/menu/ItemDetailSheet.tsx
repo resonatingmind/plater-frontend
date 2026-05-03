@@ -83,9 +83,9 @@ export const ItemDetailClient: React.FC<ItemDetailClientProps> = ({
         
         .item-sheet {
           max-width: 100%;
-          border-radius: 2.5rem 2.5rem 0 0;
+          border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
           animation: ${isClosing ? 'sheetDown' : 'sheetUp'} 0.4s cubic-bezier(0.32, 0.72, 0, 1) forwards;
-          box-shadow: 0 -10px 40px rgba(0,0,0,0.2);
+          box-shadow: 0 -10px 40px rgba(0,0,0,0.1);
         }
         
         @media (min-width: 768px) {
@@ -96,7 +96,7 @@ export const ItemDetailClient: React.FC<ItemDetailClientProps> = ({
             transform: translate(-50%, -50%);
             max-width: 480px;
             width: 90%;
-            border-radius: 2.5rem;
+            border-radius: var(--radius-xl);
             animation: ${isClosing ? 'fadeScaleExit' : 'fadeScale'} 0.3s cubic-bezier(0.32, 0.72, 0, 1) forwards;
             max-height: 85vh;
             margin: 0;
@@ -196,7 +196,7 @@ export const ItemDetailClient: React.FC<ItemDetailClientProps> = ({
             </div>
             
             {item.isBestseller && (
-              <span className="bg-[#FFF8F1] border border-[#F15E22]/10 text-[#F15E22] text-[0.7rem] font-black px-3 py-1.5 rounded-xl flex items-center gap-1.5 shadow-sm">
+              <span className="bg-[#FFF8F1] border border-[#fd8b00]/10 text-[#904d00] text-[0.7rem] font-black px-3 py-1.5 rounded-xl flex items-center gap-1.5 shadow-sm">
                 <span className="material-symbols-outlined text-[1rem]">star</span>
                 BESTSELLER
               </span>
@@ -222,14 +222,14 @@ export const ItemDetailClient: React.FC<ItemDetailClientProps> = ({
               {item.name}
             </h1>
             <div className="flex flex-col items-end pt-1">
-              <span className="font-[family-name:var(--font-manrope)] font-black text-[1.5rem] md:text-[1.75rem] text-[#F15E22]">₹{item.price}</span>
+              <span className="font-[family-name:var(--font-manrope)] font-black text-[1.5rem] md:text-[1.75rem] text-[var(--accent)]">₹{item.price}</span>
               {item.discountedPrice && (
                 <span className="text-[0.95rem] text-[#76777d] line-through font-bold opacity-60">₹{item.discountedPrice}</span>
               )}
             </div>
           </div>
 
-          <div className="w-16 h-1.5 bg-[#F15E22] rounded-full mb-6" />
+          <div className="w-16 h-1.5 bg-[var(--accent)] rounded-full mb-6" />
 
           {item.description && (
             <div className="space-y-2 mb-8">
@@ -248,7 +248,7 @@ export const ItemDetailClient: React.FC<ItemDetailClientProps> = ({
                     <div className="flex items-center gap-3">
                       <h3 className="font-[family-name:var(--font-manrope)] font-black text-[1rem] text-[#191c1d] uppercase tracking-widest">{group.name}</h3>
                       {group.required && (
-                        <span className="bg-[#F15E22] text-white text-[0.6rem] font-black px-2 py-0.5 rounded-md">REQ</span>
+                        <span className="bg-[var(--accent)] text-white text-[0.6rem] font-black px-2 py-0.5 rounded-md">REQ</span>
                       )}
                     </div>
                     <span className="text-[0.65rem] font-black uppercase tracking-[0.15em] text-[#76777d] bg-[#f8f9fa] px-3 py-1 rounded-full border border-[#f3f4f5]">
@@ -267,7 +267,7 @@ export const ItemDetailClient: React.FC<ItemDetailClientProps> = ({
                       >
                         <div className="flex items-center gap-4">
                           <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all duration-300 ${
-                            option.isDefault ? "border-[#F15E22] bg-[#F15E22]" : "border-[#e1e2e3]"
+                            option.isDefault ? "border-[var(--accent)] bg-[var(--accent)]" : "border-[#e1e2e3]"
                           }`}>
                             {option.isDefault && (
                               <div className="w-2 h-2 rounded-full bg-white animate-in zoom-in" />
@@ -278,7 +278,7 @@ export const ItemDetailClient: React.FC<ItemDetailClientProps> = ({
                           </span>
                         </div>
                         {option.price > 0 && (
-                          <span className={`text-[1rem] font-black ${option.isDefault ? "text-[#F15E22]" : "text-[#76777d]"}`}>
+                          <span className={`text-[1rem] font-black ${option.isDefault ? "text-[var(--accent)]" : "text-[#76777d]"}`}>
                             +₹{option.price}
                           </span>
                         )}
@@ -315,8 +315,8 @@ export const ItemDetailClient: React.FC<ItemDetailClientProps> = ({
           {/* Checkout Button */}
           <button
             onClick={handleAddToCart}
-            className="flex-1 h-[56px] text-white rounded-2xl flex items-center justify-between px-6 font-[family-name:var(--font-manrope)] font-black text-[0.95rem] transition-all duration-300 active:scale-[0.97]"
-            style={{ background: "linear-gradient(135deg, #191c1d 0%, #000000 100%)" }}
+            className="flex-1 h-[56px] text-white rounded-2xl flex items-center justify-between px-6 font-[family-name:var(--font-manrope)] font-black text-[0.95rem] transition-all duration-300 active:scale-[0.97] hover:opacity-90"
+            style={{ background: "linear-gradient(135deg, var(--primary) 0%, var(--primary-container) 100%)" }}
           >
             <span className="flex items-center gap-2 uppercase tracking-widest text-[0.75rem]">
               ADD · ₹{totalPrice}

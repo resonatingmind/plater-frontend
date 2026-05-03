@@ -15,7 +15,7 @@ export const Navbar: React.FC<NavbarProps> = ({ tableName, showBackButton }) => 
   const router = useRouter();
 
   return (
-    <div className="sticky top-0 z-50 h-20 flex items-center justify-center bg-white/95 backdrop-blur-xl border-b border-[#f3f4f5]">
+    <div className="sticky top-0 z-50 h-16 flex items-center justify-center bg-white/95 backdrop-blur-xl border-b border-[#f3f4f5] transition-transform duration-300">
       <div className="w-full max-w-[1200px] flex items-center justify-between px-5 md:px-10 lg:px-16">
         <div className="flex items-center gap-4">
           {showBackButton && (
