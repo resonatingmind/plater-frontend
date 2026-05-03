@@ -1,9 +1,11 @@
 "use client";
 
-import React, { useState, Suspense } from "react";
+import React, { useState, Suspense, useEffect } from "react";
 import { z } from "zod";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useAuthStore } from "@/store/useAuthStore";
+import { authService } from "@/services/auth.service";
 
 const resetPasswordSchema = z.object({
   password: z.string().min(6, "Password must be at least 6 characters"),
@@ -25,6 +27,27 @@ function ResetPasswordForm() {
   const [isLoading, setIsLoading] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
   const [isSuccess, setIsSuccess] = useState(false);
+
+  useEffect(() => {
+    const logoutExistingUser = async () => {
+      try {
+        // 1. Clear local store
+        useAuthStore.getState().logout();
+        
+        // 2. Clear local storage
+        localStorage.removeItem("plater_token");
+        localStorage.removeItem("plater_user");
+        localStorage.removeItem("plater_restaurant");
+        
+        // 3. Inform backend (silent fail if already logged out)
+        await authService.logout();
+      } catch (err) {
+        console.warn("[ResetPassword] Logout of existing session failed:", err);
+      }
+    };
+
+    logoutExistingUser();
+  }, []);
 
   const handleResetPassword = async () => {
     if (!token) {
